@@ -371,7 +371,7 @@ body {
     white-space: nowrap;
 }
 
-#slider-toggle, #clip-toggle, #split-toggle, #files-toggle {
+#slider-toggle, #clip-toggle, #split-toggle, #files-toggle, #ai-toggle {
     background: transparent;
     border: none;
     color: var(--slider-toggle);
@@ -388,11 +388,11 @@ body {
     vertical-align: middle;
 }
 
-#slider-toggle:hover, #clip-toggle:hover, #split-toggle:hover, #files-toggle:hover {
+#slider-toggle:hover, #clip-toggle:hover, #split-toggle:hover, #files-toggle:hover, #ai-toggle:hover {
     filter: brightness(1.2);
 }
 
-#slider-toggle.active, #clip-toggle.active, #split-toggle.active, #files-toggle.active {
+#slider-toggle.active, #clip-toggle.active, #split-toggle.active, #files-toggle.active, #ai-toggle.active {
     color: var(--color-system);
 }
 
@@ -928,6 +928,7 @@ Type <span class="system">'-help'</span> for basic things.
                 <span id="engine-center">log 0</span>
                 <span id="engine-right">
                     <span id="engine-status">AUDIO OFF</span>
+                    <button id="ai-toggle" title="AI Copilot (Ollama / OpenAI / Anthropic / Gemini)" aria-label="AI Copilot">[AI]</button>
                     <button id="files-toggle" title="attached files (click to toggle)" aria-label="attached files">[FILES:0]</button>
                     <button id="split-toggle" title="toggle editor split (Ctrl+E)" aria-label="toggle editor split">[E]</button>
                     <button id="clip-toggle" title="share/load code [CLIP]" aria-label="clipboard">[C]</button>
@@ -1512,7 +1513,10 @@ async function initAudioWorklet() {
                 setSkredVersion(data.version || "3.1.0");
                 workletNode.port.postMessage({ type: "features" });
             } else if (data.type === "log") {
-                if (data.text) printToTerminal(data.text, 'info');
+                if (data.text) {
+                    printToTerminal(data.text, 'info');
+                    if (typeof aiCaptureLog === "function") aiCaptureLog(data.text);
+                }
             } else if (data.type === "features") {
                 engineFeatures = (data.text || "").trim();
             } else if (data.type === "graph") {
@@ -2273,6 +2277,10 @@ function processCommand(cmd) {
         case '.git':
             openGitDemoDialog(arg[1] || "");
             break;
+        case '-ai':
+        case '.ai':
+            if (typeof toggleAiDrawer === "function") toggleAiDrawer();
+            break;
         case '-add':
         case '.add': {
             if (arg.length > 1) {
@@ -2661,6 +2669,7 @@ function sendSkredCommand(cmd) {
     const log = skredLogString();
     if (log !== "") {
         printToTerminal(log, 'info');
+        if (typeof aiCaptureLog === "function") aiCaptureLog(log);
     }
     return true;
 }
@@ -3815,6 +3824,262 @@ function checkPendingGitDemo() {
     };
     setTimeout(runPayload, 350);
 }
+
+// --- AI COPILOT DRAWER (BYOK / Local Ollama) ---
+let aiLogBuffer = [];
+let aiLogCapturing = false;
+function aiCaptureLog(text) {
+    if (aiLogCapturing && text) aiLogBuffer.push(text);
+}
+
+const AI_SYSTEM_PROMPT = `You are an expert sk3 (Skode) sound designer and livecoding assistant controlling a live WebAssembly sk3 v5.3.2 engine via the run_skode(cmd) tool.
+Prefer 'atom num1 num2 ...' order (e.g. 'gen! 100 [drum:kick]', 'V -3', 'scene_cue 0', 'scene_now 0').
+Key sk3 reference:
+- Global: M <bpm> <steps_per_bar>, V <db>, -panic (silence all)
+- Voices: v<n>, w0(sine)/w1(pulse)/w2(saw-)/w3(saw+)/w4(tri)/w5(noise) or gen! <slot>=100+ [drum:kick|snare|hat|clap|tom|cowbell|rim|clave], f<hz>/n<midi>, a<db>, p<pan>, t<a>,<d>,<s>,<r>, j1,1 k<hz> q<res> jd<drive>, pw<0..1>, c <line> <depth>, ds <amt>, l1 (gate on) / l0 (off)
+- Streams: [ C2 Eb2 G2 Bb2 ] n>d /SS <id>, or /SG <id> <min> <max> [step]
+- Patterns: y<n> %1 yl <len> [v<n> i&0] X: 0 15 | ( 0 4 8 12 ) [v0 l1] X> | [label] yt | y<n> zq 1/0 | y<n> z1/z0
+- Scenes: ( 0 1 2 -1 -1 -1 -1 -1 ) scene_define <id>, [label] st <id>, scene_cue <id>, scene_now <id>
+- Inspect: v<n> ?, y<n> ys, Z?, z?? (running patterns), scene_show
+Keep explanations brief and run commands directly with run_skode. Always ensure audio is audible and not clipping.`;
+
+const AI_DEFAULT_CFG = {
+    provider: 'ollama',
+    endpoint: 'http://localhost:11434/v1/chat/completions',
+    model: 'qwen2.5-coder:7b',
+    apiKey: ''
+};
+
+function loadAiCfg() {
+    try {
+        return Object.assign({}, AI_DEFAULT_CFG, JSON.parse(localStorage.getItem('skred_ai_cfg') || '{}'));
+    } catch (_) { return Object.assign({}, AI_DEFAULT_CFG); }
+}
+
+function saveAiCfg(cfg) {
+    try { localStorage.setItem('skred_ai_cfg', JSON.stringify(cfg)); } catch (_) {}
+}
+
+let aiChatHistory = [];
+
+function ensureAiDrawer() {
+    let drawer = document.getElementById('ai-copilot-drawer');
+    if (drawer) return drawer;
+    drawer = document.createElement('div');
+    drawer.id = 'ai-copilot-drawer';
+    drawer.style.cssText = 'position:fixed;right:12px;bottom:42px;width:410px;max-width:calc(100vw - 24px);height:520px;max-height:calc(100vh - 80px);background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:10px;display:none;flex-direction:column;z-index:9500;font-family:monospace;box-shadow:0 12px 32px rgba(0,0,0,0.65);overflow:hidden;';
+    drawer.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#0d1117;border-bottom:1px solid #30363d;">
+        <strong style="font-size:12px;color:#58a6ff;">sk3 AI Copilot</strong>
+        <div style="display:flex;gap:6px;">
+          <button id="ai-panic-btn" type="button" title="Silence all voices" style="padding:2px 7px;background:#5a1e1e;color:#ffb4ae;border:1px solid #f85149;border-radius:4px;cursor:pointer;font-size:11px;font-family:monospace;">Panic</button>
+          <button id="ai-cfg-toggle" type="button" style="padding:2px 7px;background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:4px;cursor:pointer;font-size:11px;font-family:monospace;">Cfg</button>
+          <button id="ai-clear-btn" type="button" style="padding:2px 7px;background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:4px;cursor:pointer;font-size:11px;font-family:monospace;">Clear</button>
+          <button id="ai-close-btn" type="button" style="padding:2px 7px;background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:4px;cursor:pointer;font-size:11px;font-family:monospace;">&times;</button>
+        </div>
+      </div>
+      <div id="ai-cfg-panel" style="display:none;padding:8px 10px;background:#0d1117;border-bottom:1px solid #30363d;font-size:11px;">
+        <div style="display:grid;grid-template-columns:86px 1fr;gap:6px;align-items:center;">
+          <label>Provider</label>
+          <select id="ai-provider" style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:3px;font-family:monospace;">
+            <option value="ollama">Ollama / OpenAI-compat</option>
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic</option>
+            <option value="gemini">Gemini</option>
+          </select>
+          <label>Endpoint</label>
+          <input id="ai-endpoint" type="text" style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:3px 5px;font-family:monospace;" />
+          <label>Model</label>
+          <input id="ai-model" type="text" style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:3px 5px;font-family:monospace;" />
+          <label>API Key</label>
+          <input id="ai-key" type="password" placeholder="optional for local Ollama" style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:3px 5px;font-family:monospace;" />
+        </div>
+      </div>
+      <div id="ai-messages" style="flex:1;overflow-y:auto;padding:10px;font-size:12px;line-height:1.45;display:flex;flex-direction:column;gap:8px;">
+        <div style="color:#8b949e;">Ask me to build a synth, drum groove, or tweak the running sk3 engine (e.g. "build a 128 BPM acid bassline on v5 and queue it"). Configure Ollama/API key in <b>Cfg</b>.</div>
+      </div>
+      <form id="ai-form" style="display:flex;gap:6px;padding:8px;border-top:1px solid #30363d;background:#0d1117;">
+        <input id="ai-input" type="text" placeholder="Ask AI to control sk3..." autocomplete="off" style="flex:1;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:7px 9px;font-family:monospace;font-size:12px;" />
+        <button id="ai-send-btn" type="submit" style="padding:7px 12px;background:#238636;color:#fff;border:1px solid #2ea043;border-radius:6px;cursor:pointer;font-family:monospace;font-weight:bold;font-size:12px;">Send</button>
+      </form>
+    `;
+    document.body.appendChild(drawer);
+
+    const cfg = loadAiCfg();
+    const provEl = drawer.querySelector('#ai-provider');
+    const epEl = drawer.querySelector('#ai-endpoint');
+    const modEl = drawer.querySelector('#ai-model');
+    const keyEl = drawer.querySelector('#ai-key');
+    provEl.value = cfg.provider;
+    epEl.value = cfg.endpoint;
+    modEl.value = cfg.model;
+    keyEl.value = cfg.apiKey;
+
+    const persist = () => saveAiCfg({ provider: provEl.value, endpoint: epEl.value.trim(), model: modEl.value.trim(), apiKey: keyEl.value.trim() });
+    provEl.addEventListener('change', () => {
+        if (provEl.value === 'ollama') { epEl.value = 'http://localhost:11434/v1/chat/completions'; modEl.value = 'qwen2.5-coder:7b'; }
+        else if (provEl.value === 'openai') { epEl.value = 'https://api.openai.com/v1/chat/completions'; modEl.value = 'gpt-4o-mini'; }
+        else if (provEl.value === 'anthropic') { epEl.value = 'https://api.anthropic.com/v1/messages'; modEl.value = 'claude-3-5-sonnet-latest'; }
+        else if (provEl.value === 'gemini') { epEl.value = 'https://generativelanguage.googleapis.com/v1beta/models'; modEl.value = 'gemini-2.5-flash'; }
+        persist();
+    });
+    epEl.addEventListener('change', persist);
+    modEl.addEventListener('change', persist);
+    keyEl.addEventListener('change', persist);
+
+    drawer.querySelector('#ai-close-btn').addEventListener('click', () => toggleAiDrawer(false));
+    drawer.querySelector('#ai-cfg-toggle').addEventListener('click', () => {
+        const p = drawer.querySelector('#ai-cfg-panel');
+        p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    });
+    drawer.querySelector('#ai-clear-btn').addEventListener('click', () => {
+        aiChatHistory = [];
+        drawer.querySelector('#ai-messages').innerHTML = '';
+    });
+    drawer.querySelector('#ai-panic-btn').addEventListener('click', () => processCommand('-panic'));
+    drawer.querySelector('#ai-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = drawer.querySelector('#ai-input');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        inp.value = '';
+        runAiTurn(txt);
+    });
+    return drawer;
+}
+
+function toggleAiDrawer(force) {
+    const drawer = ensureAiDrawer();
+    const btn = document.getElementById('ai-toggle');
+    const show = typeof force === 'boolean' ? force : (drawer.style.display === 'none');
+    drawer.style.display = show ? 'flex' : 'none';
+    if (btn) btn.classList.toggle('active', show);
+    if (show) drawer.querySelector('#ai-input').focus();
+}
+
+function appendAiMsg(role, text) {
+    const box = ensureAiDrawer().querySelector('#ai-messages');
+    const div = document.createElement('div');
+    const bg = role === 'user' ? '#1f2937' : (role === 'tool' ? '#0d1117' : '#1b2330');
+    const fg = role === 'tool' ? '#7ee787' : '#e6edf3';
+    div.style.cssText = `background:${bg};color:${fg};padding:6px 8px;border-radius:6px;border:1px solid #30363d;white-space:pre-wrap;word-break:break-word;`;
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+}
+
+async function execSkodeForAi(cmd) {
+    if (!ensureBooted()) return "Engine not booted yet (click terminal to unlock audio).";
+    aiLogBuffer = [];
+    aiLogCapturing = true;
+    printToTerminal(`[AI] ${cmd}`, 'dim');
+    const lines = String(cmd).split('\n').map(s => s.trim()).filter(Boolean);
+    for (const ln of lines) sendSkredCommand(ln);
+    await new Promise(r => setTimeout(r, 120));
+    aiLogCapturing = false;
+    return aiLogBuffer.length ? aiLogBuffer.join('\n') : '(ok, no log output)';
+}
+
+async function callAiModel(cfg, messages) {
+    const toolDef = {
+        name: 'run_skode',
+        description: 'Execute Skode commands on the live sk3 engine and return any output/query logs.',
+        parameters: {
+            type: 'object',
+            properties: { cmd: { type: 'string', description: 'Skode commands to execute (newline or semicolon separated)' } },
+            required: ['cmd']
+        }
+    };
+    if (cfg.provider === 'anthropic') {
+        const resp = await fetch(cfg.endpoint, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-api-key': cfg.apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+            body: JSON.stringify({ model: cfg.model, max_tokens: 1024, system: AI_SYSTEM_PROMPT, tools: [{ name: toolDef.name, description: toolDef.description, input_schema: toolDef.parameters }], messages })
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${await resp.text()}`);
+        const d = await resp.json();
+        const textParts = (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n');
+        const calls = (d.content || []).filter(c => c.type === 'tool_use').map(c => ({ id: c.id, name: c.name, args: c.input || {} }));
+        return { text: textParts, calls, rawAssistant: { role: 'assistant', content: d.content }, format: 'anthropic' };
+    }
+    if (cfg.provider === 'gemini') {
+        const url = `${cfg.endpoint.replace(/\/+$/, '')}/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+        const contents = messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: typeof m.content === 'string' ? [{ text: m.content }] : m.content }));
+        const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: AI_SYSTEM_PROMPT }] }, contents, tools: [{ functionDeclarations: [toolDef] }] })
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${await resp.text()}`);
+        const d = await resp.json();
+        const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+        const textParts = parts.filter(p => p.text).map(p => p.text).join('\n');
+        const calls = parts.filter(p => p.functionCall).map((p, idx) => ({ id: `g_${idx}`, name: p.functionCall.name, args: p.functionCall.args || {} }));
+        return { text: textParts, calls, rawAssistant: { role: 'assistant', content: parts }, format: 'gemini' };
+    }
+    const headers = { 'content-type': 'application/json' };
+    if (cfg.apiKey) headers['authorization'] = `Bearer ${cfg.apiKey}`;
+    const resp = await fetch(cfg.endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ model: cfg.model, messages: [{ role: 'system', content: AI_SYSTEM_PROMPT }, ...messages], tools: [{ type: 'function', function: toolDef }] })
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${await resp.text()}`);
+    const d = await resp.json();
+    const msg = (d.choices && d.choices[0] && d.choices[0].message) || {};
+    const calls = (msg.tool_calls || []).map(tc => ({ id: tc.id, name: tc.function.name, args: JSON.parse(tc.function.arguments || '{}') }));
+    return { text: msg.content || '', calls, rawAssistant: msg, format: 'openai' };
+}
+
+async function runAiTurn(userText) {
+    const drawer = ensureAiDrawer();
+    const sendBtn = drawer.querySelector('#ai-send-btn');
+    const cfg = loadAiCfg();
+    appendAiMsg('user', userText);
+    aiChatHistory.push({ role: 'user', content: userText });
+    sendBtn.disabled = true;
+    try {
+        for (let step = 0; step < 8; step++) {
+            const res = await callAiModel(cfg, aiChatHistory);
+            aiChatHistory.push(res.rawAssistant);
+            if (res.text) appendAiMsg('assistant', res.text);
+            if (!res.calls || res.calls.length === 0) break;
+            if (res.format === 'anthropic') {
+                const results = [];
+                for (const c of res.calls) {
+                    const cmd = (c.args && c.args.cmd) || '';
+                    appendAiMsg('tool', `> ${cmd}`);
+                    const out = await execSkodeForAi(cmd);
+                    results.push({ type: 'tool_result', tool_use_id: c.id, content: out });
+                }
+                aiChatHistory.push({ role: 'user', content: results });
+            } else if (res.format === 'gemini') {
+                const results = [];
+                for (const c of res.calls) {
+                    const cmd = (c.args && c.args.cmd) || '';
+                    appendAiMsg('tool', `> ${cmd}`);
+                    const out = await execSkodeForAi(cmd);
+                    results.push({ functionResponse: { name: c.name, response: { output: out } } });
+                }
+                aiChatHistory.push({ role: 'user', content: results });
+            } else {
+                for (const c of res.calls) {
+                    const cmd = (c.args && c.args.cmd) || '';
+                    appendAiMsg('tool', `> ${cmd}`);
+                    const out = await execSkodeForAi(cmd);
+                    aiChatHistory.push({ role: 'tool', tool_call_id: c.id, content: out });
+                }
+            }
+        }
+    } catch (err) {
+        appendAiMsg('assistant', `Error: ${err.message || err}`);
+    } finally {
+        sendBtn.disabled = false;
+    }
+}
+
+const aiToggleBtn = document.getElementById('ai-toggle');
+if (aiToggleBtn) aiToggleBtn.addEventListener('click', () => toggleAiDrawer());
 
 initEditorSplit();
 printLogoToTerminal();
