@@ -80,7 +80,7 @@ This will automatically open your default browser. Any changes you save in your 
 * **Google AI Studio (Gemini Free Tier — no billing required):**
   * **Provider:** `Gemini`
   * **Endpoint:** `https://generativelanguage.googleapis.com/v1beta/models`
-  * **Model:** `gemini-2.5-flash`
+  * **Model:** `gemini-3.5-flash-lite`
 * **Groq (Free Tier, OpenAI-compatible):**
   * **Provider:** `Ollama / OpenAI-compat`
   * **Endpoint:** `https://api.groq.com/openai/v1/chat/completions`

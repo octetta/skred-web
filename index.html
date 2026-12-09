@@ -3920,7 +3920,7 @@ function ensureAiDrawer() {
         if (provEl.value === 'ollama') { epEl.value = 'http://localhost:11434/v1/chat/completions'; modEl.value = 'qwen2.5-coder:7b'; }
         else if (provEl.value === 'openai') { epEl.value = 'https://api.openai.com/v1/chat/completions'; modEl.value = 'gpt-4o-mini'; }
         else if (provEl.value === 'anthropic') { epEl.value = 'https://api.anthropic.com/v1/messages'; modEl.value = 'claude-3-5-sonnet-latest'; }
-        else if (provEl.value === 'gemini') { epEl.value = 'https://generativelanguage.googleapis.com/v1beta/models'; modEl.value = 'gemini-2.5-flash'; }
+        else if (provEl.value === 'gemini') { epEl.value = 'https://generativelanguage.googleapis.com/v1beta/models'; modEl.value = 'gemini-3.5-flash-lite'; }
         persist();
     });
     epEl.addEventListener('input', persist);
