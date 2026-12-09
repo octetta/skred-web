@@ -52,6 +52,49 @@ npx live-server .
 ```
 This will automatically open your default browser. Any changes you save in your text editor will instantly refresh the browser page, making it much easier to tweak slide layouts and fix wording.
 
+## AI Copilot (`[AI]` / `-ai`)
+
+`skred-web` includes a built-in **AI Copilot** drawer (click **`[AI]`** in the bottom-right status bar or type **`-ai`**) that can run Skode commands (`run_skode`) and inspect engine output (`v0 ?`, `z??`, `scene_show`) live.
+
+### Safety Rules for Browser AI Connections
+- **Never commit API keys** or paste paid keys on shared/public machines (`Cfg` stores settings locally in browser `localStorage` under `skred_ai_cfg`).
+- **Use zero-billing / free-tier projects** (no credit card attached or hard `$0` spend cap) for cloud APIs, or run **local Ollama** completely offline.
+- Use the **Panic** button (`-panic`) in the AI drawer anytime to silence all voices immediately.
+
+### Option 1: Local Free Models via Ollama (Safest, Offline, Zero Cost)
+1. Start Ollama with CORS enabled for GitHub Pages and local dev:
+   ```bash
+   OLLAMA_ORIGINS="https://octetta.github.io,http://localhost:8080" ollama serve
+   ```
+2. Pull a tool-capable coding model:
+   ```bash
+   ollama pull qwen2.5-coder:7b
+   ```
+3. In `skred-web` → **`[AI]`** → **`Cfg`**:
+   - **Provider:** `Ollama / OpenAI-compat`
+   - **Endpoint:** `http://localhost:11434/v1/chat/completions`
+   - **Model:** `qwen2.5-coder:7b`
+   - **API Key:** *(leave blank)*
+
+### Option 2: Free-Tier Cloud APIs (BYOK)
+* **Google AI Studio (Gemini Free Tier — no billing required):**
+  * **Provider:** `Gemini`
+  * **Endpoint:** `https://generativelanguage.googleapis.com/v1beta/models`
+  * **Model:** `gemini-2.5-flash`
+* **Groq (Free Tier, OpenAI-compatible):**
+  * **Provider:** `Ollama / OpenAI-compat`
+  * **Endpoint:** `https://api.groq.com/openai/v1/chat/completions`
+  * **Model:** `llama-3.3-70b-versatile`
+* **OpenRouter (`:free` models, set $0 limit):**
+  * **Provider:** `Ollama / OpenAI-compat`
+  * **Endpoint:** `https://openrouter.ai/api/v1/chat/completions`
+  * **Model:** `meta-llama/llama-3.3-70b-instruct:free`
+
+### Example Prompts to Try
+- *"Make a 128 BPM 808 kick, snare, and closed hat groove using gen! drums and queue it."*
+- *"Build a resonant acid bassline on v5 with an /SS stream and start it on y4."*
+- *"Run z?? and v5 ? and open the filter cutoff a bit."*
+
 ## Deployment
 
 This repository uses GitHub Actions to automatically fetch the pinned `skred_api.wasm` and deploy it along with the static HTML files to GitHub Pages. To update the version of the WASM backend used by the web UI, edit `WASM_VERSION.txt` and push to the `main` branch.
