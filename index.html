@@ -987,6 +987,7 @@ function usage(topic) {
   }
   printToTerminal("HOST COMMANDS", 'info');
   printToTerminal("-restart [voices] [frames] # restart engine");
+  printToTerminal("-git [file.sk]             # reset session & load demo from octetta/sk3/demos");
   printToTerminal("-stop / -start             # halt or resume audio output");
   printToTerminal("-panic                     # silence all voices");
   printToTerminal("-status                    # engine & audio telemetry");
@@ -2268,6 +2269,10 @@ function processCommand(cmd) {
         case '.how-to':
         case 'how-to':
             usage(arg[1]); break;
+        case '-git':
+        case '.git':
+            openGitDemoDialog(arg[1] || "");
+            break;
         case '-add':
         case '.add': {
             if (arg.length > 1) {
@@ -3682,8 +3687,138 @@ function executeEditorCode() {
     sendSkredCommand(text);
 }
 
+const GIT_DEMO_FALLBACK = [
+    "algorave-live.sk",
+    "electric_sun.sk",
+    "gen-drum-demo.sk",
+    "gen-synth-demo.sk",
+    "good_life.sk",
+    "hammer_the_signal.sk",
+    "kontrol_808.sk",
+    "monster_groove.sk",
+    "moroder_groove.sk",
+    "rad-disco.sk"
+];
+
+function ensureGitDemoModal() {
+    let modal = document.getElementById('git-demo-modal');
+    if (modal) return modal;
+    modal = document.createElement('div');
+    modal.id = 'git-demo-modal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.72);display:none;align-items:center;justify-content:center;padding:16px;';
+    modal.innerHTML = `
+      <div style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:10px;max-width:460px;width:100%;padding:18px;font-family:monospace;box-shadow:0 12px 36px rgba(0,0,0,0.6);">
+        <div style="font-size:15px;font-weight:bold;margin-bottom:8px;color:#58a6ff;">Load Demo from octetta/sk3 (demos/)</div>
+        <div style="background:#2d1619;border:1px solid #f85149;color:#ffb4ae;padding:10px;border-radius:6px;font-size:12px;line-height:1.45;margin-bottom:12px;">
+          Warning: Loading a GitHub demo will <strong>totally reset</strong> your current skred-web session (clearing all voices, patterns, macros, and wavetables).
+        </div>
+        <label for="git-demo-select" style="display:block;font-size:12px;color:#8b949e;margin-bottom:6px;">Select demo (.sk):</label>
+        <select id="git-demo-select" style="width:100%;padding:8px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;font-family:monospace;font-size:13px;margin-bottom:12px;"></select>
+        <div id="git-demo-status" style="font-size:12px;color:#8b949e;min-height:16px;margin-bottom:12px;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button id="git-demo-cancel" type="button" style="padding:7px 14px;background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:6px;cursor:pointer;font-family:monospace;">No (Cancel)</button>
+          <button id="git-demo-confirm" type="button" style="padding:7px 14px;background:#da3633;color:#fff;border:1px solid #f85149;border-radius:6px;cursor:pointer;font-family:monospace;font-weight:bold;">Yes, Reset &amp; Load</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const close = () => { modal.style.display = 'none'; cmdInput.focus(); };
+    modal.querySelector('#git-demo-cancel').addEventListener('click', close);
+    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    modal.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+    modal.querySelector('#git-demo-confirm').addEventListener('click', async () => {
+        const sel = modal.querySelector('#git-demo-select');
+        const statusEl = modal.querySelector('#git-demo-status');
+        const confirmBtn = modal.querySelector('#git-demo-confirm');
+        const name = sel.value;
+        if (!name) return;
+        confirmBtn.disabled = true;
+        statusEl.textContent = `Fetching ${name} from GitHub...`;
+        try {
+            const rawUrl = `https://raw.githubusercontent.com/octetta/sk3/main/demos/${encodeURIComponent(name)}`;
+            const resp = await fetch(rawUrl);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const text = await resp.text();
+            sessionStorage.setItem('skred_git_pending', JSON.stringify({ name, text }));
+            window.location.reload();
+        } catch (err) {
+            statusEl.textContent = `Fetch failed: ${err.message || err}`;
+            confirmBtn.disabled = false;
+        }
+    });
+    return modal;
+}
+
+async function openGitDemoDialog(preselect) {
+    const modal = ensureGitDemoModal();
+    const sel = modal.querySelector('#git-demo-select');
+    const statusEl = modal.querySelector('#git-demo-status');
+    const confirmBtn = modal.querySelector('#git-demo-confirm');
+    confirmBtn.disabled = false;
+    sel.innerHTML = '<option value="">Loading demos list...</option>';
+    statusEl.textContent = 'Querying GitHub octetta/sk3/demos...';
+    modal.style.display = 'flex';
+
+    let files = [];
+    try {
+        const resp = await fetch('https://api.github.com/repos/octetta/sk3/contents/demos?ref=main');
+        if (resp.ok) {
+            const items = await resp.json();
+            if (Array.isArray(items)) {
+                files = items.filter(it => it && it.type === 'file' && it.name && it.name.endsWith('.sk'))
+                             .map(it => it.name)
+                             .sort();
+            }
+        }
+    } catch (_) {}
+
+    if (files.length === 0) {
+        files = GIT_DEMO_FALLBACK.slice();
+        statusEl.textContent = 'Using built-in demo list (GitHub API unavailable/rate-limited).';
+    } else {
+        statusEl.textContent = `${files.length} demos available from octetta/sk3/demos.`;
+    }
+
+    sel.innerHTML = '';
+    for (const f of files) {
+        const opt = document.createElement('option');
+        opt.value = f;
+        opt.textContent = f;
+        if (preselect && f.toLowerCase() === preselect.toLowerCase()) opt.selected = true;
+        sel.appendChild(opt);
+    }
+    sel.focus();
+}
+
+function checkPendingGitDemo() {
+    const raw = sessionStorage.getItem('skred_git_pending');
+    if (!raw) return;
+    sessionStorage.removeItem('skred_git_pending');
+    let payload = null;
+    try { payload = JSON.parse(raw); } catch (_) {}
+    if (!payload || !payload.name || typeof payload.text !== 'string') return;
+
+    const runPayload = () => {
+        if (!ensureBooted()) {
+            setTimeout(runPayload, 200);
+            return;
+        }
+        const bytes = new TextEncoder().encode(payload.text);
+        writeVirtualFile(payload.name, bytes);
+        printToTerminal(`Loaded [${payload.name}] from octetta/sk3/demos (${bytes.length} bytes).`, 'info');
+        sendSkredCommand(`[${payload.name}] /ls`);
+        if (workletAudioContext && workletAudioContext.state === 'suspended') {
+            printToTerminal('Click or focus the terminal to unlock browser audio.', 'system');
+        }
+    };
+    setTimeout(runPayload, 350);
+}
+
 initEditorSplit();
 printLogoToTerminal();
+checkPendingGitDemo();
 </script>
 </body>
 </html>
