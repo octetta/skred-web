@@ -7,14 +7,14 @@
         (function() {
             try {
                 var f = localStorage.getItem('skred_font');
-                if (f === 'mono' || f === 'monospace') {
-                    document.documentElement.style.setProperty('--main-font', 'monospace');
-                    document.documentElement.style.setProperty('--main-font-weight', 'bold');
-                    document.documentElement.style.setProperty('--main-line-height', '1.25');
-                } else {
+                if (f === '2p' || f === 'c64') {
                     document.documentElement.style.setProperty('--main-font', "'Press Start 2P', monospace");
                     document.documentElement.style.setProperty('--main-font-weight', 'normal');
                     document.documentElement.style.setProperty('--main-line-height', '1.5');
+                } else {
+                    document.documentElement.style.setProperty('--main-font', "ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace");
+                    document.documentElement.style.setProperty('--main-font-weight', '500');
+                    document.documentElement.style.setProperty('--main-line-height', '1.4');
                 }
                 var t = localStorage.getItem('skred_theme');
                 if (t === 'light') {
@@ -26,81 +26,80 @@
         })();
     </script>
     <title>skred-web shell</title>
-    <link rel="icon" type="image/png" sizes="64x64" href="osko.png?v=3.1.0">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.1.0">
-    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3.1.0">
-    <link rel="shortcut icon" href="favicon.ico?v=3.1.0">
-    <link rel="apple-touch-icon" href="osko.png?v=3.1.0">
+    <link rel="icon" type="image/png" sizes="64x64" href="osko.png?v=6.0.4">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.0.4">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=6.0.4">
+    <link rel="shortcut icon" href="favicon.ico?v=6.0.4">
+    <link rel="apple-touch-icon" href="osko.png?v=6.0.4">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <style>
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+body, button, input, textarea, select {
+    font-family: var(--main-font);
+}
 
 :root {
-    --main-font: 'Press Start 2P', monospace;
-    --main-font-weight: normal;
-    --main-line-height: 1.5;
+    --main-font: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    --main-font-weight: 500;
+    --main-line-height: 1.4;
 
-    /* Theme colors - Dark (default Atari) */
-    --page-bg: #000000;
-    --term-bg: #0042ff;
-    --term-text: #90b0ff;
-    --input-bg: #001a66;
-    --input-text: #ffffff;
-    --bar-bg: #1a2a1a;
-    --bar-border: rgba(144, 176, 255, 0.3);
-    --bar-shadow: rgba(0, 0, 0, 0.5);
-    --bar-btn-text: #90b0ff;
-    --bar-btn-border: rgba(144, 176, 255, 0.2);
-    --bar-btn-active-bg: #90b0ff;
-    --bar-btn-active-text: #001a66;
-    --slider-row-border: rgba(144, 176, 255, 0.12);
-    --status-bg: #90b0ff;
-    --status-text: #001a66;
-    --status-center: #0030cc;
-    --status-audio: #0042ff;
-    --status-border: #000000;
-    --slider-thumb: #90b0ff;
-    --slider-toggle: #cc0033;
+    /* Contemporary Dark Theme (Carbon Slate + Emerald/Sky) */
+    --page-bg: #0b0f17;
+    --term-bg: #111827;
+    --term-text: #f1f5f9;
+    --input-bg: #141b28;
+    --input-text: #f8fafc;
+    --bar-bg: #131a26;
+    --bar-border: #253044;
+    --bar-shadow: rgba(0, 0, 0, 0.55);
+    --bar-btn-text: #f1f5f9;
+    --bar-btn-border: #263248;
+    --bar-btn-active-bg: #10b981;
+    --bar-btn-active-text: #042f2e;
+    --slider-row-border: rgba(148, 163, 184, 0.12);
+    --status-bg: #101622;
+    --status-text: #cbd5e1;
+    --status-center: #94a3b8;
+    --status-audio: #34d399;
+    --status-border: #253044;
+    --slider-thumb: #34d399;
+    --slider-toggle: #cbd5e1;
 
-    --color-system: #ffd700;
-    --color-error: #FF3C3C;
-    --color-info: #afff00;
-    --color-dim: #ffffff;
+    --color-system: #34d399;
+    --color-error: #f87171;
+    --color-info: #38bdf8;
+    --color-dim: #94a3b8;
 
-    --graph-bg: rgba(0, 26, 102, 0.5);
-    --graph-border: rgba(144, 176, 255, 0.55);
-    --graph-edge: #90b0ff;
-    --graph-edge-text: #ffffff;
-    --graph-edge-stroke: #001a66;
-    --graph-node-fill: #001a66;
-    --graph-node-stroke: #90b0ff;
-    --graph-root-fill: #332b00;
-    --graph-root-stroke: #ffd700;
-    --graph-node-text: #ffffff;
+    --graph-bg: rgba(15, 20, 30, 0.92);
+    --graph-border: #2b384e;
+    --graph-edge: #38bdf8;
+    --graph-edge-text: #e2e8f0;
+    --graph-edge-stroke: #0f141e;
+    --graph-node-fill: #141b28;
+    --graph-node-stroke: #38bdf8;
+    --graph-root-fill: #064e3b;
+    --graph-root-stroke: #34d399;
+    --graph-node-text: #f8fafc;
 
-    /* Editor & Split Colors - Dark (Atari) */
-    --editor-bg: #002db3;
-    --editor-text: #ffffff;
-    --editor-toolbar-bg: #002080;
-    --editor-toolbar-text: #ffd700;
-    --editor-border: rgba(144, 176, 255, 0.4);
-    --editor-btn-bg: #0036cc;
-    --editor-btn-border: rgba(144, 176, 255, 0.5);
-    --editor-btn-text: #ffffff;
-    --divider-bg: #002080;
-    --divider-border: rgba(144, 176, 255, 0.35);
-    --divider-handle: #ffd700;
+    --editor-bg: #0c111a;
+    --editor-text: #e2e8f0;
+    --editor-toolbar-bg: #141b28;
+    --editor-toolbar-text: #cbd5e1;
+    --editor-border: #253044;
+    --editor-btn-bg: #1a2333;
+    --editor-btn-border: #2d3a52;
+    --editor-btn-text: #f1f5f9;
+    --divider-bg: #141b28;
+    --divider-border: #253044;
+    --divider-handle: #475569;
 
-    /* Attached Files Tray Colors - Dark (Atari) */
-    --tray-bg: #002699;
-    --tray-border: #3b6eff;
-    --tray-item-bg: #0038d1;
-    --tray-item-border: rgba(144, 176, 255, 0.6);
-    --tray-item-text: #ffffff;
-    --tray-item-hover-bg: #004aff;
+    --tray-bg: #111824;
+    --tray-border: #253044;
+    --tray-item-bg: #192233;
+    --tray-item-border: #2d3a52;
+    --tray-item-text: #e2e8f0;
+    --tray-item-hover-bg: #222e44;
 
-    /* Backward compatibility aliases */
     --atari-blue: var(--term-bg);
     --atari-dark: var(--input-bg);
     --atari-gold: var(--color-system);
@@ -110,64 +109,62 @@
 }
 
 [data-theme="light"] {
-    /* Theme colors - Light (Erasmus) */
-    --page-bg: #ffffff;
+    /* Contemporary Light Theme (Crisp Daylight + Deep Teal/Blue) */
+    --page-bg: #f8fafc;
     --term-bg: #ffffff;
-    --term-text: #2d3748;
-    --input-bg: #f3f4f6;
-    --input-text: #111827;
-    --bar-bg: #e5e7eb;
-    --bar-border: rgba(0, 0, 0, 0.15);
-    --bar-shadow: rgba(0, 0, 0, 0.08);
-    --bar-btn-text: #374151;
-    --bar-btn-border: rgba(0, 0, 0, 0.12);
-    --bar-btn-active-bg: #ff1493;
+    --term-text: #1e293b;
+    --input-bg: #f1f5f9;
+    --input-text: #0f172a;
+    --bar-bg: #f1f5f9;
+    --bar-border: #cbd5e1;
+    --bar-shadow: rgba(15, 23, 42, 0.12);
+    --bar-btn-text: #334155;
+    --bar-btn-border: #cbd5e1;
+    --bar-btn-active-bg: #0f766e;
     --bar-btn-active-text: #ffffff;
-    --slider-row-border: rgba(0, 0, 0, 0.08);
-    --status-bg: #ededed;
-    --status-text: #1f2937;
-    --status-center: #ff1493;
-    --status-audio: #1f2937;
+    --slider-row-border: rgba(15, 23, 42, 0.08);
+    --status-bg: #f1f5f9;
+    --status-text: #334155;
+    --status-center: #64748b;
+    --status-audio: #0f766e;
     --status-border: #cbd5e1;
-    --slider-thumb: #ff1493;
-    --slider-toggle: #ff1493;
+    --slider-thumb: #0f766e;
+    --slider-toggle: #334155;
 
-    --color-system: #d97706;
+    --color-system: #0f766e;
     --color-error: #dc2626;
-    --color-info: #16a34a;
+    --color-info: #0284c7;
     --color-dim: #64748b;
 
-    --graph-bg: rgba(243, 244, 246, 0.95);
-    --graph-border: rgba(0, 0, 0, 0.18);
-    --graph-edge: #1e90ff;
-    --graph-edge-text: #111827;
+    --graph-bg: rgba(248, 250, 252, 0.96);
+    --graph-border: #cbd5e1;
+    --graph-edge: #0284c7;
+    --graph-edge-text: #0f172a;
     --graph-edge-stroke: #ffffff;
     --graph-node-fill: #ffffff;
-    --graph-node-stroke: #1e90ff;
-    --graph-root-fill: #fef3c7;
-    --graph-root-stroke: #d97706;
-    --graph-node-text: #111827;
+    --graph-node-stroke: #0284c7;
+    --graph-root-fill: #ccfbf1;
+    --graph-root-stroke: #0f766e;
+    --graph-node-text: #0f172a;
 
-    /* Editor & Split Colors - Light (Erasmus) */
-    --editor-bg: #ffffff;
+    --editor-bg: #f8fafc;
     --editor-text: #0f172a;
-    --editor-toolbar-bg: #f1f5f9;
+    --editor-toolbar-bg: #e2e8f0;
     --editor-toolbar-text: #0f172a;
     --editor-border: #cbd5e1;
     --editor-btn-bg: #ffffff;
     --editor-btn-border: #cbd5e1;
-    --editor-btn-text: #1e293b;
+    --editor-btn-text: #334155;
     --divider-bg: #e2e8f0;
     --divider-border: #cbd5e1;
-    --divider-handle: #64748b;
+    --divider-handle: #94a3b8;
 
-    /* Attached Files Tray Colors - Light (Erasmus) */
-    --tray-bg: #f8fafc;
+    --tray-bg: #f1f5f9;
     --tray-border: #cbd5e1;
     --tray-item-bg: #ffffff;
-    --tray-item-border: #94a3b8;
+    --tray-item-border: #cbd5e1;
     --tray-item-text: #0f172a;
-    --tray-item-hover-bg: #f1f5f9;
+    --tray-item-hover-bg: #e2e8f0;
 
     --atari-blue: var(--term-bg);
     --atari-dark: var(--input-bg);
@@ -206,19 +203,141 @@ body {
 }
 
 .terminal-spacer {
-    height: 70%;
+    display: none;
+    height: 0;
     width: 100%;
 }
 
-/* Function Bar: Text-field style between entry and status */
+/* Function Bar: Text-field style between entry and status (docked or floating pad grid) */
 #function-bar {
     display: flex;
+    flex-direction: column;
     background: var(--bar-bg);
     border-top: 1px solid var(--bar-border);
     flex-shrink: 0;
+    box-shadow: inset 0 2px 5px var(--bar-shadow);
+}
+
+.func-rack-header {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    background: var(--editor-toolbar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--editor-toolbar-text);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+.func-rack-header:active {
+    cursor: grabbing;
+}
+
+.func-rack-actions {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.func-buttons-wrap {
+    display: flex;
     height: 44px;
     align-items: stretch;
-    box-shadow: inset 0 2px 5px var(--bar-shadow); 
+    width: 100%;
+}
+
+#function-bar.func-floating {
+    position: fixed;
+    right: 16px;
+    bottom: 52px;
+    width: 340px;
+    min-width: 210px;
+    min-height: 120px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 80px);
+    height: auto;
+    resize: both;
+    overflow: auto;
+    border: 1px solid var(--bar-border);
+    border-radius: 8px;
+    box-shadow: 0 14px 36px var(--bar-shadow);
+    z-index: 1160;
+}
+
+#function-bar.func-floating .func-rack-header {
+    display: flex;
+}
+
+#function-bar.func-floating #func-float-btn {
+    display: none;
+}
+
+#function-bar.func-floating .func-buttons-wrap {
+    height: auto;
+    padding: 8px;
+    gap: 6px;
+    box-sizing: border-box;
+}
+
+#function-bar.func-floating.func-layout-row .func-buttons-wrap {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+#function-bar.func-floating.func-layout-2x2 .func-buttons-wrap {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+}
+
+#function-bar.func-floating.func-layout-2x4 .func-buttons-wrap {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+}
+
+#function-bar.func-floating.func-layout-2x7 .func-buttons-wrap {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+#function-bar.func-floating .func-buttons-wrap button {
+    border: 1px solid var(--bar-btn-border);
+    border-radius: 6px;
+    min-height: 40px;
+    min-width: 40px;
+    background: var(--editor-btn-bg);
+}
+
+#editor-pane.editor-floating {
+    position: fixed !important;
+    top: 42px;
+    right: 18px;
+    width: 520px;
+    height: 320px !important;
+    min-width: 280px;
+    min-height: 160px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 76px);
+    resize: both;
+    overflow: hidden;
+    border: 1px solid var(--editor-border);
+    border-radius: 8px;
+    box-shadow: 0 16px 40px var(--bar-shadow);
+    z-index: 1120;
+}
+
+#editor-pane.editor-floating #editor-toolbar {
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+#editor-pane.editor-floating #editor-toolbar:active {
+    cursor: grabbing;
 }
 
 #slider-bar {
@@ -255,7 +374,7 @@ body {
     border: none;
     border-right: 1px solid var(--bar-btn-border);
     color: var(--bar-btn-text);
-    font-family: var(--main-font, 'Press Start 2P', monospace);
+    font-family: var(--main-font);
     font-weight: var(--main-font-weight, normal);
     font-size: 11px;
     cursor: pointer;
@@ -270,7 +389,7 @@ body {
     border: none;
     border-right: 1px solid var(--bar-btn-border);
     color: var(--input-text);
-    font-family: var(--main-font, 'Press Start 2P', monospace);
+    font-family: var(--main-font);
     font-weight: var(--main-font-weight, normal);
     font-size: 10px;
     outline: none;
@@ -308,7 +427,7 @@ body {
 }
 
 #output, #cmdInput, .prompt, .status-bar, .extra-line {
-    font-family: var(--main-font, 'Press Start 2P', monospace);
+    font-family: var(--main-font);
     font-weight: var(--main-font-weight, normal);
     font-size: 16px; 
     color: var(--term-text);
@@ -334,21 +453,27 @@ body {
 }
 
 .status-bar {
-    padding: 10px 20px;
+    padding: 7px 14px;
     background: var(--status-bg);
     color: var(--status-text);
     display: flex;
+    align-items: center;
     gap: 10px;
     flex-shrink: 0;
-    font-size: 12px;
-    border-top: 2px solid var(--status-border);
-    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    font-size: 11px;
+    border-top: 1px solid var(--status-border);
+    padding-bottom: calc(7px + env(safe-area-inset-bottom));
 }
 
-#engine-left { flex: 1; white-space: nowrap; }
-#engine-center { 
-    flex: 2; 
-    font-size: 9px; 
+#engine-left {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    color: var(--status-center);
+    font-size: 11px;
+}
+#engine-center {
+    flex: 1 1 auto;
+    font-size: 11px;
     text-align: center;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -356,54 +481,163 @@ body {
     color: var(--status-center);
 }
 #engine-status {
-    flex: 1;
-    color: var(--status-audio);
-    text-align: right;
+    flex: 0 0 auto;
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.12);
+    border: 1px solid rgba(248, 113, 113, 0.28);
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 600;
     white-space: nowrap;
+    cursor: pointer;
+}
+
+#engine-status.audio-on {
+    color: var(--status-audio);
+    background: rgba(52, 211, 153, 0.14);
+    border-color: rgba(52, 211, 153, 0.35);
+}
+
+#engine-status.audio-paused {
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.35);
 }
 
 #engine-right {
-    flex: 1;
+    flex: 0 0 auto;
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     white-space: nowrap;
 }
 
-#slider-toggle, #clip-toggle, #split-toggle, #files-toggle, #ai-toggle {
-    background: transparent;
-    border: none;
-    color: var(--slider-toggle);
+#theme-toggle, #seq-toggle, #panic-toggle, #save-setup-btn, #theme-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #files-toggle, #ai-toggle {
+    background: var(--editor-btn-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 5px;
+    color: var(--editor-btn-text);
     cursor: pointer;
-    font-family: var(--main-font, 'Press Start 2P', monospace);
-    font-weight: var(--main-font-weight, normal);
+    font-family: var(--main-font);
+    font-weight: 600;
     font-size: 11px;
     line-height: 1;
-    padding: 0 2px;
+    padding: 5px 9px;
     margin: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     vertical-align: middle;
+    transition: filter 0.12s, border-color 0.12s, color 0.12s;
 }
 
-#slider-toggle:hover, #clip-toggle:hover, #split-toggle:hover, #files-toggle:hover, #ai-toggle:hover {
-    filter: brightness(1.2);
+#seq-toggle:hover, #panic-toggle:hover, #save-setup-btn:hover, #theme-toggle:hover, #scope-toggle:hover, #slider-toggle:hover, #clip-toggle:hover, #split-toggle:hover, #files-toggle:hover, #ai-toggle:hover {
+    filter: brightness(1.08);
+    border-color: var(--color-info);
 }
 
-#slider-toggle.active, #clip-toggle.active, #split-toggle.active, #files-toggle.active, #ai-toggle.active {
+#panic-toggle {
+    color: var(--color-error);
+    border-color: rgba(248, 113, 113, 0.35);
+}
+#panic-toggle:hover {
+    border-color: var(--color-error);
+    background: rgba(248, 113, 113, 0.14);
+}
+#seq-toggle.active, #theme-toggle.active, #scope-toggle.active, #slider-toggle.active, #clip-toggle.active, #split-toggle.active, #files-toggle.active, #ai-toggle.active {
     color: var(--color-system);
+    border-color: var(--color-system);
+}
+
+.slider-rack-header {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: var(--editor-toolbar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--editor-toolbar-text);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+.slider-rack-header:active {
+    cursor: grabbing;
+}
+
+.slider-rack-actions {
+    display: flex;
+    gap: 5px;
+}
+
+@media (min-width: 760px) {
+    #slider-bar.slider-floating {
+        position: fixed;
+        left: 16px;
+        bottom: 52px;
+        width: 470px;
+        min-width: 340px;
+        min-height: 196px;
+        max-width: calc(100vw - 32px);
+        max-height: calc(100vh - 80px);
+        height: auto;
+        resize: both;
+        overflow: auto;
+        border: 1px solid var(--bar-border);
+        border-radius: 8px;
+        box-shadow: 0 14px 36px var(--bar-shadow);
+        z-index: 1150;
+    }
+
+    #slider-bar.slider-floating .slider-rack-header {
+        display: flex;
+    }
+}
+
+#audio-unlock-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    background: rgba(0, 255, 102, 0.12);
+    border-top: 1px solid var(--color-system);
+    color: var(--color-system);
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+#audio-unlock-banner.visible {
+    display: flex;
+}
+
+#audio-unlock-btn {
+    background: var(--color-system);
+    color: #000;
+    border: none;
+    border-radius: 3px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
 }
 
 /* ---------- Mobile improvements ---------- */
-@media (max-width: 600px) {
+@media (max-width: 680px) {
     #output, .prompt {
         font-size: 12px;
     }
 
     .logo-art {
-        font-family: monospace;
+        font-family: var(--main-font);
         font-weight: bold;
         font-size: 10px;
         line-height: 1.15;
@@ -414,25 +648,81 @@ body {
         font-size: 16px;
     }
 
-    .status-bar {
+    #editor-pane {
+        max-height: 36vh;
+    }
+
+    .editor-hint {
+        display: none;
+    }
+
+    #editor-toolbar {
+        padding: 6px 8px;
+        gap: 6px;
+    }
+
+    .editor-btn {
+        min-height: 30px;
+        padding: 4px 8px;
         font-size: 9px;
-        padding: 8px 12px;
+    }
+
+    .status-bar {
+        flex-wrap: wrap;
+        font-size: 9px;
+        padding: 6px 10px;
+        gap: 6px;
         padding-bottom: calc(8px + env(safe-area-inset-bottom));
     }
 
+    #engine-left {
+        flex: 1 1 auto;
+        order: 1;
+    }
+
+    #engine-center {
+        flex: 0 1 120px;
+        order: 2;
+        text-align: right;
+    }
+
+    #engine-right {
+        flex: 1 0 100%;
+        order: 3;
+        justify-content: space-between;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-top: 4px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    #seq-toggle, #panic-toggle, #save-setup-btn, #theme-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #files-toggle, #ai-toggle {
+        min-height: 30px;
+        padding: 4px 7px;
+        font-size: 9px;
+        flex: 0 0 auto;
+    }
+
+    #scope-panel {
+        right: 8px;
+        left: 8px;
+        bottom: 78px;
+        width: auto;
+        max-width: calc(100vw - 16px);
+    }
+
     .input-line {
-        padding: 12px 14px;
+        padding: 10px 12px;
     }
 
     #output {
-        padding: 12px;
+        padding: 10px 12px;
     }
 
     .terminal-spacer {
-        height: 40%;          /* less aggressive on short viewports */
+        height: 28%;
     }
 
-    /* Function bar: allow horizontal scroll so buttons stay tappable */
     #function-bar {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
@@ -443,7 +733,8 @@ body {
     }
     #function-bar button {
         flex: 0 0 auto;
-        min-width: 36px;
+        min-width: 40px;
+        min-height: 36px;
         padding: 0 8px;
         font-size: 10px;
     }
@@ -469,13 +760,18 @@ body {
     line-height: 1.15;
     letter-spacing: 0;
     white-space: pre;
-    font-family: monospace;
+    font-family: var(--main-font);
     font-weight: bold;
 }
 
 .logo-banner {
     display: block;
     margin: 8px 0;
+}
+
+#editor-textarea::placeholder {
+    color: var(--color-dim);
+    opacity: 0.85;
 }
 
 .osko-mascot {
@@ -526,7 +822,7 @@ body {
 
 .voice-graph-edge-label {
     fill: var(--graph-edge-text);
-    font-family: var(--main-font, 'Press Start 2P', monospace);
+    font-family: var(--main-font);
     font-weight: var(--main-font-weight, normal);
     font-size: 6px;
     text-anchor: middle;
@@ -549,7 +845,7 @@ body {
 
 .voice-graph-node text {
     fill: var(--graph-node-text);
-    font-family: var(--main-font, 'Press Start 2P', monospace);
+    font-family: var(--main-font);
     font-weight: var(--main-font-weight, normal);
     font-size: 8px;
     text-anchor: middle;
@@ -588,7 +884,7 @@ body {
     background: var(--editor-toolbar-bg);
     border-bottom: 1px solid var(--editor-border);
     padding: 7px 14px;
-    font-family: var(--main-font, 'Press Start 2P', monospace);
+    font-family: var(--main-font);
     font-size: 10px;
     color: var(--editor-toolbar-text);
     flex-shrink: 0;
@@ -622,7 +918,7 @@ body {
     border: 1px solid var(--editor-btn-border);
     color: var(--editor-btn-text);
     cursor: pointer;
-    font-family: var(--main-font, 'Press Start 2P', monospace);
+    font-family: var(--main-font);
     font-size: 9px;
     padding: 4px 7px;
     border-radius: 2px;
@@ -638,7 +934,7 @@ body {
     flex: 1;
     background: var(--editor-bg);
     color: var(--editor-text);
-    font-family: var(--main-font, 'Press Start 2P', monospace);
+    font-family: var(--main-font);
     font-size: 13px;
     line-height: 1.5;
     padding: 12px 14px;
@@ -692,33 +988,42 @@ body {
 #attached-files-tray {
     display: none;
     background: var(--tray-bg);
-    border-top: 2px solid var(--tray-border);
+    border-top: 1px solid var(--tray-border);
     border-bottom: 1px solid var(--tray-border);
-    padding: 10px 14px;
-    font-family: var(--main-font, 'Press Start 2P', monospace);
-    font-size: 10px;
-    max-height: 130px;
+    padding: 8px 12px;
+    font-family: var(--main-font);
+    font-size: 11px;
+    max-height: 150px;
     overflow-y: auto;
     flex-shrink: 0;
 }
 
 #attached-files-tray.tray-open {
-    display: block;
+    display: flex;
+    flex-direction: column;
 }
 
 .tray-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     margin-bottom: 8px;
-    font-size: 9px;
-    color: var(--color-system);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--editor-toolbar-text);
+}
+
+.tray-actions {
+    display: flex;
+    gap: 5px;
+    align-items: center;
 }
 
 .attached-files-container {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
 }
 
 .attached-file-item {
@@ -728,12 +1033,40 @@ body {
     padding: 5px 10px;
     background: var(--tray-item-bg);
     border: 1px solid var(--tray-item-border);
-    border-radius: 3px;
+    border-radius: 5px;
     color: var(--tray-item-text);
     cursor: pointer;
     user-select: none;
-    transition: background 0.1s, border-color 0.1s, transform 0.05s;
-    font-size: 9px;
+    transition: background 0.12s, border-color 0.12s, transform 0.05s;
+    font-size: 11px;
+}
+
+@media (min-width: 760px) {
+    #attached-files-tray.tray-floating {
+        position: fixed;
+        left: 16px;
+        bottom: 52px;
+        width: 440px;
+        height: 180px;
+        max-height: calc(100vh - 80px);
+        min-width: 280px;
+        min-height: 130px;
+        max-width: calc(100vw - 32px);
+        resize: both;
+        overflow: auto;
+        border: 1px solid var(--tray-border);
+        border-radius: 8px;
+        box-shadow: 0 14px 36px var(--bar-shadow);
+        z-index: 1140;
+    }
+    #attached-files-tray.tray-floating .tray-header {
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+    }
+    #attached-files-tray.tray-floating .tray-header:active {
+        cursor: grabbing;
+    }
 }
 
 .attached-file-item:hover {
@@ -775,7 +1108,7 @@ body {
     color: var(--tray-item-text);
     opacity: 0.6;
     cursor: pointer;
-    font-family: var(--main-font, 'Press Start 2P', monospace);
+    font-family: var(--main-font);
     font-size: 11px;
     line-height: 1;
     padding: 0 0 0 5px;
@@ -803,7 +1136,7 @@ body {
     color: var(--color-system);
     cursor: pointer;
     user-select: none;
-    font-family: var(--main-font, 'Press Start 2P', monospace);
+    font-family: var(--main-font);
     font-size: 9px;
     transition: background 0.1s, color 0.1s;
 }
@@ -831,28 +1164,208 @@ body {
 #scope-panel {
     position: fixed;
     right: 14px;
-    bottom: 36px;
-    width: 340px;
-    background: var(--term-bg, #0a0a0a);
-    border: 1px solid var(--color-system, #00ff66);
-    border-radius: 4px;
-    padding: 6px;
+    bottom: 46px;
+    width: 360px;
+    height: 196px;
+    min-width: 240px;
+    min-height: 150px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 70px);
+    resize: both;
+    overflow: hidden;
+    background: #0d1410;
+    border: 1px solid #2b4734;
+    border-radius: 8px;
+    padding: 8px;
     z-index: 1200;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     display: none;
 }
 
+#seq-panel {
+    position: fixed;
+    right: 16px;
+    top: 46px;
+    width: 440px;
+    height: 320px;
+    min-width: 260px;
+    min-height: 180px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 80px);
+    resize: both;
+    overflow: hidden;
+    background: var(--tray-bg);
+    border: 1px solid var(--tray-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    z-index: 1180;
+    box-shadow: 0 14px 36px var(--bar-shadow);
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#seq-panel.seq-open {
+    display: flex;
+}
+
+.seq-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--editor-toolbar-text);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+.seq-header:active {
+    cursor: grabbing;
+}
+
+.seq-body {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 2px;
+}
+
+.seq-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--color-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+}
+
+.seq-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    gap: 6px;
+}
+
+.seq-pad {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    text-align: left;
+    padding: 6px 8px;
+    background: var(--editor-btn-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 5px;
+    color: var(--editor-btn-text);
+    font-family: var(--main-font);
+    font-size: 10px;
+    cursor: pointer;
+    min-width: 0;
+}
+
+.seq-pad-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 1;
+}
+
+.seq-pad-badge {
+    flex-shrink: 0;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(148, 163, 184, 0.16);
+    color: var(--color-dim);
+}
+
+.seq-pad.is-active {
+    border-color: var(--color-system);
+    background: rgba(52, 211, 153, 0.16);
+    color: var(--color-system);
+    font-weight: 600;
+}
+
+.seq-pad.is-active .seq-pad-badge {
+    background: rgba(52, 211, 153, 0.24);
+    color: var(--color-system);
+}
+
+.seq-pad.is-queued {
+    border-color: #fbbf24;
+    background: rgba(251, 191, 36, 0.16);
+    color: #fbbf24;
+    font-weight: 600;
+}
+
+.seq-pad.is-queued .seq-pad-badge {
+    background: rgba(251, 191, 36, 0.25);
+    color: #fbbf24;
+}
+
+.seq-pad.is-stopping {
+    border-color: #f87171;
+    background: rgba(248, 113, 113, 0.16);
+    color: #f87171;
+    font-weight: 600;
+}
+
+.seq-pad.is-stopping .seq-pad-badge {
+    background: rgba(248, 113, 113, 0.25);
+    color: #f87171;
+}
+
+.seq-pad.is-paused {
+    border-color: #60a5fa;
+    background: rgba(96, 165, 250, 0.14);
+    color: #60a5fa;
+}
+
+.seq-pad.is-paused .seq-pad-badge {
+    background: rgba(96, 165, 250, 0.22);
+    color: #60a5fa;
+}
+
+.seq-pad.is-muted {
+    opacity: 0.48;
+}
+
+.seq-pad.is-stopping {
+    border-color: #f87171;
+    background: rgba(248, 113, 113, 0.14);
+    color: #f87171;
+}
+
+.seq-tabs {
+    display: flex;
+    gap: 5px;
+    border-bottom: 1px solid var(--tray-border);
+    padding-bottom: 6px;
+}
+
+.seq-tab-btn.active {
+    color: var(--color-system);
+    border-color: var(--color-system);
+}
+
 #scope-panel.scope-open {
-    display: block;
+    display: flex;
+    flex-direction: column;
 }
 
 .scope-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 5px;
-    font-size: 9px;
-    color: var(--color-system, #00ff66);
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #5eead4;
     cursor: grab;
     user-select: none;
     touch-action: none;
@@ -870,9 +1383,12 @@ body {
 #scope-canvas {
     display: block;
     width: 100%;
-    height: 128px;
-    background: #050805;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    flex: 1 1 auto;
+    min-height: 80px;
+    background: radial-gradient(circle at center, #08140a 0%, #030704 100%);
+    border: 1px solid #1f3b28;
+    border-radius: 5px;
+    box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.85);
 }
     </style>
 
@@ -885,6 +1401,7 @@ body {
                 <span class="editor-title">EDIT / SCRATCHPAD</span>
                 <span class="editor-hint">Ctrl+E switch &middot; Ctrl+Enter run</span>
                 <div class="editor-actions">
+                    <button id="editor-float-btn" class="editor-btn" title="Float / Dock editor window">FLOAT</button>
                     <button id="editor-run-btn" class="editor-btn" title="Run code in skred (Ctrl+Enter)">RUN</button>
                     <button id="editor-copy-btn" class="editor-btn" title="Copy editor content">COPY</button>
                     <button id="editor-clear-btn" class="editor-btn" title="Clear editor content">CLEAR</button>
@@ -899,11 +1416,13 @@ body {
         </div>
 
         <div id="terminal-container">
-            <div id="output">
-              <div class="terminal-spacer"></div>
-Welcome to the skred shell
+            <div id="output"><div class="terminal-spacer"></div><div class="logo-banner"><img src="osko.png" alt="Osko Mascot" class="osko-mascot"></div>Welcome to the skred shell
 Type <span class="system">'-restart'</span> to initialize audio engine.
-Type <span class="system">'-help'</span> for basic things.
+Type <span class="system">'-help'</span> for basic things.</div>
+
+            <div id="audio-unlock-banner" role="button" tabindex="0" aria-label="Tap to start audio and play">
+                <span id="audio-unlock-msg">Demo loaded — tap to start browser audio</span>
+                <button id="audio-unlock-btn" type="button">START AUDIO</button>
             </div>
 
             <div class="input-line">
@@ -911,24 +1430,44 @@ Type <span class="system">'-help'</span> for basic things.
                 <input type="text" id="cmdInput" autofocus spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" inputmode="text">
             </div>
 
-            <div id="function-bar">
-                <button id="btnLeft">&lt;</button>
-                <button id="histUp">UP</button>
-                <button id="histDown">DN</button>
-                <button id="btnRight">&gt;</button>
-                <button class="funcNum" data-val="0">0</button>
-                <button class="funcNum" data-val="1">1</button>
-                <button class="funcNum" data-val="2">2</button>
-                <button class="funcNum" data-val="3">3</button>
-                <button class="funcNum" data-val="4">4</button>
-                <button class="funcNum" data-val="5">5</button>
-                <button class="funcNum" data-val="6">6</button>
-                <button class="funcNum" data-val="7">7</button>
-                <button class="funcNum" data-val="8">8</button>
-                <button class="funcNum" data-val="9">9</button>
+            <div id="function-bar" class="func-layout-2x4">
+                <div class="func-rack-header">
+                    <span>MACROS</span>
+                    <div class="func-rack-actions">
+                        <button class="editor-btn func-layout-btn" data-layout="row" title="Row layout">Row</button>
+                        <button class="editor-btn func-layout-btn" data-layout="2x7" title="2x7 grid">2x7</button>
+                        <button class="editor-btn func-layout-btn" data-layout="2x4" title="2x4 grid">2x4</button>
+                        <button class="editor-btn func-layout-btn" data-layout="2x2" title="2x2 grid">2x2</button>
+                        <button id="func-dock-btn" class="editor-btn" title="Dock back to bar">DOCK</button>
+                    </div>
+                </div>
+                <div class="func-buttons-wrap">
+                    <button id="btnLeft">&lt;</button>
+                    <button id="histUp">UP</button>
+                    <button id="histDown">DN</button>
+                    <button id="btnRight">&gt;</button>
+                    <button class="funcNum" data-val="0">0</button>
+                    <button class="funcNum" data-val="1">1</button>
+                    <button class="funcNum" data-val="2">2</button>
+                    <button class="funcNum" data-val="3">3</button>
+                    <button class="funcNum" data-val="4">4</button>
+                    <button class="funcNum" data-val="5">5</button>
+                    <button class="funcNum" data-val="6">6</button>
+                    <button class="funcNum" data-val="7">7</button>
+                    <button class="funcNum" data-val="8">8</button>
+                    <button class="funcNum" data-val="9">9</button>
+                    <button id="func-float-btn" title="Undock macro pads into floating grid">FLOAT</button>
+                </div>
             </div>
 
-            <div id="slider-bar" class="slider-hidden">
+            <div id="slider-bar" class="slider-hidden slider-floating">
+                <div class="slider-rack-header">
+                    <span>SLIDERS</span>
+                    <div class="slider-rack-actions">
+                        <button id="slider-dock-btn" class="editor-btn" title="Dock / Float sliders">DOCK</button>
+                        <button id="slider-close-btn" class="editor-btn" title="Close sliders">&times;</button>
+                    </div>
+                </div>
                 <div class="slider-row">
                     <input type="text" class="slider-cmd" value="v0 f {}" placeholder="cmd" title="cmd" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="none" inputmode="text" aria-autocomplete="none" aria-label="slider command 1">
                     <input type="number" class="slider-min" value="55" placeholder="min" title="min" aria-label="slider minimum 1">
@@ -959,10 +1498,11 @@ Type <span class="system">'-help'</span> for basic things.
                 </div>
             </div>
 
-            <div id="attached-files-tray">
+            <div id="attached-files-tray" class="tray-floating">
                 <div class="tray-header">
-                    <span>ATTACHED FILES (Click chip to copy)</span>
+                    <span>FILES (Click chip to copy)</span>
                     <div class="tray-actions">
+                        <button id="tray-float-btn" class="editor-btn" title="Float / Dock files window">DOCK</button>
                         <button id="tray-add-btn" class="editor-btn tray-add-btn" title="Add / attach file">+ ADD FILE</button>
                         <button id="tray-close-btn" class="editor-btn" title="Close files list">&times;</button>
                     </div>
@@ -970,29 +1510,60 @@ Type <span class="system">'-help'</span> for basic things.
                 <div id="attached-files-list" class="attached-files-container"></div>
             </div>
 
+            <div id="seq-panel" aria-label="Scenes and Patterns">
+                <div class="seq-header">
+                    <span id="seq-panel-title">SCENES &amp; PATTERNS</span>
+                    <div class="scope-actions">
+                        <button id="seq-refresh-btn" class="editor-btn" title="Refresh scenes and patterns">SYNC</button>
+                        <button id="seq-close-btn" class="editor-btn" title="Close live grid">&times;</button>
+                    </div>
+                </div>
+                <div class="seq-tabs">
+                    <button type="button" class="editor-btn seq-tab-btn active" data-view="scenes">Scenes</button>
+                    <button type="button" class="editor-btn seq-tab-btn" data-view="patterns">Patterns</button>
+                    <button type="button" class="editor-btn seq-tab-btn" data-view="both">All</button>
+                </div>
+                <div class="seq-body">
+                    <div id="seq-scenes-section">
+                        <div class="seq-section-label">Scenes (click to cue)</div>
+                        <div id="seq-scenes-grid" class="seq-grid"></div>
+                    </div>
+                    <div id="seq-patterns-section">
+                        <div class="seq-section-label">Patterns (click to toggle zq1 / zq0)</div>
+                        <div id="seq-patterns-grid" class="seq-grid"></div>
+                    </div>
+                </div>
+            </div>
+
             <div id="scope-panel" aria-label="Oscilloscope">
                 <div class="scope-header">
-                    <span id="scope-title">SCOPE [WAVE]</span>
+                    <span id="scope-title">SCOPE [WAVE 1x]</span>
                     <div class="scope-actions">
+                        <button id="scope-zout-btn" class="editor-btn" title="Zoom out timebase">-</button>
+                        <button id="scope-zin-btn" class="editor-btn" title="Zoom in timebase">+</button>
                         <button id="scope-mode-btn" class="editor-btn" title="Toggle Wave / Stereo XY">XY</button>
                         <button id="scope-freeze-btn" class="editor-btn" title="Pause / Resume trace">HOLD</button>
                         <button id="scope-close-btn" class="editor-btn" title="Close scope">&times;</button>
                     </div>
                 </div>
-                <canvas id="scope-canvas" width="320" height="128"></canvas>
+                <canvas id="scope-canvas" width="344" height="148"></canvas>
             </div>
 
             <div class="status-bar">
-                <span id="engine-left">skred-web <span class="app-hash">1f56cb6</span> (<span class="skred-version">3.1.0</span>)</span>
+                <span id="engine-left">skred-web <span class="app-hash">1f56cb6</span> (<span class="skred-version">6.0.4</span>)</span>
                 <span id="engine-center">log 0</span>
                 <span id="engine-right">
-                    <span id="engine-status">AUDIO OFF</span>
-                    <button id="scope-toggle" title="Oscilloscope / XY Scope" aria-label="Oscilloscope">[SCOPE]</button>
-                    <button id="ai-toggle" title="AI Copilot (Ollama / OpenAI / Anthropic / Gemini)" aria-label="AI Copilot">[AI]</button>
-                    <button id="files-toggle" title="attached files (click to toggle)" aria-label="attached files">[FILES:0]</button>
-                    <button id="split-toggle" title="toggle editor split (Ctrl+E)" aria-label="toggle editor split">[E]</button>
-                    <button id="clip-toggle" title="share/load code [CLIP]" aria-label="clipboard">[C]</button>
-                    <button id="slider-toggle" title="show sliders" aria-label="show sliders" aria-expanded="false">[+]</button>
+                    <span id="engine-status" title="Click to start/restart audio">AUDIO OFF</span>
+                    <button id="panic-toggle" title="Silence all voices immediately (-panic)" aria-label="Panic silence all">Panic</button>
+                    <button id="save-setup-btn" title="Save full session via GS> and download .zip" aria-label="Save setup zip">Save</button>
+                    <button id="theme-toggle" title="Toggle Light / Dark theme" aria-label="Toggle theme">Theme</button>
+                    <button id="seq-toggle" title="Live Scenes &amp; Patterns Grid" aria-label="Live Scenes and Patterns">Grid</button>
+                    <button id="scope-toggle" title="Oscilloscope / XY Scope" aria-label="Oscilloscope">Scope</button>
+                    <button id="ai-toggle" style="display:none" title="AI Copilot" aria-label="AI Copilot">AI</button>
+                    <button id="files-toggle" title="Attached files (click to toggle)" aria-label="Attached files">Files:0</button>
+                    <button id="split-toggle" title="Toggle editor split (Ctrl+E)" aria-label="Toggle editor split">Edit</button>
+                    <button id="clip-toggle" style="display:none" title="Share / load code" aria-label="Share / load code">Share</button>
+                    <button id="slider-toggle" title="Show parameter sliders" aria-label="Show sliders" aria-expanded="false">Sliders</button>
                 </span>
             </div>
         </div>
@@ -1004,8 +1575,8 @@ Type <span class="system">'-help'</span> for basic things.
         if (typeof setSkredVersionFromWasm === "function") setSkredVersionFromWasm();
       };
     </script>
-    <script src="skode_commands.js?v=3.1.0"></script>
-    <script src="skred_api.js?v=3.1.0"></script>
+    <script src="skode_commands.js?v=6.0.4"></script>
+    <script src="skred_api.js?v=6.0.4"></script>
 
 <script>
 var bufsize = 256;
@@ -1115,18 +1686,18 @@ let commandHistory = [];
 let historyIndex = -1;
 
 function applyFont(fontKey) {
-    if (fontKey === 'mono' || fontKey === 'monospace') {
-        document.documentElement.style.setProperty('--main-font', 'monospace');
-        document.documentElement.style.setProperty('--main-font-weight', 'bold');
-        document.documentElement.style.setProperty('--main-line-height', '1.25');
-        try { localStorage.setItem('skred_font', 'mono'); } catch (e) {}
-        return 'mono';
-    } else {
+    if (fontKey === '2p' || fontKey === 'c64') {
         document.documentElement.style.setProperty('--main-font', "'Press Start 2P', monospace");
         document.documentElement.style.setProperty('--main-font-weight', 'normal');
         document.documentElement.style.setProperty('--main-line-height', '1.5');
         try { localStorage.setItem('skred_font', '2p'); } catch (e) {}
         return '2p';
+    } else {
+        document.documentElement.style.setProperty('--main-font', "ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace");
+        document.documentElement.style.setProperty('--main-font-weight', '500');
+        document.documentElement.style.setProperty('--main-line-height', '1.4');
+        try { localStorage.setItem('skred_font', 'mono'); } catch (e) {}
+        return 'mono';
     }
 }
 
@@ -1522,6 +2093,22 @@ let workletFailed = false;
 let workletInitAttempted = false;
 let engineFeatures = "";
 
+let scopeSplitter = null;
+let scopeAnalyserL = null;
+let scopeAnalyserR = null;
+let scopeConnected = false;
+let scopeOpen = false;
+let scopeModeXY = false;
+let scopeFrozen = false;
+let scopeZoom = 1;
+const SCOPE_ZOOM_LEVELS = [1, 2, 4, 8];
+let scopeRafId = 0;
+let scopeLastDraw = 0;
+let scopeWasSilent = false;
+const SCOPE_FFT_SIZE = 1024;
+const scopeBufL = new Float32Array(SCOPE_FFT_SIZE);
+const scopeBufR = new Float32Array(SCOPE_FFT_SIZE);
+
 async function initAudioWorklet() {
     if (workletInitAttempted) return;
     workletInitAttempted = true;
@@ -1539,8 +2126,8 @@ async function initAudioWorklet() {
             updateAudioStatus();
         });
 
-        await workletAudioContext.audioWorklet.addModule("skred_worklet_processor.js?v=3.1.0");
-        const resp = await fetch("skred_worklet_engine.wasm?v=3.1.0");
+        await workletAudioContext.audioWorklet.addModule("skred_worklet_processor.js?v=6.0.4");
+        const resp = await fetch("skred_worklet_engine.wasm?v=6.0.4");
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const wasmBinary = await resp.arrayBuffer();
 
@@ -1570,8 +2157,16 @@ async function initAudioWorklet() {
                 useWorklet = true;
                 running = 1;
                 updateAudioStatus();
-                setSkredVersion(data.version || "3.1.0");
+                setSkredVersion(data.version || "6.0.4");
                 workletNode.port.postMessage({ type: "features" });
+            } else if (data.type === "seq_snapshot") {
+                if (typeof handleSeqSnapshot === "function") handleSeqSnapshot(data);
+            } else if (data.type === "events" && Array.isArray(data.events)) {
+                if (typeof handleControlEvents === "function") handleControlEvents(data.events);
+            } else if (data.type === "file_data") {
+                if (typeof resolvePendingWorkletRead === "function") {
+                    resolvePendingWorkletRead(data);
+                }
             } else if (data.type === "log") {
                 if (data.text) {
                     printToTerminal(data.text, 'info');
@@ -1607,16 +2202,19 @@ initAudioWorklet();
 
 function updateAudioStatus() {
     if (!statusSpan) return;
+    statusSpan.classList.remove('audio-on', 'audio-paused');
     if (useWorklet && workletAudioContext) {
         const state = workletAudioContext.state;
         if (state === "running") {
             statusSpan.innerText = `AUDIO ON (worklet ${workletAudioContext.sampleRate}Hz)`;
             statusSpan.title = "Audio engine is running";
             statusSpan.style.cursor = "default";
+            statusSpan.classList.add('audio-on');
         } else if (state === "suspended" || state === "interrupted") {
             statusSpan.innerText = `AUDIO PAUSED (tap to play)`;
             statusSpan.title = "Audio is paused - tap here or touch screen to activate";
             statusSpan.style.cursor = "pointer";
+            statusSpan.classList.add('audio-paused');
         } else {
             statusSpan.innerText = `AUDIO OFF`;
             statusSpan.style.cursor = "default";
@@ -1624,6 +2222,7 @@ function updateAudioStatus() {
     } else if (running) {
         statusSpan.innerText = `AUDIO ON ${nvoices} ${bufsize}`;
         statusSpan.style.cursor = "default";
+        statusSpan.classList.add('audio-on');
     } else {
         statusSpan.innerText = `AUDIO OFF`;
         statusSpan.style.cursor = "default";
@@ -2153,6 +2752,11 @@ function processCommand(cmd) {
     }
 
     switch(action) {
+        case '-save':
+        case '.save':
+            saveSetupZipViaGS(arg.slice(1).join(' '));
+            break;
+
         case '-restart':
         case '.restart':
             if (running) {
@@ -2185,9 +2789,12 @@ function processCommand(cmd) {
         case '-panic':
         case '.panic':
             if (ensureBooted()) {
-                sendSkredCommand("all_voices_gate_off");
+                sendSkredCommand("Z0; all_voices_gate_off");
+                if (typeof requestSeqSnapshot === 'function') {
+                    setTimeout(requestSeqSnapshot, 80);
+                }
             }
-            printToTerminal("System: Silence all voices.", "system");
+            printToTerminal("System: Stopped all patterns and silenced all voices.", "system");
             break;
 
         case '-status':
@@ -2810,8 +3417,8 @@ sliderToggle.addEventListener('click', (e) => {
     e.stopPropagation();
     const shouldFollow = outputNearBottom();
     const hidden = sliderBar.classList.toggle('slider-hidden');
-    sliderToggle.textContent = hidden ? '[+]' : '[-]';
-    sliderToggle.title = hidden ? 'show sliders' : 'hide sliders';
+    sliderToggle.classList.toggle('active', !hidden);
+    sliderToggle.title = hidden ? 'Show parameter sliders' : 'Hide parameter sliders';
     sliderToggle.setAttribute('aria-label', sliderToggle.title);
     sliderToggle.setAttribute('aria-expanded', hidden ? 'false' : 'true');
     if (shouldFollow) {
@@ -2820,6 +3427,205 @@ sliderToggle.addEventListener('click', (e) => {
         });
     }
 });
+
+const sliderCloseBtn = document.getElementById('slider-close-btn');
+if (sliderCloseBtn) sliderCloseBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sliderBar.classList.add('slider-hidden');
+    sliderToggle.classList.remove('active');
+    sliderToggle.setAttribute('aria-expanded', 'false');
+});
+
+const sliderDockBtn = document.getElementById('slider-dock-btn');
+if (sliderDockBtn) sliderDockBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isFloating = sliderBar.classList.toggle('slider-floating');
+    sliderDockBtn.textContent = isFloating ? 'DOCK' : 'FLOAT';
+    if (!isFloating) {
+        sliderBar.style.left = '';
+        sliderBar.style.top = '';
+        sliderBar.style.bottom = '';
+    }
+});
+
+(function initSliderDrag() {
+    const hdr = sliderBar ? sliderBar.querySelector('.slider-rack-header') : null;
+    if (!sliderBar || !hdr) return;
+    let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+    hdr.addEventListener('pointerdown', (e) => {
+        if (e.target && e.target.closest('button')) return;
+        if (!sliderBar.classList.contains('slider-floating')) return;
+        const r = sliderBar.getBoundingClientRect();
+        dragging = true;
+        sx = e.clientX; sy = e.clientY;
+        sl = r.left; st = r.top;
+        sliderBar.style.left = sl + 'px';
+        sliderBar.style.top = st + 'px';
+        sliderBar.style.bottom = 'auto';
+        hdr.setPointerCapture(e.pointerId);
+    });
+    hdr.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const maxL = Math.max(0, window.innerWidth - sliderBar.offsetWidth);
+        const maxT = Math.max(0, window.innerHeight - sliderBar.offsetHeight);
+        sliderBar.style.left = Math.min(maxL, Math.max(0, sl + e.clientX - sx)) + 'px';
+        sliderBar.style.top = Math.min(maxT, Math.max(0, st + e.clientY - sy)) + 'px';
+    });
+    const end = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        try { hdr.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    hdr.addEventListener('pointerup', end);
+    hdr.addEventListener('pointercancel', end);
+})();
+
+(function initFuncRackAndFloatingEditor() {
+    const funcBar = document.getElementById('function-bar');
+    const funcFloatBtn = document.getElementById('func-float-btn');
+    const funcDockBtn = document.getElementById('func-dock-btn');
+    const funcHdr = funcBar ? funcBar.querySelector('.func-rack-header') : null;
+
+    function applyFuncLayout(layout) {
+        if (!funcBar) return;
+        funcBar.classList.remove('func-layout-row', 'func-layout-2x7', 'func-layout-2x4', 'func-layout-2x2');
+        funcBar.classList.add('func-layout-' + layout);
+        document.querySelectorAll('.func-layout-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.layout === layout);
+        });
+    }
+    applyFuncLayout('2x4');
+
+    document.querySelectorAll('.func-layout-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            applyFuncLayout(btn.dataset.layout || '2x4');
+        });
+    });
+
+    if (funcFloatBtn && funcBar) {
+        funcFloatBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            funcBar.classList.add('func-floating');
+        });
+    }
+
+    if (funcDockBtn && funcBar) {
+        funcDockBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            funcBar.classList.remove('func-floating');
+            funcBar.style.left = '';
+            funcBar.style.top = '';
+            funcBar.style.right = '';
+            funcBar.style.bottom = '';
+            funcBar.style.width = '';
+            funcBar.style.height = '';
+        });
+    }
+
+    function makeDraggable(panel, handle, checkActive) {
+        if (!panel || !handle) return;
+        let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+        handle.addEventListener('pointerdown', (e) => {
+            if (e.target && e.target.closest('button')) return;
+            if (!checkActive()) return;
+            const r = panel.getBoundingClientRect();
+            dragging = true;
+            sx = e.clientX; sy = e.clientY;
+            sl = r.left; st = r.top;
+            panel.style.left = sl + 'px';
+            panel.style.top = st + 'px';
+            panel.style.right = 'auto';
+            panel.style.bottom = 'auto';
+            handle.setPointerCapture(e.pointerId);
+        });
+        handle.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const maxL = Math.max(0, window.innerWidth - panel.offsetWidth);
+            const maxT = Math.max(0, window.innerHeight - panel.offsetHeight);
+            panel.style.left = Math.min(maxL, Math.max(0, sl + e.clientX - sx)) + 'px';
+            panel.style.top = Math.min(maxT, Math.max(0, st + e.clientY - sy)) + 'px';
+        });
+        const end = (e) => {
+            if (!dragging) return;
+            dragging = false;
+            try { handle.releasePointerCapture(e.pointerId); } catch (_) {}
+        };
+        handle.addEventListener('pointerup', end);
+        handle.addEventListener('pointercancel', end);
+    }
+
+    makeDraggable(funcBar, funcHdr, () => funcBar.classList.contains('func-floating'));
+
+    const trayEl = document.getElementById('attached-files-tray');
+    const trayHdr = trayEl ? trayEl.querySelector('.tray-header') : null;
+    const trayFloatBtn = document.getElementById('tray-float-btn');
+    if (trayEl && trayFloatBtn) {
+        trayFloatBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isFloating = trayEl.classList.toggle('tray-floating');
+            trayFloatBtn.textContent = isFloating ? 'DOCK' : 'FLOAT';
+            if (!isFloating) {
+                trayEl.style.left = '';
+                trayEl.style.top = '';
+                trayEl.style.bottom = '';
+                trayEl.style.width = '';
+                trayEl.style.height = '';
+            }
+        });
+        makeDraggable(trayEl, trayHdr, () => trayEl.classList.contains('tray-floating'));
+    }
+
+    const edFloatBtn = document.getElementById('editor-float-btn');
+    const edToolbar = document.getElementById('editor-toolbar');
+    const edPane = document.getElementById('editor-pane');
+    const edDiv = document.getElementById('split-divider');
+    if (edFloatBtn && edPane) {
+        edFloatBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isFloating = edPane.classList.toggle('editor-floating');
+            edFloatBtn.textContent = isFloating ? 'DOCK' : 'FLOAT';
+            if (edDiv) {
+                edDiv.style.display = isFloating ? 'none' : '';
+            }
+            if (!isFloating) {
+                edPane.style.left = '';
+                edPane.style.top = '';
+                edPane.style.right = '';
+                edPane.style.width = '';
+                edPane.style.height = (localStorage.getItem('skred_editor_height') || '220') + 'px';
+            }
+        });
+        makeDraggable(edPane, edToolbar, () => edPane.classList.contains('editor-floating'));
+    }
+})();
+
+const panicToggleBtn = document.getElementById('panic-toggle');
+if (panicToggleBtn) panicToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (typeof processCommand === 'function') processCommand('-panic');
+});
+
+const saveSetupBtn = document.getElementById('save-setup-btn');
+if (saveSetupBtn) saveSetupBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    saveSetupZipViaGS();
+});
+
+const themeToggleBtn = document.getElementById('theme-toggle');
+if (themeToggleBtn) {
+    const syncThemeLabel = () => {
+        const isLight = document.documentElement.dataset.theme === 'light';
+        themeToggleBtn.textContent = isLight ? 'Dark' : 'Light';
+    };
+    syncThemeLabel();
+    themeToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        applyTheme(next);
+        syncThemeLabel();
+    });
+}
 
 const clipToggle = document.getElementById('clip-toggle');
 if (clipToggle) {
@@ -2889,14 +3695,18 @@ document.addEventListener('click', (e) => {
     cmdInput.focus();
 });
 
-function writeVirtualFile(name, bytes) {
+function writeVirtualFile(name, bytes, followUpCmd) {
     const fs = window.FS || (typeof Module !== "undefined" ? Module.FS : null);
     if (fs && fs.writeFile) {
         try { fs.writeFile(name, bytes); } catch (e) {}
     }
     if ((useWorklet || workletReady || (!workletFailed && workletNode)) && workletNode) {
-        workletNode.port.postMessage({ type: "file", path: name, data: bytes });
+        const msg = { type: "file", path: name, data: bytes };
+        if (followUpCmd) msg.cmd = followUpCmd;
+        workletNode.port.postMessage(msg);
+        return true;
     }
+    return false;
     if (typeof recordAttachedFile === "function") {
         const type = name.endsWith('.wav') || name.endsWith('.mp3') ? 'wav' : (name.endsWith('.zip') ? 'zip' : 'file');
         recordAttachedFile(name, bytes ? bytes.length : 0, type);
@@ -3020,17 +3830,236 @@ async function loadSnippetFromClipboard(code) {
     }
 }
 
-function checkAutoLoadSnippet() {
-    const urlParams = new URLSearchParams(window.location.search);
-    let code = urlParams.get('c');
-    if (!code && window.location.hash) {
-        const hMatch = window.location.hash.match(/[#&]c=([a-zA-Z0-9]+)/);
-        if (hMatch) code = hMatch[1];
+function resolveSkredUrlSpec(spec) {
+    if (!spec) return null;
+    const raw = spec.trim();
+    if (!raw) return null;
+
+    // GitHub shorthand: gh:demos/foo.sk or gh:owner/repo@branch/path/to/file.zip
+    if (raw.startsWith('gh:')) {
+        const rest = raw.slice(3).replace(/^\/+/, '');
+        const atMatch = rest.match(/^([^/@]+\/[^/@]+)@([^/]+)\/(.+)$/);
+        if (atMatch) {
+            return `https://raw.githubusercontent.com/${atMatch[1]}/${atMatch[2]}/${atMatch[3]}`;
+        }
+        return `https://raw.githubusercontent.com/octetta/sk3/main/${rest}`;
     }
+
+    // Demo shorthand: demo:v6_recipes_showcase.sk or bare demos/...
+    if (raw.startsWith('demo:')) {
+        const file = raw.slice(5).replace(/^\/+/, '');
+        return `https://raw.githubusercontent.com/octetta/sk3/main/demos/${file}`;
+    }
+    if (raw.startsWith('demos/')) {
+        return `https://raw.githubusercontent.com/octetta/sk3/main/${raw}`;
+    }
+
+    return raw;
+}
+
+function showAudioUnlockBanner(msg, onUnlock) {
+    const banner = document.getElementById('audio-unlock-banner');
+    const msgEl = document.getElementById('audio-unlock-msg');
+    if (!banner || !msgEl) return;
+    msgEl.textContent = msg || 'Tap to start browser audio';
+    banner.classList.add('visible');
+    const handler = async (e) => {
+        if (e) e.stopPropagation();
+        banner.classList.remove('visible');
+        banner.removeEventListener('click', handler);
+        if (typeof ensureBooted === 'function') ensureBooted();
+        if (workletAudioContext && workletAudioContext.state === 'suspended') {
+            try { await workletAudioContext.resume(); } catch (_) {}
+        }
+        if (typeof onUnlock === 'function') onUnlock();
+    };
+    banner.addEventListener('click', handler, { once: true });
+}
+
+const pendingWorkletReads = new Map();
+let nextWorkletReadId = 1;
+
+function resolvePendingWorkletRead(msg) {
+    const entry = pendingWorkletReads.get(msg.reqId);
+    if (!entry) return;
+    pendingWorkletReads.delete(msg.reqId);
+    clearTimeout(entry.timer);
+    if (msg.data) entry.resolve(new Uint8Array(msg.data));
+    else entry.reject(new Error(msg.error || `Failed to read ${msg.path}`));
+}
+
+function readVirtualFileAsync(filePath) {
+    if ((useWorklet || workletReady || (!workletFailed && workletNode)) && workletNode) {
+        return new Promise((resolve, reject) => {
+            const reqId = nextWorkletReadId++;
+            const timer = setTimeout(() => {
+                pendingWorkletReads.delete(reqId);
+                reject(new Error(`Timeout reading ${filePath} from audio worklet`));
+            }, 4000);
+            pendingWorkletReads.set(reqId, { resolve, reject, timer });
+            workletNode.port.postMessage({ type: "read_file", reqId, path: filePath });
+        });
+    }
+    const fs = window.FS || (typeof Module !== "undefined" ? Module.FS : null);
+    if (!fs || !fs.readFile) return Promise.reject(new Error("Virtual FS unavailable"));
+    const cleanPath = filePath.startsWith("/") ? filePath : "/" + filePath;
+    return Promise.resolve(new Uint8Array(fs.readFile(cleanPath, { encoding: "binary" })));
+}
+
+function zipContainsMainSk(bytes) {
+    // Check for ASCII 'main.sk' in ZIP local headers / central directory
+    const needle = [109, 97, 105, 110, 46, 115, 107]; // "main.sk"
+    outer: for (let i = 0; i <= bytes.length - needle.length; i++) {
+        for (let j = 0; j < needle.length; j++) {
+            if (bytes[i + j] !== needle[j]) continue outer;
+        }
+        return true;
+    }
+    return false;
+}
+
+async function saveSetupZipViaGS(customName) {
+    if (!ensureBooted()) {
+        printToTerminal("Start audio engine first before saving setup.", "error");
+        return false;
+    }
+    let name = (customName || "").trim();
+    if (!name) {
+        const entered = prompt("Save setup archive filename (.zip):", "skred-setup.zip");
+        if (!entered) return false;
+        name = entered.trim();
+    }
+    if (!name.toLowerCase().endsWith(".zip")) name += ".zip";
+
+    sendSkredCommand(`[${name}] GS>`);
+    // Wait briefly for worklet command queue to write the archive
+    await new Promise(r => setTimeout(r, 220));
+    try {
+        const bytes = await readVirtualFileAsync(name);
+        if (!bytes || bytes.length === 0) throw new Error("Empty session archive");
+        const blob = new Blob([bytes], { type: "application/zip" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        printToTerminal(`Saved setup via GS> and downloaded [${name}] (${bytes.length} bytes).`, "system");
+        if (typeof centerSpan !== "undefined" && centerSpan) centerSpan.innerText = `[${name}]`;
+        return true;
+    } catch (err) {
+        printToTerminal(`Failed to export [${name}]: ${err.message || err}`, "error");
+        return false;
+    }
+}
+
+async function loadFromUrlSpec(spec, kindHint) {
+    const resolvedUrl = resolveSkredUrlSpec(spec);
+    if (!resolvedUrl) return;
+    const cleanPath = resolvedUrl.split('?')[0].split('#')[0];
+    const fileName = decodeURIComponent(cleanPath.substring(cleanPath.lastIndexOf('/') + 1) || 'remote.sk');
+    const isZip = kindHint === 'zip' || fileName.toLowerCase().endsWith('.zip');
+
+    printToTerminal(`Fetching ${isZip ? 'archive' : 'script'} [${fileName}] from ${resolvedUrl}...`, 'system');
+    try {
+        const resp = await fetch(resolvedUrl);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
+        const bytes = new Uint8Array(await resp.arrayBuffer());
+
+        if (!isZip) {
+            const text = new TextDecoder().decode(bytes);
+            const ed = document.getElementById('editor-textarea');
+            if (ed) {
+                ed.value = text;
+                localStorage.setItem('skred_editor_content', text);
+            }
+        }
+        if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = `[${fileName}]`;
+
+        let applied = false;
+        const applyLoaded = () => {
+            if (applied) return;
+            if (!workletReady && !workletFailed) {
+                setTimeout(applyLoaded, 200);
+                return;
+            }
+            if (workletReady && workletAudioContext && workletAudioContext.state !== 'running') {
+                setTimeout(applyLoaded, 200);
+                return;
+            }
+            if (workletFailed && !running) {
+                if (!ensureBooted()) {
+                    setTimeout(applyLoaded, 200);
+                    return;
+                }
+            }
+            applied = true;
+            const banner = document.getElementById('audio-unlock-banner');
+            if (banner) banner.classList.remove('visible');
+            if (workletReady && workletNode) {
+                useWorklet = true;
+                running = 1;
+                updateAudioStatus();
+            }
+            const runCmd = isZip
+                ? `[${fileName}] ${zipContainsMainSk(bytes) ? 'GS<' : '%z'}`
+                : `[${fileName}] /ls`;
+            const postedToWorklet = writeVirtualFile(fileName, bytes, runCmd);
+            if (!postedToWorklet) {
+                sendSkredCommand(runCmd);
+            }
+            printToTerminal(`Loaded [${fileName}] (${bytes.length} bytes) -> ${runCmd}`, 'info');
+            if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = `[${fileName}]`;
+            if (typeof requestSeqSnapshot === 'function') {
+                setTimeout(requestSeqSnapshot, 350);
+            }
+        };
+
+        if (!workletAudioContext || workletAudioContext.state !== 'running') {
+            showAudioUnlockBanner(`Ready: ${fileName} — tap START AUDIO to load & play`, () => {
+                setTimeout(applyLoaded, 80);
+            });
+        }
+        applyLoaded();
+    } catch (err) {
+        console.error('URL load failed:', err);
+        printToTerminal(`Failed to load ${resolvedUrl}: ${err.message || err}`, 'error');
+    }
+}
+
+function getParamFromQueryOrHash(key) {
+    const urlParams = new URLSearchParams(window.location.search);
+    let val = urlParams.get(key);
+    if (!val && window.location.hash && window.location.hash.length > 1) {
+        const hParams = new URLSearchParams(window.location.hash.slice(1));
+        val = hParams.get(key);
+    }
+    return val;
+}
+
+function checkAutoLoadSnippet() {
+    const code = getParamFromQueryOrHash('c');
     if (code) {
         setTimeout(() => {
             loadSnippetFromClipboard(code);
         }, 400);
+        return;
+    }
+    const zipSpec = getParamFromQueryOrHash('zip');
+    const skSpec = getParamFromQueryOrHash('sk');
+    const demoSpec = getParamFromQueryOrHash('demo');
+    const loadSpec = getParamFromQueryOrHash('load');
+    if (zipSpec) {
+        setTimeout(() => loadFromUrlSpec(zipSpec, 'zip'), 350);
+    } else if (skSpec) {
+        setTimeout(() => loadFromUrlSpec(skSpec, 'sk'), 350);
+    } else if (demoSpec) {
+        const target = demoSpec.includes('/') || demoSpec.startsWith('http') || demoSpec.startsWith('gh:') ? demoSpec : `demo:${demoSpec}`;
+        setTimeout(() => loadFromUrlSpec(target, 'sk'), 350);
+    } else if (loadSpec) {
+        setTimeout(() => loadFromUrlSpec(loadSpec, ''), 350);
     }
 }
 checkAutoLoadSnippet();
@@ -3412,7 +4441,7 @@ function updateAttachedFilesUI() {
     if (!filesToggle || !tray || !list) return;
 
     filesToggle.style.display = 'inline-flex';
-    filesToggle.textContent = `[FILES:${attachedFiles.length}]`;
+    filesToggle.textContent = `Files:${attachedFiles.length}`;
     filesToggle.title = `${attachedFiles.length} attached file(s) - click to show/hide`;
 
     list.innerHTML = '';
@@ -3526,9 +4555,10 @@ window.addEventListener('drop', async (e) => {
             const bytes = new Uint8Array(await file.arrayBuffer());
             writeVirtualFile(file.name, bytes);
             printToTerminal(`Attached [${file.name}] (${bytes.length} bytes)`, 'system');
-            if (file.name.endsWith('.zip')) {
-                sendSkredCommand(`[${file.name}] %z`);
-                centerSpan.innerText = `[${file.name}] %z`;
+            if (file.name.toLowerCase().endsWith('.zip')) {
+                const zipCmd = zipContainsMainSk(bytes) ? 'GS<' : '%z';
+                sendSkredCommand(`[${file.name}] ${zipCmd}`);
+                centerSpan.innerText = `[${file.name}] ${zipCmd}`;
             } else {
                 centerSpan.innerText = `[${file.name}]`;
             }
@@ -3758,6 +4788,9 @@ function executeEditorCode() {
 }
 
 const GIT_DEMO_FALLBACK = [
+    "v6_recipes_showcase.sk",
+    "v6_fm_ratios.sk",
+    "v6_showcase.sk",
     "algorave-live.sk",
     "electric_sun.sk",
     "gen-drum-demo.sk",
@@ -3777,17 +4810,17 @@ function ensureGitDemoModal() {
     modal.id = 'git-demo-modal';
     modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.72);display:none;align-items:center;justify-content:center;padding:16px;';
     modal.innerHTML = `
-      <div style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:10px;max-width:460px;width:100%;padding:18px;font-family:monospace;box-shadow:0 12px 36px rgba(0,0,0,0.6);">
+      <div style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:10px;max-width:460px;width:100%;padding:18px;font-family:var(--main-font);box-shadow:0 12px 36px rgba(0,0,0,0.6);">
         <div style="font-size:15px;font-weight:bold;margin-bottom:8px;color:#58a6ff;">Load Demo from octetta/sk3 (demos/)</div>
         <div style="background:#2d1619;border:1px solid #f85149;color:#ffb4ae;padding:10px;border-radius:6px;font-size:12px;line-height:1.45;margin-bottom:12px;">
           Warning: Loading a GitHub demo will <strong>totally reset</strong> your current skred-web session (clearing all voices, patterns, macros, and wavetables).
         </div>
         <label for="git-demo-select" style="display:block;font-size:12px;color:#8b949e;margin-bottom:6px;">Select demo (.sk):</label>
-        <select id="git-demo-select" style="width:100%;padding:8px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;font-family:monospace;font-size:13px;margin-bottom:12px;"></select>
+        <select id="git-demo-select" style="width:100%;padding:8px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;font-family:var(--main-font);font-size:13px;margin-bottom:12px;"></select>
         <div id="git-demo-status" style="font-size:12px;color:#8b949e;min-height:16px;margin-bottom:12px;"></div>
         <div style="display:flex;justify-content:flex-end;gap:10px;">
-          <button id="git-demo-cancel" type="button" style="padding:7px 14px;background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:6px;cursor:pointer;font-family:monospace;">No (Cancel)</button>
-          <button id="git-demo-confirm" type="button" style="padding:7px 14px;background:#da3633;color:#fff;border:1px solid #f85149;border-radius:6px;cursor:pointer;font-family:monospace;font-weight:bold;">Yes, Reset &amp; Load</button>
+          <button id="git-demo-cancel" type="button" style="padding:7px 14px;background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:6px;cursor:pointer;font-family:var(--main-font);">No (Cancel)</button>
+          <button id="git-demo-confirm" type="button" style="padding:7px 14px;background:#da3633;color:#fff;border:1px solid #f85149;border-radius:6px;cursor:pointer;font-family:var(--main-font);font-weight:bold;">Yes, Reset &amp; Load</button>
         </div>
       </div>
     `;
@@ -3928,40 +4961,40 @@ function ensureAiDrawer() {
     if (drawer) return drawer;
     drawer = document.createElement('div');
     drawer.id = 'ai-copilot-drawer';
-    drawer.style.cssText = 'position:fixed;right:12px;bottom:42px;width:410px;max-width:calc(100vw - 24px);height:520px;max-height:calc(100vh - 80px);background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:10px;display:none;flex-direction:column;z-index:9500;font-family:monospace;box-shadow:0 12px 32px rgba(0,0,0,0.65);overflow:hidden;';
+    drawer.style.cssText = 'position:fixed;right:12px;bottom:42px;width:410px;max-width:calc(100vw - 24px);height:520px;max-height:calc(100vh - 80px);background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:10px;display:none;flex-direction:column;z-index:9500;font-family:var(--main-font);box-shadow:0 12px 32px rgba(0,0,0,0.65);overflow:hidden;';
     drawer.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#0d1117;border-bottom:1px solid #30363d;">
         <strong style="font-size:12px;color:#58a6ff;">sk3 AI Copilot</strong>
         <div style="display:flex;gap:6px;">
-          <button id="ai-panic-btn" type="button" title="Silence all voices" style="padding:2px 7px;background:#5a1e1e;color:#ffb4ae;border:1px solid #f85149;border-radius:4px;cursor:pointer;font-size:11px;font-family:monospace;">Panic</button>
-          <button id="ai-cfg-toggle" type="button" style="padding:2px 7px;background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:4px;cursor:pointer;font-size:11px;font-family:monospace;">Cfg</button>
-          <button id="ai-clear-btn" type="button" style="padding:2px 7px;background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:4px;cursor:pointer;font-size:11px;font-family:monospace;">Clear</button>
-          <button id="ai-close-btn" type="button" style="padding:2px 7px;background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:4px;cursor:pointer;font-size:11px;font-family:monospace;">&times;</button>
+          <button id="ai-panic-btn" type="button" title="Silence all voices" style="padding:2px 7px;background:#5a1e1e;color:#ffb4ae;border:1px solid #f85149;border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--main-font);">Panic</button>
+          <button id="ai-cfg-toggle" type="button" style="padding:2px 7px;background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--main-font);">Cfg</button>
+          <button id="ai-clear-btn" type="button" style="padding:2px 7px;background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--main-font);">Clear</button>
+          <button id="ai-close-btn" type="button" style="padding:2px 7px;background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--main-font);">&times;</button>
         </div>
       </div>
       <div id="ai-cfg-panel" style="display:none;padding:8px 10px;background:#0d1117;border-bottom:1px solid #30363d;font-size:11px;">
         <div style="display:grid;grid-template-columns:86px 1fr;gap:6px;align-items:center;">
           <label>Provider</label>
-          <select id="ai-provider" style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:3px;font-family:monospace;">
+          <select id="ai-provider" style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:3px;font-family:var(--main-font);">
             <option value="ollama">Ollama / OpenAI-compat</option>
             <option value="openai">OpenAI</option>
             <option value="anthropic">Anthropic</option>
             <option value="gemini">Gemini</option>
           </select>
           <label>Endpoint</label>
-          <input id="ai-endpoint" type="text" style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:3px 5px;font-family:monospace;" />
+          <input id="ai-endpoint" type="text" style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:3px 5px;font-family:var(--main-font);" />
           <label>Model</label>
-          <input id="ai-model" type="text" style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:3px 5px;font-family:monospace;" />
+          <input id="ai-model" type="text" style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:3px 5px;font-family:var(--main-font);" />
           <label>API Key</label>
-          <input id="ai-key" type="password" placeholder="optional for local Ollama" style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:3px 5px;font-family:monospace;" />
+          <input id="ai-key" type="password" placeholder="optional for local Ollama" style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:3px 5px;font-family:var(--main-font);" />
         </div>
       </div>
       <div id="ai-messages" style="flex:1;overflow-y:auto;padding:10px;font-size:12px;line-height:1.45;display:flex;flex-direction:column;gap:8px;">
         <div style="color:#8b949e;">Ask me to build a synth, drum groove, or tweak the running sk3 engine (e.g. "build a 128 BPM acid bassline on v5 and queue it"). Configure Ollama/API key in <b>Cfg</b>.</div>
       </div>
       <form id="ai-form" style="display:flex;gap:6px;padding:8px;border-top:1px solid #30363d;background:#0d1117;">
-        <input id="ai-input" type="text" placeholder="Ask AI to control sk3..." autocomplete="off" style="flex:1;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:7px 9px;font-family:monospace;font-size:12px;" />
-        <button id="ai-send-btn" type="submit" style="padding:7px 12px;background:#238636;color:#fff;border:1px solid #2ea043;border-radius:6px;cursor:pointer;font-family:monospace;font-weight:bold;font-size:12px;">Send</button>
+        <input id="ai-input" type="text" placeholder="Ask AI to control sk3..." autocomplete="off" style="flex:1;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:7px 9px;font-family:var(--main-font);font-size:12px;" />
+        <button id="ai-send-btn" type="submit" style="padding:7px 12px;background:#238636;color:#fff;border:1px solid #2ea043;border-radius:6px;cursor:pointer;font-family:var(--main-font);font-weight:bold;font-size:12px;">Send</button>
       </form>
     `;
     document.body.appendChild(drawer);
@@ -4154,19 +5187,56 @@ const aiToggleBtn = document.getElementById('ai-toggle');
 if (aiToggleBtn) aiToggleBtn.addEventListener('click', () => toggleAiDrawer());
 
 // --- Lightweight Oscilloscope / Stereo XY Scope (zero worklet overhead) ---
-let scopeSplitter = null;
-let scopeAnalyserL = null;
-let scopeAnalyserR = null;
-let scopeConnected = false;
-let scopeOpen = false;
-let scopeModeXY = false;
-let scopeFrozen = false;
-let scopeRafId = 0;
-let scopeLastDraw = 0;
-let scopeWasSilent = false;
-const SCOPE_FFT_SIZE = 1024;
-const scopeBufL = new Float32Array(SCOPE_FFT_SIZE);
-const scopeBufR = new Float32Array(SCOPE_FFT_SIZE);
+
+function updateScopeTitle() {
+    const title = document.getElementById('scope-title');
+    if (title) {
+        title.textContent = scopeModeXY ? `SCOPE [XY ${scopeZoom}x]` : `SCOPE [WAVE ${scopeZoom}x]`;
+    }
+}
+
+function drawScopeGraticule(ctx2d, w, h) {
+    ctx2d.fillStyle = '#040a05';
+    ctx2d.fillRect(0, 0, w, h);
+
+    // 8x6 CRT graticule grid
+    ctx2d.lineWidth = 1;
+    ctx2d.strokeStyle = 'rgba(57, 255, 20, 0.10)';
+    ctx2d.beginPath();
+    for (let gx = 1; gx < 8; gx++) {
+        const x = Math.round((w * gx) / 8) + 0.5;
+        ctx2d.moveTo(x, 0);
+        ctx2d.lineTo(x, h);
+    }
+    for (let gy = 1; gy < 6; gy++) {
+        const y = Math.round((h * gy) / 6) + 0.5;
+        ctx2d.moveTo(0, y);
+        ctx2d.lineTo(w, y);
+    }
+    ctx2d.stroke();
+
+    // Brighter center crosshairs with ticks
+    const midX = Math.round(w * 0.5) + 0.5;
+    const midY = Math.round(h * 0.5) + 0.5;
+    ctx2d.strokeStyle = 'rgba(57, 255, 20, 0.24)';
+    ctx2d.beginPath();
+    ctx2d.moveTo(0, midY);
+    ctx2d.lineTo(w, midY);
+    ctx2d.moveTo(midX, 0);
+    ctx2d.lineTo(midX, h);
+    for (let tx = 1; tx < 32; tx++) {
+        const x = Math.round((w * tx) / 32) + 0.5;
+        ctx2d.moveTo(x, midY - 2);
+        ctx2d.lineTo(x, midY + 2);
+    }
+    for (let ty = 1; ty < 24; ty++) {
+        const y = Math.round((h * ty) / 24) + 0.5;
+        ctx2d.moveTo(midX - 2, y);
+        ctx2d.lineTo(midX + 2, y);
+    }
+    ctx2d.stroke();
+}
+
 
 function initScopeNodes() {
     if (!workletAudioContext || !workletNode || scopeAnalyserL) return;
@@ -4215,9 +5285,9 @@ function drawScopeFrame(now) {
 
     if (!scopeAnalyserL || !scopeAnalyserR) {
         if (!scopeWasSilent) {
-            ctx2d.fillStyle = '#050805';
-            ctx2d.fillRect(0, 0, w, h);
-            ctx2d.strokeStyle = 'rgba(0, 255, 102, 0.25)';
+            drawScopeGraticule(ctx2d, w, h);
+            ctx2d.strokeStyle = 'rgba(57, 255, 20, 0.45)';
+            ctx2d.lineWidth = 1.25;
             ctx2d.beginPath();
             ctx2d.moveTo(0, midY);
             ctx2d.lineTo(w, midY);
@@ -4241,13 +5311,12 @@ function drawScopeFrame(now) {
     if (maxAbs < 1e-4) {
         if (scopeWasSilent) return;
         scopeWasSilent = true;
-        ctx2d.fillStyle = '#050805';
-        ctx2d.fillRect(0, 0, w, h);
-        ctx2d.strokeStyle = 'rgba(0, 255, 102, 0.35)';
-        ctx2d.lineWidth = 1;
+        drawScopeGraticule(ctx2d, w, h);
+        ctx2d.strokeStyle = 'rgba(57, 255, 20, 0.55)';
+        ctx2d.lineWidth = 1.5;
         ctx2d.beginPath();
         if (scopeModeXY) {
-            ctx2d.arc(midX, midY, 2, 0, Math.PI * 2);
+            ctx2d.arc(midX, midY, 2.5, 0, Math.PI * 2);
         } else {
             ctx2d.moveTo(0, midY);
             ctx2d.lineTo(w, midY);
@@ -4257,27 +5326,18 @@ function drawScopeFrame(now) {
     }
     scopeWasSilent = false;
 
-    ctx2d.fillStyle = '#050805';
-    ctx2d.fillRect(0, 0, w, h);
+    drawScopeGraticule(ctx2d, w, h);
 
-    // Subtle center crosshair
-    ctx2d.strokeStyle = 'rgba(0, 255, 102, 0.14)';
-    ctx2d.lineWidth = 1;
-    ctx2d.beginPath();
-    ctx2d.moveTo(0, midY);
-    ctx2d.lineTo(w, midY);
-    if (scopeModeXY) {
-        ctx2d.moveTo(midX, 0);
-        ctx2d.lineTo(midX, h);
-    }
-    ctx2d.stroke();
-
-    ctx2d.strokeStyle = '#39ff14';
-    ctx2d.lineWidth = 1.5;
+    ctx2d.save();
+    ctx2d.strokeStyle = '#4dff4d';
+    ctx2d.shadowColor = '#39ff14';
+    ctx2d.shadowBlur = 5;
+    ctx2d.lineWidth = 1.75;
+    ctx2d.lineJoin = 'round';
     ctx2d.beginPath();
 
     if (scopeModeXY) {
-        const scale = Math.min(w, h) * 0.45;
+        const scale = Math.min(w, h) * 0.44 * (1 + (scopeZoom - 1) * 0.35);
         const count = 512;
         for (let i = 0; i < count; i++) {
             const x = midX + scopeBufL[i] * scale;
@@ -4286,9 +5346,10 @@ function drawScopeFrame(now) {
             else ctx2d.lineTo(x, y);
         }
     } else {
-        // Rising-edge zero-crossing trigger in first half of buffer
+        // Timebase zoom: 1x = 512 samples, 2x = 256, 4x = 128, 8x = 64
+        const spanSamples = Math.max(64, Math.floor(512 / scopeZoom));
         let trig = 0;
-        const searchEnd = SCOPE_FFT_SIZE - w;
+        const searchEnd = SCOPE_FFT_SIZE - spanSamples - 1;
         for (let i = 1; i < searchEnd; i++) {
             if (scopeBufL[i - 1] <= 0.0 && scopeBufL[i] > 0.0) {
                 trig = i;
@@ -4296,14 +5357,18 @@ function drawScopeFrame(now) {
             }
         }
         const yScale = h * 0.44;
-        for (let x = 0; x < w; x++) {
-            const s = scopeBufL[trig + x];
+        for (let px = 0; px < w; px++) {
+            const fIdx = trig + (px / (w - 1)) * (spanSamples - 1);
+            const i0 = Math.floor(fIdx);
+            const frac = fIdx - i0;
+            const s = scopeBufL[i0] * (1 - frac) + scopeBufL[i0 + 1] * frac;
             const y = midY - s * yScale;
-            if (x === 0) ctx2d.moveTo(x, y);
-            else ctx2d.lineTo(x, y);
+            if (px === 0) ctx2d.moveTo(px, y);
+            else ctx2d.lineTo(px, y);
         }
     }
     ctx2d.stroke();
+    ctx2d.restore();
 }
 
 function setScopeOpen(open) {
@@ -4320,17 +5385,327 @@ function setScopeOpen(open) {
     }
 }
 
+const liveSeqState = {
+    activeScene: -1,
+    queuedScene: -1,
+    step: -1,
+    scenes: new Map(),
+    patterns: new Map(),
+    view: 'scenes',
+    open: false
+};
+
+function updateSeqCenterBadge() {
+    if (typeof centerSpan === "undefined" || !centerSpan) return;
+    if (liveSeqState.activeScene >= 0) {
+        const sc = liveSeqState.scenes.get(liveSeqState.activeScene);
+        const name = sc && sc.title ? ` (${sc.title})` : "";
+        const st = liveSeqState.step >= 0 ? ` · ${String(liveSeqState.step).padStart(2, '0')}` : "";
+        centerSpan.innerText = `S${liveSeqState.activeScene}${name}${st}`;
+    } else if (liveSeqState.step >= 0) {
+        centerSpan.innerText = `Step ${String(liveSeqState.step).padStart(2, '0')}`;
+    }
+}
+
+function getPatternUiState(pat) {
+    if (pat.queued === 1) return { cls: 'is-queued', badge: 'CUE' };
+    if (pat.queued === 2) return { cls: 'is-stopping', badge: 'STOP' };
+    if (pat.running === 1) return { cls: 'is-active', badge: 'PLAY' };
+    if (pat.running === 2) return { cls: 'is-paused', badge: 'PAUSE' };
+    return { cls: '', badge: 'OFF' };
+}
+
+function updatePadButton(btn, labelText, cls, badgeText, muted, titleText) {
+    btn.className = 'seq-pad' + (cls ? ' ' + cls : '') + (muted ? ' is-muted' : '');
+    btn.title = titleText;
+    let lbl = btn.querySelector('.seq-pad-label');
+    let badge = btn.querySelector('.seq-pad-badge');
+    if (!lbl || !badge) {
+        btn.innerHTML = '';
+        lbl = document.createElement('span');
+        lbl.className = 'seq-pad-label';
+        badge = document.createElement('span');
+        badge.className = 'seq-pad-badge';
+        btn.appendChild(lbl);
+        btn.appendChild(badge);
+    }
+    lbl.textContent = labelText;
+    badge.textContent = badgeText;
+}
+
+function renderSeqPanel() {
+    const sGrid = document.getElementById('seq-scenes-grid');
+    const pGrid = document.getElementById('seq-patterns-grid');
+    if (!sGrid || !pGrid) return;
+
+    const sceneIds = Array.from(liveSeqState.scenes.keys()).sort((a, b) => a - b);
+    if (sceneIds.length === 0) {
+        sGrid.innerHTML = '<span style="font-size:10px;color:var(--color-dim);">No scenes defined yet</span>';
+    } else {
+        const existingKey = sGrid.dataset.ids || '';
+        const nextKey = sceneIds.join(',');
+        if (existingKey !== nextKey) {
+            sGrid.innerHTML = '';
+            sGrid.dataset.ids = nextKey;
+            for (const id of sceneIds) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.sceneId = String(id);
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    sendSkredCommand(`scene_cue ${id}`);
+                });
+                sGrid.appendChild(btn);
+            }
+        }
+        for (const id of sceneIds) {
+            const sc = liveSeqState.scenes.get(id);
+            const btn = sGrid.querySelector(`button[data-scene-id="${id}"]`);
+            if (!btn) continue;
+            const isActive = (id === liveSeqState.activeScene);
+            const isQueued = (!isActive && id === liveSeqState.queuedScene);
+            const cls = isActive ? 'is-active' : (isQueued ? 'is-queued' : '');
+            const badge = isActive ? 'PLAY' : (isQueued ? 'CUE' : 'OFF');
+            const label = sc.title ? `S${id}: ${sc.title}` : `Scene ${id}`;
+            updatePadButton(btn, label, cls, badge, false, `${label} [${badge}]`);
+        }
+    }
+
+    const patIds = Array.from(liveSeqState.patterns.keys()).sort((a, b) => a - b);
+    if (patIds.length === 0) {
+        pGrid.innerHTML = '<span style="font-size:10px;color:var(--color-dim);">No patterns defined yet</span>';
+        delete pGrid.dataset.ids;
+    } else {
+        const existingKey = pGrid.dataset.ids || '';
+        const nextKey = patIds.join(',');
+        if (existingKey !== nextKey) {
+            pGrid.innerHTML = '';
+            pGrid.dataset.ids = nextKey;
+            for (const id of patIds) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.patId = String(id);
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const pat = liveSeqState.patterns.get(id);
+                    if (!pat) return;
+                    let cmdArg;
+                    if (pat.running === 1) {
+                        if (pat.queued === 2) {
+                            cmdArg = -1; // cancel pending stop
+                            pat.queued = 0;
+                        } else {
+                            cmdArg = 0;  // queue stop at downbeat
+                            pat.queued = 2;
+                        }
+                    } else {
+                        if (pat.queued === 1) {
+                            cmdArg = -1; // cancel pending cue
+                            pat.queued = 0;
+                        } else {
+                            cmdArg = 1;  // queue start at downbeat
+                            pat.queued = 1;
+                        }
+                    }
+                    renderSeqPanel();
+                    sendSkredCommand(`y${id} yc1 zq${cmdArg}`);
+                    setTimeout(requestSeqSnapshot, 120);
+                });
+                pGrid.appendChild(btn);
+            }
+        }
+        for (const id of patIds) {
+            const pat = liveSeqState.patterns.get(id);
+            const btn = pGrid.querySelector(`button[data-pat-id="${id}"]`);
+            if (!btn) continue;
+            const ui = getPatternUiState(pat);
+            const label = pat.title ? `y${id}: ${pat.title}` : `Pattern y${id}`;
+            updatePadButton(btn, label, ui.cls, ui.badge, !!pat.muted, `${label} (${pat.steps} steps) [${ui.badge}]`);
+        }
+    }
+}
+
+function requestSeqSnapshot() {
+    if (workletNode) {
+        workletNode.port.postMessage({ type: "seq_snapshot" });
+    }
+}
+
+function handleSeqSnapshot(snap) {
+    liveSeqState.activeScene = snap.activeScene;
+    liveSeqState.queuedScene = snap.queuedScene;
+    liveSeqState.scenes.clear();
+    for (const sc of (snap.scenes || [])) liveSeqState.scenes.set(sc.id, sc);
+    liveSeqState.patterns.clear();
+    for (const pat of (snap.patterns || [])) {
+        liveSeqState.patterns.set(pat.id, {
+            id: pat.id,
+            steps: pat.steps || 0,
+            running: pat.state || 0,
+            queued: pat.queued || 0,
+            muted: pat.muted ? 1 : 0,
+            title: pat.title || ''
+        });
+    }
+    updateSeqCenterBadge();
+    if (liveSeqState.open) renderSeqPanel();
+}
+
+function handleControlEvents(events) {
+    let dirty = false;
+    let stepOnly = false;
+    for (const ev of events) {
+        if (ev.type === 17) { // SCENE_CHANGE
+            liveSeqState.activeScene = ev.pattern;
+            liveSeqState.queuedScene = -1;
+            dirty = true;
+            requestSeqSnapshot();
+        } else if (ev.type === 18) { // SCENE_CUE
+            liveSeqState.queuedScene = ev.pattern;
+            dirty = true;
+        } else if (ev.type === 5 || ev.type === 12 || ev.type === 15) {
+            // PATTERN_START(5), PATTERN_QUEUE(12), PATTERN_DOWNBEAT_SWITCH(15)
+            const pat = liveSeqState.patterns.get(ev.pattern) || { id: ev.pattern, steps: 16, running: 0, queued: 0, muted: 0, title: '' };
+            if (ev.type === 5) {
+                pat.running = 1;
+                if (pat.queued === 1) pat.queued = 0;
+            } else if (ev.type === 12) {
+                pat.queued = (ev.step === 1) ? 1 : (ev.step === 0 ? 2 : 0);
+            } else if (ev.type === 15) {
+                pat.running = ev.step ? 1 : 0;
+                pat.queued = 0;
+                requestSeqSnapshot();
+            }
+            liveSeqState.patterns.set(ev.pattern, pat);
+            dirty = true;
+        } else if (ev.type === 13) { // MUTE_CHANGE
+            const pat = liveSeqState.patterns.get(ev.pattern);
+            if (pat) { pat.muted = ev.step ? 1 : 0; dirty = true; }
+        } else if (ev.type === 9) { // PATTERN_STEP
+            liveSeqState.step = ev.step;
+            stepOnly = true;
+        }
+    }
+    if (dirty || stepOnly) {
+        updateSeqCenterBadge();
+    }
+    if (dirty && liveSeqState.open) {
+        renderSeqPanel();
+    }
+}
+
+(function initSeqPanel() {
+    const panel = document.getElementById('seq-panel');
+    const toggleBtn = document.getElementById('seq-toggle');
+    const closeBtn = document.getElementById('seq-close-btn');
+    const refreshBtn = document.getElementById('seq-refresh-btn');
+    const hdr = panel ? panel.querySelector('.seq-header') : null;
+
+    function setOpen(open) {
+        liveSeqState.open = !!open;
+        if (panel) panel.classList.toggle('seq-open', liveSeqState.open);
+        if (toggleBtn) toggleBtn.classList.toggle('active', liveSeqState.open);
+        if (liveSeqState.open) {
+            if (ensureBooted()) sendSkredCommand('yc1');
+            requestSeqSnapshot();
+            renderSeqPanel();
+        }
+    }
+
+    function applySeqView(view) {
+        liveSeqState.view = view;
+        const scSec = document.getElementById('seq-scenes-section');
+        const patSec = document.getElementById('seq-patterns-section');
+        if (scSec) scSec.style.display = (view === 'scenes' || view === 'both') ? '' : 'none';
+        if (patSec) patSec.style.display = (view === 'patterns' || view === 'both') ? '' : 'none';
+        document.querySelectorAll('.seq-tab-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.view === view);
+        });
+    }
+    applySeqView(liveSeqState.view);
+    document.querySelectorAll('.seq-tab-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            applySeqView(btn.dataset.view || 'scenes');
+        });
+    });
+
+    if (toggleBtn) toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!liveSeqState.open); });
+    if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(false); });
+    if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.stopPropagation(); requestSeqSnapshot(); });
+
+    if (panel && hdr) {
+        let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+        hdr.addEventListener('pointerdown', (e) => {
+            if (e.target && e.target.closest('button')) return;
+            const r = panel.getBoundingClientRect();
+            dragging = true; sx = e.clientX; sy = e.clientY; sl = r.left; st = r.top;
+            panel.style.left = sl + 'px'; panel.style.top = st + 'px'; panel.style.right = 'auto';
+            hdr.setPointerCapture(e.pointerId);
+        });
+        hdr.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            panel.style.left = Math.min(Math.max(0, window.innerWidth - panel.offsetWidth), Math.max(0, sl + e.clientX - sx)) + 'px';
+            panel.style.top = Math.min(Math.max(0, window.innerHeight - panel.offsetHeight), Math.max(0, st + e.clientY - sy)) + 'px';
+        });
+        const end = (e) => { if (!dragging) return; dragging = false; try { hdr.releasePointerCapture(e.pointerId); } catch (_) {} };
+        hdr.addEventListener('pointerup', end);
+        hdr.addEventListener('pointercancel', end);
+    }
+})();
+
+(function initScopeResize() {
+    const canvas = document.getElementById('scope-canvas');
+    if (!canvas || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+        const cw = Math.max(120, Math.floor(canvas.clientWidth));
+        const ch = Math.max(80, Math.floor(canvas.clientHeight));
+        if (cw > 0 && ch > 0 && (canvas.width !== cw || canvas.height !== ch)) {
+            canvas.width = cw;
+            canvas.height = ch;
+            scopeWasSilent = false;
+        }
+    });
+    ro.observe(canvas);
+})();
+
 const scopeToggleBtn = document.getElementById('scope-toggle');
-if (scopeToggleBtn) scopeToggleBtn.addEventListener('click', () => setScopeOpen(!scopeOpen));
+if (scopeToggleBtn) scopeToggleBtn.addEventListener('click', () => {
+    setScopeOpen(!scopeOpen);
+    scopeToggleBtn.classList.toggle('active', scopeOpen);
+});
 const scopeCloseBtn = document.getElementById('scope-close-btn');
-if (scopeCloseBtn) scopeCloseBtn.addEventListener('click', () => setScopeOpen(false));
+if (scopeCloseBtn) scopeCloseBtn.addEventListener('click', () => {
+    setScopeOpen(false);
+    if (scopeToggleBtn) scopeToggleBtn.classList.remove('active');
+});
+const scopeZinBtn = document.getElementById('scope-zin-btn');
+if (scopeZinBtn) scopeZinBtn.addEventListener('click', () => {
+    const idx = SCOPE_ZOOM_LEVELS.indexOf(scopeZoom);
+    if (idx < SCOPE_ZOOM_LEVELS.length - 1) scopeZoom = SCOPE_ZOOM_LEVELS[idx + 1];
+    scopeWasSilent = false;
+    updateScopeTitle();
+});
+const scopeZoutBtn = document.getElementById('scope-zout-btn');
+if (scopeZoutBtn) scopeZoutBtn.addEventListener('click', () => {
+    const idx = SCOPE_ZOOM_LEVELS.indexOf(scopeZoom);
+    if (idx > 0) scopeZoom = SCOPE_ZOOM_LEVELS[idx - 1];
+    scopeWasSilent = false;
+    updateScopeTitle();
+});
 const scopeModeBtn = document.getElementById('scope-mode-btn');
 if (scopeModeBtn) scopeModeBtn.addEventListener('click', () => {
     scopeModeXY = !scopeModeXY;
     scopeWasSilent = false;
     scopeModeBtn.textContent = scopeModeXY ? 'WAVE' : 'XY';
-    const title = document.getElementById('scope-title');
-    if (title) title.textContent = scopeModeXY ? 'SCOPE [XY]' : 'SCOPE [WAVE]';
+    updateScopeTitle();
+});
+const engineStatusEl = document.getElementById('engine-status');
+if (engineStatusEl) engineStatusEl.addEventListener('click', () => {
+    if (typeof ensureBooted === 'function') ensureBooted();
+    if (workletAudioContext && workletAudioContext.state === 'suspended') {
+        workletAudioContext.resume().catch(() => {});
+    }
 });
 const scopeFreezeBtn = document.getElementById('scope-freeze-btn');
 if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
@@ -4381,7 +5756,6 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
 })();
 
 initEditorSplit();
-printLogoToTerminal();
 checkPendingGitDemo();
 </script>
 </body>
