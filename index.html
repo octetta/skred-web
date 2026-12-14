@@ -827,6 +827,46 @@ body {
     opacity: 0.7;
     font-size: 8px;
 }
+
+#scope-panel {
+    position: fixed;
+    right: 14px;
+    bottom: 36px;
+    width: 340px;
+    background: var(--term-bg, #0a0a0a);
+    border: 1px solid var(--color-system, #00ff66);
+    border-radius: 4px;
+    padding: 6px;
+    z-index: 1200;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+    display: none;
+}
+
+#scope-panel.scope-open {
+    display: block;
+}
+
+.scope-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-size: 9px;
+    color: var(--color-system, #00ff66);
+}
+
+.scope-actions {
+    display: flex;
+    gap: 4px;
+}
+
+#scope-canvas {
+    display: block;
+    width: 100%;
+    height: 128px;
+    background: #050805;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
     </style>
 
 </head>
@@ -923,11 +963,24 @@ Type <span class="system">'-help'</span> for basic things.
                 <div id="attached-files-list" class="attached-files-container"></div>
             </div>
 
+            <div id="scope-panel" aria-label="Oscilloscope">
+                <div class="scope-header">
+                    <span id="scope-title">SCOPE [WAVE]</span>
+                    <div class="scope-actions">
+                        <button id="scope-mode-btn" class="editor-btn" title="Toggle Wave / Stereo XY">XY</button>
+                        <button id="scope-freeze-btn" class="editor-btn" title="Pause / Resume trace">HOLD</button>
+                        <button id="scope-close-btn" class="editor-btn" title="Close scope">&times;</button>
+                    </div>
+                </div>
+                <canvas id="scope-canvas" width="320" height="128"></canvas>
+            </div>
+
             <div class="status-bar">
                 <span id="engine-left">skred-web <span class="app-hash">1f56cb6</span> (<span class="skred-version">3.1.0</span>)</span>
                 <span id="engine-center">log 0</span>
                 <span id="engine-right">
                     <span id="engine-status">AUDIO OFF</span>
+                    <button id="scope-toggle" title="Oscilloscope / XY Scope" aria-label="Oscilloscope">[SCOPE]</button>
                     <button id="ai-toggle" title="AI Copilot (Ollama / OpenAI / Anthropic / Gemini)" aria-label="AI Copilot">[AI]</button>
                     <button id="files-toggle" title="attached files (click to toggle)" aria-label="attached files">[FILES:0]</button>
                     <button id="split-toggle" title="toggle editor split (Ctrl+E)" aria-label="toggle editor split">[E]</button>
@@ -1533,6 +1586,7 @@ async function initAudioWorklet() {
         };
 
         workletNode.connect(workletAudioContext.destination);
+        initScopeNodes();
         updateAudioStatus();
     } catch (err) {
         console.warn("[SkredWorklet] Init failed, falling back to main-thread engine:", err);
@@ -4091,6 +4145,191 @@ async function runAiTurn(userText) {
 
 const aiToggleBtn = document.getElementById('ai-toggle');
 if (aiToggleBtn) aiToggleBtn.addEventListener('click', () => toggleAiDrawer());
+
+// --- Lightweight Oscilloscope / Stereo XY Scope (zero worklet overhead) ---
+let scopeSplitter = null;
+let scopeAnalyserL = null;
+let scopeAnalyserR = null;
+let scopeConnected = false;
+let scopeOpen = false;
+let scopeModeXY = false;
+let scopeFrozen = false;
+let scopeRafId = 0;
+let scopeLastDraw = 0;
+let scopeWasSilent = false;
+const SCOPE_FFT_SIZE = 1024;
+const scopeBufL = new Float32Array(SCOPE_FFT_SIZE);
+const scopeBufR = new Float32Array(SCOPE_FFT_SIZE);
+
+function initScopeNodes() {
+    if (!workletAudioContext || !workletNode || scopeAnalyserL) return;
+    scopeSplitter = workletAudioContext.createChannelSplitter(2);
+    scopeAnalyserL = workletAudioContext.createAnalyser();
+    scopeAnalyserR = workletAudioContext.createAnalyser();
+    scopeAnalyserL.fftSize = SCOPE_FFT_SIZE;
+    scopeAnalyserR.fftSize = SCOPE_FFT_SIZE;
+    scopeSplitter.connect(scopeAnalyserL, 0);
+    scopeSplitter.connect(scopeAnalyserR, 1);
+    if (scopeOpen) connectScopeTap(true);
+}
+
+function connectScopeTap(enable) {
+    if (!workletNode || !scopeSplitter) return;
+    if (enable && !scopeConnected) {
+        try {
+            workletNode.connect(scopeSplitter);
+            scopeConnected = true;
+        } catch (e) {}
+    } else if (!enable && scopeConnected) {
+        try {
+            workletNode.disconnect(scopeSplitter);
+        } catch (e) {}
+        scopeConnected = false;
+    }
+}
+
+function drawScopeFrame(now) {
+    scopeRafId = 0;
+    if (!scopeOpen) return;
+    scopeRafId = requestAnimationFrame(drawScopeFrame);
+    if (scopeFrozen || document.hidden) return;
+    if (now - scopeLastDraw < 33) return; // ~30 fps cap
+    scopeLastDraw = now;
+
+    const canvas = document.getElementById('scope-canvas');
+    if (!canvas) return;
+    const ctx2d = canvas.getContext('2d', { alpha: false, desynchronized: true });
+    if (!ctx2d) return;
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const midY = h * 0.5;
+    const midX = w * 0.5;
+
+    if (!scopeAnalyserL || !scopeAnalyserR) {
+        if (!scopeWasSilent) {
+            ctx2d.fillStyle = '#050805';
+            ctx2d.fillRect(0, 0, w, h);
+            ctx2d.strokeStyle = 'rgba(0, 255, 102, 0.25)';
+            ctx2d.beginPath();
+            ctx2d.moveTo(0, midY);
+            ctx2d.lineTo(w, midY);
+            ctx2d.stroke();
+            scopeWasSilent = true;
+        }
+        return;
+    }
+
+    scopeAnalyserL.getFloatTimeDomainData(scopeBufL);
+    scopeAnalyserR.getFloatTimeDomainData(scopeBufR);
+
+    let maxAbs = 0.0;
+    for (let i = 0; i < SCOPE_FFT_SIZE; i += 4) {
+        const a = Math.abs(scopeBufL[i]);
+        const b = Math.abs(scopeBufR[i]);
+        if (a > maxAbs) maxAbs = a;
+        if (b > maxAbs) maxAbs = b;
+    }
+
+    if (maxAbs < 1e-4) {
+        if (scopeWasSilent) return;
+        scopeWasSilent = true;
+        ctx2d.fillStyle = '#050805';
+        ctx2d.fillRect(0, 0, w, h);
+        ctx2d.strokeStyle = 'rgba(0, 255, 102, 0.35)';
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath();
+        if (scopeModeXY) {
+            ctx2d.arc(midX, midY, 2, 0, Math.PI * 2);
+        } else {
+            ctx2d.moveTo(0, midY);
+            ctx2d.lineTo(w, midY);
+        }
+        ctx2d.stroke();
+        return;
+    }
+    scopeWasSilent = false;
+
+    ctx2d.fillStyle = '#050805';
+    ctx2d.fillRect(0, 0, w, h);
+
+    // Subtle center crosshair
+    ctx2d.strokeStyle = 'rgba(0, 255, 102, 0.14)';
+    ctx2d.lineWidth = 1;
+    ctx2d.beginPath();
+    ctx2d.moveTo(0, midY);
+    ctx2d.lineTo(w, midY);
+    if (scopeModeXY) {
+        ctx2d.moveTo(midX, 0);
+        ctx2d.lineTo(midX, h);
+    }
+    ctx2d.stroke();
+
+    ctx2d.strokeStyle = '#39ff14';
+    ctx2d.lineWidth = 1.5;
+    ctx2d.beginPath();
+
+    if (scopeModeXY) {
+        const scale = Math.min(w, h) * 0.45;
+        const count = 512;
+        for (let i = 0; i < count; i++) {
+            const x = midX + scopeBufL[i] * scale;
+            const y = midY - scopeBufR[i] * scale;
+            if (i === 0) ctx2d.moveTo(x, y);
+            else ctx2d.lineTo(x, y);
+        }
+    } else {
+        // Rising-edge zero-crossing trigger in first half of buffer
+        let trig = 0;
+        const searchEnd = SCOPE_FFT_SIZE - w;
+        for (let i = 1; i < searchEnd; i++) {
+            if (scopeBufL[i - 1] <= 0.0 && scopeBufL[i] > 0.0) {
+                trig = i;
+                break;
+            }
+        }
+        const yScale = h * 0.44;
+        for (let x = 0; x < w; x++) {
+            const s = scopeBufL[trig + x];
+            const y = midY - s * yScale;
+            if (x === 0) ctx2d.moveTo(x, y);
+            else ctx2d.lineTo(x, y);
+        }
+    }
+    ctx2d.stroke();
+}
+
+function setScopeOpen(open) {
+    scopeOpen = !!open;
+    const panel = document.getElementById('scope-panel');
+    if (panel) panel.classList.toggle('scope-open', scopeOpen);
+    connectScopeTap(scopeOpen);
+    scopeWasSilent = false;
+    if (scopeOpen && !scopeRafId) {
+        scopeRafId = requestAnimationFrame(drawScopeFrame);
+    } else if (!scopeOpen && scopeRafId) {
+        cancelAnimationFrame(scopeRafId);
+        scopeRafId = 0;
+    }
+}
+
+const scopeToggleBtn = document.getElementById('scope-toggle');
+if (scopeToggleBtn) scopeToggleBtn.addEventListener('click', () => setScopeOpen(!scopeOpen));
+const scopeCloseBtn = document.getElementById('scope-close-btn');
+if (scopeCloseBtn) scopeCloseBtn.addEventListener('click', () => setScopeOpen(false));
+const scopeModeBtn = document.getElementById('scope-mode-btn');
+if (scopeModeBtn) scopeModeBtn.addEventListener('click', () => {
+    scopeModeXY = !scopeModeXY;
+    scopeWasSilent = false;
+    scopeModeBtn.textContent = scopeModeXY ? 'WAVE' : 'XY';
+    const title = document.getElementById('scope-title');
+    if (title) title.textContent = scopeModeXY ? 'SCOPE [XY]' : 'SCOPE [WAVE]';
+});
+const scopeFreezeBtn = document.getElementById('scope-freeze-btn');
+if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
+    scopeFrozen = !scopeFrozen;
+    scopeFreezeBtn.textContent = scopeFrozen ? 'LIVE' : 'HOLD';
+});
 
 initEditorSplit();
 printLogoToTerminal();
