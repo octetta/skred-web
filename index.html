@@ -853,6 +853,13 @@ body {
     margin-bottom: 5px;
     font-size: 9px;
     color: var(--color-system, #00ff66);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+.scope-header:active {
+    cursor: grabbing;
 }
 
 .scope-actions {
@@ -4330,6 +4337,48 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
     scopeFrozen = !scopeFrozen;
     scopeFreezeBtn.textContent = scopeFrozen ? 'LIVE' : 'HOLD';
 });
+
+(function initScopeDrag() {
+    const panel = document.getElementById('scope-panel');
+    const header = panel ? panel.querySelector('.scope-header') : null;
+    if (!panel || !header) return;
+    let dragging = false;
+    let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+    header.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        const rect = panel.getBoundingClientRect();
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        panel.style.left = origLeft + 'px';
+        panel.style.top = origTop + 'px';
+        panel.style.right = 'auto';
+        panel.style.bottom = 'auto';
+        header.setPointerCapture(e.pointerId);
+        e.preventDefault();
+    });
+
+    header.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const maxLeft = Math.max(0, window.innerWidth - panel.offsetWidth);
+        const maxTop = Math.max(0, window.innerHeight - panel.offsetHeight);
+        const nextLeft = Math.min(maxLeft, Math.max(0, origLeft + (e.clientX - startX)));
+        const nextTop = Math.min(maxTop, Math.max(0, origTop + (e.clientY - startY)));
+        panel.style.left = nextLeft + 'px';
+        panel.style.top = nextTop + 'px';
+    });
+
+    const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        try { header.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    header.addEventListener('pointerup', endDrag);
+    header.addEventListener('pointercancel', endDrag);
+})();
 
 initEditorSplit();
 printLogoToTerminal();
