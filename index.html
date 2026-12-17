@@ -2159,6 +2159,7 @@ async function initAudioWorklet() {
                 updateAudioStatus();
                 setSkredVersion(data.version || "6.0.4");
                 workletNode.port.postMessage({ type: "features" });
+                if (typeof scheduleSeqSnapshot === "function") scheduleSeqSnapshot(250);
             } else if (data.type === "seq_snapshot") {
                 if (typeof handleSeqSnapshot === "function") handleSeqSnapshot(data);
             } else if (data.type === "events" && Array.isArray(data.events)) {
@@ -3329,8 +3330,15 @@ function sendSkredCommand(cmd) {
     if (rgMatch) {
         lastRecordedFile = rgMatch[1].trim();
     }
+    const shouldRefreshSeq = (
+        cmd.includes('\n') ||
+        /\/ls|GS<|%z|\breset\b|\bscene_|\byt\b|\byl\b|\bZ[01!]|\bz[01q]/i.test(cmd)
+    );
     if ((useWorklet || workletReady || (!workletFailed && workletNode)) && workletNode) {
         workletNode.port.postMessage({ type: 'cmd', text: cmd });
+        if (shouldRefreshSeq && typeof scheduleSeqSnapshot === 'function') {
+            scheduleSeqSnapshot(200);
+        }
         return true;
     }
     Module.ccall('skred_command', null, ['string'], [cmd]);
@@ -4909,9 +4917,13 @@ function checkPendingGitDemo() {
             return;
         }
         const bytes = new TextEncoder().encode(payload.text);
-        writeVirtualFile(payload.name, bytes);
+        const runCmd = `[${payload.name}] /ls`;
+        const postedToWorklet = writeVirtualFile(payload.name, bytes, runCmd);
+        if (!postedToWorklet) {
+            sendSkredCommand(runCmd);
+        }
         printToTerminal(`Loaded [${payload.name}] from octetta/sk3/demos (${bytes.length} bytes).`, 'info');
-        sendSkredCommand(`[${payload.name}] /ls`);
+        if (typeof scheduleSeqSnapshot === 'function') scheduleSeqSnapshot(350);
         if (workletAudioContext && workletAudioContext.state === 'suspended') {
             printToTerminal('Click or focus the terminal to unlock browser audio.', 'system');
         }
@@ -5523,6 +5535,15 @@ function renderSeqPanel() {
             updatePadButton(btn, label, ui.cls, ui.badge, !!pat.muted, `${label} (${pat.steps} steps) [${ui.badge}]`);
         }
     }
+}
+
+let _seqSnapshotTimer = null;
+function scheduleSeqSnapshot(delayMs = 180) {
+    if (_seqSnapshotTimer) clearTimeout(_seqSnapshotTimer);
+    _seqSnapshotTimer = setTimeout(() => {
+        _seqSnapshotTimer = null;
+        requestSeqSnapshot();
+    }, delayMs);
 }
 
 function requestSeqSnapshot() {
