@@ -4053,14 +4053,15 @@ let activeMidiInIdx = -1;
 let activeMidiOutIdx = -1;
 
 function sendRawMidiToEngine(data) {
+    if (!data || !data.length) return;
     const bytes = Array.from(data);
-    if (useWorklet && workletNode) {
+    if ((useWorklet || workletReady || (!workletFailed && workletNode)) && workletNode) {
         workletNode.port.postMessage({ type: "midi", bytes: bytes });
-    } else if (typeof Module !== "undefined" && typeof Module._skred_midi_send_raw === "function") {
+    } else if (typeof Module !== "undefined" && typeof Module._skred_midi_inject_raw === "function") {
         const ptr = Module._malloc(bytes.length);
         if (ptr) {
             Module.HEAPU8.set(bytes, ptr);
-            Module._skred_midi_send_raw(ptr, bytes.length);
+            Module._skred_midi_inject_raw(ptr, bytes.length);
             Module._free(ptr);
         }
     }
