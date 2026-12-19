@@ -26,11 +26,11 @@
         })();
     </script>
     <title>skred-web shell</title>
-    <link rel="icon" type="image/png" sizes="64x64" href="osko.png?v=6.1.7">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.1.7">
-    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=6.1.7">
-    <link rel="shortcut icon" href="favicon.ico?v=6.1.7">
-    <link rel="apple-touch-icon" href="osko.png?v=6.1.7">
+    <link rel="icon" type="image/png" sizes="64x64" href="osko.png?v=6.1.8">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.1.8">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=6.1.8">
+    <link rel="shortcut icon" href="favicon.ico?v=6.1.8">
+    <link rel="apple-touch-icon" href="osko.png?v=6.1.8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <style>
@@ -1712,8 +1712,7 @@ body {
 
         <div id="terminal-container">
             <div id="output"><div class="terminal-spacer"></div><div class="logo-banner"><img src="osko.png" alt="Osko Mascot" class="osko-mascot"></div>Welcome to the skred shell
-Type <span class="system">'-restart'</span> to initialize audio engine.
-Type <span class="system">'-help'</span> for basic things.</div>
+Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>) for Skode commands, <span class="system">'-help'</span> for host/shell commands, or click <span class="system">Racks</span> below.</div>
 
             <div id="audio-unlock-banner" role="button" tabindex="0" aria-label="Tap to start audio and play">
                 <span id="audio-unlock-msg">Demo loaded — tap to start browser audio</span>
@@ -1877,7 +1876,7 @@ Type <span class="system">'-help'</span> for basic things.</div>
             </div>
 
             <div class="status-bar">
-                <span id="engine-left">skred-web <span class="app-hash">1f56cb6</span> (<span class="skred-version">6.1.7</span>)</span>
+                <span id="engine-left">skred-web <span class="app-hash">1f56cb6</span> (<span class="skred-version">6.1.8</span>)</span>
                 <span id="engine-center">log 0</span>
                 <span id="engine-right">
                     <span id="engine-status" title="Click to start/restart audio">AUDIO OFF</span>
@@ -1903,8 +1902,8 @@ Type <span class="system">'-help'</span> for basic things.</div>
         if (typeof setSkredVersionFromWasm === "function") setSkredVersionFromWasm();
       };
     </script>
-    <script src="skode_commands.js?v=6.1.7"></script>
-    <script src="skred_api.js?v=6.1.7"></script>
+    <script src="skode_commands.js?v=6.1.8"></script>
+    <script src="skred_api.js?v=6.1.8"></script>
 
 <script>
 var bufsize = 256;
@@ -1928,11 +1927,11 @@ function showMidiHowto() {
   printToTerminal("   - Configure voice 0 with saw wave and ADSR envelope (Attack, Decay, Sustain, Release):", 'system');
   printToTerminal("       v0 w1 a-6 t 0.02 0.2 0.7 0.3", 'dim');
   printToTerminal("   - Route incoming MIDI (. = any channel) to voice 0:", 'system');
-  printToTerminal("       /mv . 0", 'dim');
+  printToTerminal("       midi/voice . 0   (short: /mv . 0)", 'dim');
   printToTerminal("4. Play:", 'system');
   printToTerminal("   - Play keys in VMPK: Note-on triggers attack/decay/sustain at note velocity", 'system');
   printToTerminal("   - Note-off sets velocity to 0 and enters release (0.3s)", 'system');
-  printToTerminal("   - Use '/mR' to view routes, '/mC' to clear, '-panic' to silence all", 'dim');
+  printToTerminal("   - Use 'midi/routes?' (/mR) to view routes, 'midi/routes/clear' (/mC) to clear, '-panic' to silence all", 'dim');
 }
 
 function usage(topic) {
@@ -1942,56 +1941,34 @@ function usage(topic) {
       showMidiHowto();
       return;
     }
-    printToTerminal(`Unknown help topic: "${topic}". Try: -help, -help midi`, 'error');
+    printToTerminal(`Unknown host help topic: "${topic}". Try: -help, -help midi, or 'help ${topic}' for Skode commands.`, 'error');
     return;
   }
-  printToTerminal("HOST COMMANDS", 'info');
+  printToTerminal("HOST / SHELL COMMANDS", 'info');
   printToTerminal("-restart [voices] [frames] # restart engine");
   printToTerminal("-git [file.sk]             # reset session & load demo from octetta/sk3/demos");
   printToTerminal("-stop / -start             # halt or resume audio output");
   printToTerminal("-panic                     # silence all voices");
   printToTerminal("-status                    # engine & audio telemetry");
-  printToTerminal("-als                       # list audio output and input devices");
-  printToTerminal("-aout <idx>                # select audio output device");
-  printToTerminal("-ain <idx|off>             # select/disable audio input device");
-  printToTerminal("-mls                       # list MIDI input and output ports");
-  printToTerminal("-min <idx|off>             # open or close MIDI input port");
-  printToTerminal("-mout <idx|off>            # open or close MIDI output port");
-  printToTerminal("-mstatus                   # show active MIDI connections");
-  printToTerminal("/mv <ch> <voice> [bend]    # route MIDI channel (. = any) to voice");
-  printToTerminal("/mvd <ch> <voice>          # unroute MIDI voice");
-  printToTerminal("/mR                        # display active MIDI routes (/mC to clear)");
-  printToTerminal("-ls [filter]              # browse virtual disk (e.g. -ls audio, -ls wav, -ls ks)");
-  printToTerminal("-tray                      # view session staging tray (aliased: -crate, -files)");
-  printToTerminal("-add [idx...|all]          # stage file(s) into tray or open file dialog");
-  printToTerminal("-del <name|idx|all>        # remove attached file by name or 0-based index");
-  printToTerminal("-pick <idx|?|rand> [flt] [c] # load file into string buffer & run cmd");
-  printToTerminal("-zip [archive.zip]         # pack staging tray into zip or mount zip");
-  printToTerminal("-cd [dir]                  # change virtual filesystem directory");
-  printToTerminal("-pwd                       # print current directory");
-  printToTerminal("-clear                     # clear terminal output");
-  printToTerminal("-font [2p|mono]            # toggle font");
-  printToTerminal("-dark / -light             # theme switch");
-  printToTerminal("-edit                      # toggle editor scratchpad split (Ctrl+E)");
-  printToTerminal("-files                     # toggle attached files tray");
-  printToTerminal("-reset                     # reset engine (scratchpad preserved)");
-  printToTerminal("-graph (voice) (depth)     # draw voice dependencies");
-  printToTerminal("-logo                      # display pixel art logo");
-  printToTerminal("-help [topic]              # show command reference or topic (-help midi)");
-  printToTerminal("-howto <topic>             # show step-by-step how-to guide (-howto midi)");
-  printToTerminal("SYNTH QUICK REF", 'info');
-  printToTerminal(`v(0..${nvoices}) # select voice`);
-  printToTerminal("w(0..999)     # select waveform");
-  printToTerminal("a(-90..10)    # set amplitide (dB)");
-  printToTerminal("f(0..12543.9) # set frequency (Hz)");
-  printToTerminal("n(0..127)     # set frequency by MIDI note");
-  printToTerminal("t A D S R     # set amp envelope (A,D,R in secs)");
-  printToTerminal("l(0..5)       # trigger ADSR with velocity");
-  printToTerminal("p(-1..1)      # pan in stereo");
-  printToTerminal("[v0l1]e>0     # store [string] to macro-0");
-  printToTerminal("(played when '0' button pressed)");
-  printToTerminal("HOW-TO GUIDES", 'info');
-  printToTerminal("Type '-help midi' (or -howto midi) for VMPK keyboard setup & ADSR routing.", 'dim');
+  printToTerminal("-als / -aout <i> / -ain <i># list or select audio devices");
+  printToTerminal("-mls / -min <i> / -mout <i># list or open Web MIDI ports (-mstatus to check)");
+  printToTerminal("-ls [filter]               # browse virtual disk (-ls audio, -ls wav, -ls ks)");
+  printToTerminal("-tray / -add / -del / -zip # stage files into tray or pack/mount .zip");
+  printToTerminal("-cd [dir] / -pwd           # change or print virtual filesystem directory");
+  printToTerminal("-clear / -reset            # clear terminal or reset engine");
+  printToTerminal("-font [2p|mono] / -dark / -light # display font & theme");
+  printToTerminal("-edit / -files / -graph    # toggle scratchpad, files tray, or voice graph");
+  printToTerminal("-help [midi] / -howto midi # host commands or VMPK MIDI setup guide");
+  printToTerminal("SKODE LANGUAGE HELP", 'info');
+  printToTerminal("help          # show all Skode command categories (same as /h)");
+  printToTerminal("help 0        # Starter 20 everyday commands (voices, patterns, racks, scenes)");
+  printToTerminal("help <word>   # search Skode commands (e.g. help rack, help cut, help poly)");
+  printToTerminal("const?        # list built-in & user constants (AMP, SAW, LP, EVT_*, POLY...)");
+  printToTerminal("QUICK SYNTH REF", 'info');
+  printToTerminal(`voice 0..${nvoices - 1} (vN)  # select voice | wave SAW (w2) | note 60 (n60) | freq 440 (f440)`);
+  printToTerminal("amp -6 (a-6)    # set amplitude (dB) | pan 0 (p0) | env .01 .2 .7 .3 (e...)");
+  printToTerminal("vel 1 (l1)      # trigger gate/velocity | cut 900 | res 3 | filt LP");
+  printToTerminal("Click 'Racks' in the bottom bar for the 6.1 Multi-Rack & Song Conductor UI.", 'dim');
 }
 
 const B = '\u2588';
@@ -2454,8 +2431,8 @@ async function initAudioWorklet() {
             updateAudioStatus();
         });
 
-        await workletAudioContext.audioWorklet.addModule("skred_worklet_processor.js?v=6.1.7");
-        const resp = await fetch("skred_worklet_engine.wasm?v=6.1.7");
+        await workletAudioContext.audioWorklet.addModule("skred_worklet_processor.js?v=6.1.8");
+        const resp = await fetch("skred_worklet_engine.wasm?v=6.1.8");
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const wasmBinary = await resp.arrayBuffer();
 
@@ -2485,7 +2462,7 @@ async function initAudioWorklet() {
                 useWorklet = true;
                 running = 1;
                 updateAudioStatus();
-                setSkredVersion(data.version || "6.1.7");
+                setSkredVersion(data.version || "6.1.8");
                 workletNode.port.postMessage({ type: "cmd", text: "limit 1 -1" });
                 workletNode.port.postMessage({ type: "features" });
                 if (typeof scheduleSeqSnapshot === "function") scheduleSeqSnapshot(250);
@@ -3255,16 +3232,31 @@ function processCommand(cmd) {
                 printToTerminal("Theme: " + (nxt === 'light' ? "light (Erasmus)" : "dark (Atari)"), 'system');
             }
             break;
+        case 'help':
+        case '/help': {
+            const topic = arg[1];
+            if (!topic) {
+                if (ensureBooted()) sendSkredCommand('/h');
+            } else if (/^(?:host|shell)$/i.test(topic)) {
+                usage();
+            } else if (/^-?\d+$/.test(topic)) {
+                const rest = arg.slice(1).join(' ');
+                if (ensureBooted()) sendSkredCommand(`/h ${rest}`);
+            } else if (topic.startsWith('[')) {
+                if (ensureBooted()) sendSkredCommand(`${topic} /h`);
+            } else {
+                if (ensureBooted()) sendSkredCommand(`[${topic}] /h`);
+            }
+            break;
+        }
         case '-help':
         case '.help':
-        case 'help':
+        case '--help':
         case '-h':
         case '.h':
         case '-?':
         case '.?':
         case '/?':
-        case '/h':
-        case '/help':
         case '-howto':
         case '.howto':
         case 'howto':
@@ -3643,8 +3635,8 @@ function processCommand(cmd) {
           break;
 
         default:
-            if (action.startsWith('-') || action.startsWith('.')) {
-                printToTerminal(`Unknown host command: ${action}. Type -help for help.`, "error");
+            if (/^[.-](?:[a-zA-Z?-]|-)/.test(action) && !/^-j\d*$/i.test(action)) {
+                printToTerminal(`Unknown host command: ${action}. Type -help for host commands, or help for Skode.`, "error");
                 return;
             }
             if (ensureBooted()) {
