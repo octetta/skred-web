@@ -26,11 +26,11 @@
         })();
     </script>
     <title>skred-web shell</title>
-    <link rel="icon" type="image/png" sizes="64x64" href="osko.png?v=6.1.5">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.1.5">
-    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=6.1.5">
-    <link rel="shortcut icon" href="favicon.ico?v=6.1.5">
-    <link rel="apple-touch-icon" href="osko.png?v=6.1.5">
+    <link rel="icon" type="image/png" sizes="64x64" href="osko.png?v=6.1.6">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.1.6">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=6.1.6">
+    <link rel="shortcut icon" href="favicon.ico?v=6.1.6">
+    <link rel="apple-touch-icon" href="osko.png?v=6.1.6">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <style>
@@ -1877,7 +1877,7 @@ Type <span class="system">'-help'</span> for basic things.</div>
             </div>
 
             <div class="status-bar">
-                <span id="engine-left">skred-web <span class="app-hash">1f56cb6</span> (<span class="skred-version">6.1.5</span>)</span>
+                <span id="engine-left">skred-web <span class="app-hash">1f56cb6</span> (<span class="skred-version">6.1.6</span>)</span>
                 <span id="engine-center">log 0</span>
                 <span id="engine-right">
                     <span id="engine-status" title="Click to start/restart audio">AUDIO OFF</span>
@@ -1903,8 +1903,8 @@ Type <span class="system">'-help'</span> for basic things.</div>
         if (typeof setSkredVersionFromWasm === "function") setSkredVersionFromWasm();
       };
     </script>
-    <script src="skode_commands.js?v=6.1.5"></script>
-    <script src="skred_api.js?v=6.1.5"></script>
+    <script src="skode_commands.js?v=6.1.6"></script>
+    <script src="skred_api.js?v=6.1.6"></script>
 
 <script>
 var bufsize = 256;
@@ -2454,8 +2454,8 @@ async function initAudioWorklet() {
             updateAudioStatus();
         });
 
-        await workletAudioContext.audioWorklet.addModule("skred_worklet_processor.js?v=6.1.5");
-        const resp = await fetch("skred_worklet_engine.wasm?v=6.1.5");
+        await workletAudioContext.audioWorklet.addModule("skred_worklet_processor.js?v=6.1.6");
+        const resp = await fetch("skred_worklet_engine.wasm?v=6.1.6");
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const wasmBinary = await resp.arrayBuffer();
 
@@ -2485,7 +2485,7 @@ async function initAudioWorklet() {
                 useWorklet = true;
                 running = 1;
                 updateAudioStatus();
-                setSkredVersion(data.version || "6.1.5");
+                setSkredVersion(data.version || "6.1.6");
                 workletNode.port.postMessage({ type: "cmd", text: "limit 1 -1" });
                 workletNode.port.postMessage({ type: "features" });
                 if (typeof scheduleSeqSnapshot === "function") scheduleSeqSnapshot(250);
@@ -5901,9 +5901,11 @@ const liveRacksState = {
     open: false,
     racks: [],
     songActive: -1,
+    songPending: -1,
     activeSliderRackId: null,
     loading: false,
-    pollTimer: null
+    fallbackEventTimer: null,
+    fallbackEventBufPtr: 0
 };
 
 function buildMainThreadSeqSnapshot() {
@@ -6044,46 +6046,166 @@ function handleSeqSnapshot(snap) {
 }
 
 function handleControlEvents(events) {
-    let dirty = false;
+    let seqDirty = false;
     let stepOnly = false;
+    let racksDirty = false;
+    let needSnapshot = false;
+
     for (const ev of events) {
-        if (ev.type === 17) { // SCENE_CHANGE
-            liveSeqState.activeScene = ev.pattern;
+        const evType = (ev.t !== undefined) ? ev.t : ev.type;
+        const evPat = (ev.p !== undefined) ? ev.p : ev.pattern;
+        const evStep = (ev.s !== undefined) ? ev.s : ev.step;
+        const evId = ev.id;
+        const evTag = ev.tag;
+        const evVals = Array.isArray(ev.vals) ? ev.vals : [];
+
+        if (evType === 17) { // SCENE_CHANGE
+            liveSeqState.activeScene = evPat;
             liveSeqState.queuedScene = -1;
-            dirty = true;
-            requestSeqSnapshot();
-        } else if (ev.type === 18) { // SCENE_CUE
-            liveSeqState.queuedScene = ev.pattern;
-            dirty = true;
-        } else if (ev.type === 5 || ev.type === 12 || ev.type === 15) {
+            seqDirty = true;
+            needSnapshot = true;
+        } else if (evType === 18) { // SCENE_CUE
+            liveSeqState.queuedScene = evPat;
+            seqDirty = true;
+        } else if (evType === 5 || evType === 12 || evType === 15) {
             // PATTERN_START(5), PATTERN_QUEUE(12), PATTERN_DOWNBEAT_SWITCH(15)
-            const pat = liveSeqState.patterns.get(ev.pattern) || { id: ev.pattern, steps: 16, running: 0, queued: 0, muted: 0, title: '' };
-            if (ev.type === 5) {
+            const pat = liveSeqState.patterns.get(evPat) || { id: evPat, steps: 16, running: 0, queued: 0, muted: 0, title: '' };
+            if (evType === 5) {
                 pat.running = 1;
                 if (pat.queued === 1) pat.queued = 0;
-            } else if (ev.type === 12) {
-                pat.queued = (ev.step === 1) ? 1 : (ev.step === 0 ? 2 : 0);
-            } else if (ev.type === 15) {
-                pat.running = ev.step ? 1 : 0;
+            } else if (evType === 12) {
+                pat.queued = (evStep === 1) ? 1 : (evStep === 0 ? 2 : 0);
+            } else if (evType === 15) {
+                pat.running = evStep ? 1 : 0;
                 pat.queued = 0;
-                requestSeqSnapshot();
+                needSnapshot = true;
             }
-            liveSeqState.patterns.set(ev.pattern, pat);
-            dirty = true;
-        } else if (ev.type === 13) { // MUTE_CHANGE
-            const pat = liveSeqState.patterns.get(ev.pattern);
-            if (pat) { pat.muted = ev.step ? 1 : 0; dirty = true; }
-        } else if (ev.type === 9) { // PATTERN_STEP
-            liveSeqState.step = ev.step;
+            liveSeqState.patterns.set(evPat, pat);
+            seqDirty = true;
+            // Mirror pattern state changes into any owning rack card
+            for (const r of (liveRacksState.racks || [])) {
+                const rp = (r.patterns || []).find(x => x.physId === evPat);
+                if (rp) {
+                    if (evType === 5) { rp.state = 1; if (rp.queued === 1) rp.queued = 0; }
+                    else if (evType === 12) { rp.queued = (evStep === 1) ? 1 : (evStep === 0 ? 2 : 0); }
+                    else if (evType === 15) { rp.state = evStep ? 1 : 0; rp.queued = 0; }
+                    racksDirty = true;
+                }
+            }
+        } else if (evType === 13) { // MUTE_CHANGE
+            const pat = liveSeqState.patterns.get(evPat);
+            if (pat) { pat.muted = evStep ? 1 : 0; seqDirty = true; }
+        } else if (evType === 9) { // PATTERN_STEP
+            liveSeqState.step = evStep;
             stepOnly = true;
+        } else if (evType === 19) { // RACK_CHANGE (tag: 0=unload, 1=load, 2=gain, 3=mute, 4=rate, 5=track)
+            if (evTag === 0 || evTag === 1) {
+                needSnapshot = true;
+                racksDirty = true;
+            } else {
+                const rack = (liveRacksState.racks || []).find(r => r.id === evId);
+                if (rack) {
+                    if (evTag === 2 && liveRacksState.activeSliderRackId !== evId) {
+                        rack.gainDb = evVals[0] || 0;
+                        racksDirty = true;
+                    } else if (evTag === 3) {
+                        rack.muted = !!evVals[0];
+                        racksDirty = true;
+                    } else if (evTag === 4) {
+                        rack.rateScale = evVals[0] || 1;
+                        racksDirty = true;
+                    } else if (evTag === 5) {
+                        rack.trackId = evVals[0] | 0;
+                        racksDirty = true;
+                    }
+                } else {
+                    needSnapshot = true;
+                }
+            }
+        } else if (evType === 20) { // RACK_SCENE_CHANGE
+            const rack = (liveRacksState.racks || []).find(r => r.id === evId);
+            if (rack) {
+                rack.activeScene = evStep;
+                rack.pendingScene = -1;
+                racksDirty = true;
+            }
+            needSnapshot = true;
+        } else if (evType === 21) { // RACK_SCENE_CUE
+            const rack = (liveRacksState.racks || []).find(r => r.id === evId);
+            if (rack) {
+                rack.pendingScene = evStep;
+                racksDirty = true;
+            } else {
+                needSnapshot = true;
+            }
+        } else if (evType === 22) { // SONG_CHANGE
+            liveRacksState.songActive = evId;
+            liveRacksState.songPending = -1;
+            racksDirty = true;
+            needSnapshot = true;
+        } else if (evType === 23) { // SONG_CUE
+            liveRacksState.songPending = evId;
+            racksDirty = true;
+        } else if (evType === 4) { // USER (event id [a b c])
+            if (liveRacksState.open && typeof setRacksStatusHint === 'function') {
+                const argsTxt = (ev.value_count > 0)
+                    ? ' (' + evVals.slice(0, ev.value_count).map(v => Number(v).toFixed(2).replace(/\.?0+$/, '')).join(', ') + ')'
+                    : '';
+                setRacksStatusHint(`event #${evId}${argsTxt}`);
+            }
         }
     }
-    if (dirty || stepOnly) {
+
+    if (seqDirty || stepOnly) {
         updateSeqCenterBadge();
     }
-    if (dirty && liveSeqState.open) {
+    if (seqDirty && liveSeqState.open) {
         renderSeqPanel();
     }
+    if (racksDirty) {
+        if (typeof updateRacksBadge === 'function') updateRacksBadge();
+        if (liveRacksState.open && typeof renderRacksPanel === 'function') renderRacksPanel();
+    }
+    if (needSnapshot) {
+        scheduleSeqSnapshot(40);
+    }
+}
+
+function pollMainThreadControlEvents() {
+    if (workletNode || !running || typeof Module === 'undefined' || !Module) return;
+    if (typeof Module._skred_control_event_poll !== 'function' || !Module.HEAPU8) return;
+    const EVENT_SIZE = 72;
+    const MAX_BATCH = 64;
+    if (!liveRacksState.fallbackEventBufPtr && typeof Module._malloc === 'function') {
+        liveRacksState.fallbackEventBufPtr = Module._malloc(MAX_BATCH * EVENT_SIZE);
+    }
+    const ptr = liveRacksState.fallbackEventBufPtr;
+    if (!ptr) return;
+    const count = Module._skred_control_event_poll(ptr, MAX_BATCH);
+    if (count <= 0) return;
+    const view = new DataView(Module.HEAPU8.buffer, ptr, MAX_BATCH * EVENT_SIZE);
+    const events = [];
+    for (let i = 0; i < count; i++) {
+        const base = i * EVENT_SIZE;
+        events.push({
+            t: view.getUint32(base + 0, true),
+            opcode: view.getUint32(base + 4, true),
+            sample: Number(view.getBigUint64(base + 8, true)),
+            seq: Number(view.getBigUint64(base + 16, true)),
+            v: view.getInt32(base + 24, true),
+            p: view.getInt32(base + 28, true),
+            s: view.getInt32(base + 32, true),
+            tag: view.getInt32(base + 36, true),
+            id: view.getInt32(base + 40, true),
+            value_count: view.getUint32(base + 44, true),
+            vals: [
+                view.getFloat64(base + 48, true),
+                view.getFloat64(base + 56, true),
+                view.getFloat64(base + 64, true)
+            ]
+        });
+    }
+    handleControlEvents(events);
 }
 
 (function initSeqPanel() {
@@ -6223,7 +6345,10 @@ function renderRacksPanel() {
     updateRacksBadge();
     document.querySelectorAll('.rack-song-btn').forEach(btn => {
         const step = Number(btn.dataset.songStep);
-        btn.classList.toggle('is-active', step === liveRacksState.songActive);
+        const isAct = (step === liveRacksState.songActive);
+        const isPend = (!isAct && step === liveRacksState.songPending);
+        btn.classList.toggle('is-active', isAct);
+        btn.classList.toggle('is-queued', isPend);
     });
     const stopBtn = document.getElementById('racks-song-stop-btn');
     if (stopBtn) stopBtn.classList.toggle('is-danger', liveRacksState.songActive >= 0);
@@ -6562,19 +6687,17 @@ async function loadLocalRackFile(file) {
     const songStopBtn = document.getElementById('racks-song-stop-btn');
     const hdr = panel ? panel.querySelector('.racks-header') : null;
 
-    function startPolling() {
-        if (liveRacksState.pollTimer) return;
-        liveRacksState.pollTimer = setInterval(() => {
-            if (liveRacksState.open && liveRacksState.activeSliderRackId === null && running) {
-                requestSeqSnapshot();
-            }
-        }, 1000);
+    function startFallbackEventPump() {
+        // AudioWorklet pushes control events every 128-sample block with zero polling.
+        // Only drain _skred_control_event_poll on a timer when running in main-thread fallback mode.
+        if (workletNode || liveRacksState.fallbackEventTimer) return;
+        liveRacksState.fallbackEventTimer = setInterval(pollMainThreadControlEvents, 80);
     }
 
-    function stopPolling() {
-        if (liveRacksState.pollTimer) {
-            clearInterval(liveRacksState.pollTimer);
-            liveRacksState.pollTimer = null;
+    function stopFallbackEventPump() {
+        if (liveRacksState.fallbackEventTimer) {
+            clearInterval(liveRacksState.fallbackEventTimer);
+            liveRacksState.fallbackEventTimer = null;
         }
     }
 
@@ -6585,9 +6708,9 @@ async function loadLocalRackFile(file) {
         if (liveRacksState.open) {
             requestSeqSnapshot();
             renderRacksPanel();
-            startPolling();
+            startFallbackEventPump();
         } else {
-            stopPolling();
+            stopFallbackEventPump();
         }
     }
 
