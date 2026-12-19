@@ -514,7 +514,7 @@ body {
     white-space: nowrap;
 }
 
-#theme-toggle, #racks-toggle, #seq-toggle, #panic-toggle, #save-setup-btn, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #files-toggle, #ai-toggle {
+#help-toggle, #more-toggle, #racks-toggle, #seq-toggle, #panic-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #ai-toggle {
     background: var(--editor-btn-bg);
     border: 1px solid var(--editor-btn-border);
     border-radius: 5px;
@@ -533,7 +533,7 @@ body {
     transition: filter 0.12s, border-color 0.12s, color 0.12s;
 }
 
-#racks-toggle:hover, #seq-toggle:hover, #panic-toggle:hover, #save-setup-btn:hover, #theme-toggle:hover, #scope-toggle:hover, #slider-toggle:hover, #clip-toggle:hover, #split-toggle:hover, #files-toggle:hover, #ai-toggle:hover {
+#help-toggle:hover, #more-toggle:hover, #racks-toggle:hover, #seq-toggle:hover, #panic-toggle:hover, #scope-toggle:hover, #slider-toggle:hover, #clip-toggle:hover, #split-toggle:hover, #ai-toggle:hover {
     filter: brightness(1.08);
     border-color: var(--color-info);
 }
@@ -546,9 +546,75 @@ body {
     border-color: var(--color-error);
     background: rgba(248, 113, 113, 0.14);
 }
-#racks-toggle.active, #seq-toggle.active, #theme-toggle.active, #scope-toggle.active, #slider-toggle.active, #clip-toggle.active, #split-toggle.active, #files-toggle.active, #ai-toggle.active {
+#help-toggle.active, #more-toggle.active, #racks-toggle.active, #seq-toggle.active, #scope-toggle.active, #slider-toggle.active, #clip-toggle.active, #split-toggle.active, #ai-toggle.active {
     color: var(--color-system);
     border-color: var(--color-system);
+}
+
+.status-sep {
+    width: 1px;
+    height: 15px;
+    background: var(--tray-border);
+    margin: 0 2px;
+    flex-shrink: 0;
+    opacity: 0.7;
+}
+
+#more-menu {
+    position: fixed;
+    right: 12px;
+    bottom: 42px;
+    min-width: 178px;
+    background: var(--tray-bg);
+    border: 1px solid var(--tray-border);
+    border-radius: 8px;
+    padding: 5px;
+    z-index: 1210;
+    box-shadow: 0 12px 30px var(--bar-shadow);
+    display: none;
+    flex-direction: column;
+    gap: 3px;
+}
+
+#more-menu.more-open {
+    display: flex;
+}
+
+.more-menu-item {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 9px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    color: var(--editor-btn-text);
+    font-family: var(--main-font);
+    font-size: 11px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.more-menu-item:hover {
+    background: var(--editor-btn-bg);
+    border-color: var(--editor-btn-border);
+    color: var(--color-system);
+}
+
+.more-menu-item.active {
+    color: var(--color-system);
+    border-color: rgba(52, 211, 153, 0.35);
+    background: rgba(52, 211, 153, 0.08);
+}
+
+.more-menu-sep {
+    height: 1px;
+    background: var(--tray-border);
+    margin: 2px 4px;
+    opacity: 0.6;
 }
 
 .slider-rack-header {
@@ -696,11 +762,16 @@ body {
         border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    #racks-toggle, #seq-toggle, #panic-toggle, #save-setup-btn, #theme-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #files-toggle, #ai-toggle {
+    #help-toggle, #more-toggle, #racks-toggle, #seq-toggle, #panic-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #ai-toggle {
         min-height: 30px;
         padding: 4px 7px;
         font-size: 9px;
         flex: 0 0 auto;
+    }
+
+    #more-menu {
+        bottom: 68px;
+        right: 8px;
     }
 
     #scope-panel {
@@ -1180,6 +1251,201 @@ body {
     z-index: 1200;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     display: none;
+}
+
+#help-panel {
+    position: fixed;
+    right: 16px;
+    top: 46px;
+    width: 520px;
+    height: 460px;
+    min-width: 310px;
+    min-height: 240px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 80px);
+    resize: both;
+    overflow: hidden;
+    background: var(--tray-bg);
+    border: 1px solid var(--tray-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    z-index: 1190;
+    box-shadow: 0 14px 36px var(--bar-shadow);
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+}
+
+#help-panel.help-open {
+    display: flex;
+}
+
+.help-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--editor-toolbar-text);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+.help-header:active {
+    cursor: grabbing;
+}
+
+#help-search-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 5px 8px;
+    font-family: var(--main-font);
+    font-size: 11px;
+    background: var(--editor-btn-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 5px;
+    color: var(--editor-btn-text);
+    outline: none;
+}
+
+#help-search-input:focus {
+    border-color: var(--color-system);
+}
+
+.help-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--tray-border);
+}
+
+.help-cat-btn {
+    padding: 2px 6px;
+    font-size: 10px;
+    border-radius: 4px;
+    background: var(--editor-btn-bg);
+    border: 1px solid var(--editor-btn-border);
+    color: var(--editor-btn-text);
+    cursor: pointer;
+    font-family: var(--main-font);
+}
+
+.help-cat-btn:hover {
+    border-color: var(--color-system);
+}
+
+.help-cat-btn.active {
+    border-color: var(--color-system);
+    background: rgba(52, 211, 153, 0.16);
+    color: var(--color-system);
+    font-weight: 600;
+}
+
+.help-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-right: 2px;
+}
+
+.help-group-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-system);
+    margin-top: 4px;
+}
+
+.help-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 7px;
+    border-radius: 5px;
+    background: rgba(148, 163, 184, 0.06);
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+.help-row:hover {
+    border-color: var(--tray-border);
+    background: rgba(148, 163, 184, 0.12);
+}
+
+.help-row-main {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.help-row-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.help-cmd-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-system);
+}
+
+.help-cmd-aliases {
+    font-size: 10px;
+    color: var(--color-dim);
+}
+
+.help-cmd-summary {
+    font-size: 10px;
+    color: var(--editor-btn-text);
+    line-height: 1.35;
+}
+
+.help-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.help-const-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.help-const-chip {
+    padding: 3px 7px;
+    font-size: 10px;
+    border-radius: 4px;
+    background: var(--editor-btn-bg);
+    border: 1px solid var(--editor-btn-border);
+    color: var(--editor-btn-text);
+    cursor: pointer;
+    font-family: var(--main-font);
+}
+
+.help-const-chip:hover {
+    border-color: var(--color-system);
+    color: var(--color-system);
+}
+
+.help-footer-hint {
+    font-size: 9px;
+    color: var(--color-dim);
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--tray-border);
+    padding-top: 4px;
 }
 
 #racks-panel {
@@ -1804,6 +2070,32 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <div id="attached-files-list" class="attached-files-container"></div>
             </div>
 
+            <div id="help-panel" aria-label="Skode Help and Reference">
+                <div class="help-header">
+                    <span id="help-panel-title">HELP &amp; REFERENCE</span>
+                    <div class="scope-actions">
+                        <button id="help-midi-howto-btn" class="editor-btn" title="Print VMPK &amp; MIDI setup guide">MIDI GUIDE</button>
+                        <button id="help-close-btn" class="editor-btn" title="Close help panel">&times;</button>
+                    </div>
+                </div>
+                <input type="search" id="help-search-input" placeholder="Search commands, aliases, constants (e.g. rack, cut, lfo, poly, EVT_)..." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="none">
+                <div id="help-cats" class="help-cats"></div>
+                <div id="help-body" class="help-body"></div>
+                <div class="help-footer-hint">
+                    <span>Click any row to insert into prompt &middot; Docs prints full clauses</span>
+                    <span id="help-count-hint"></span>
+                </div>
+            </div>
+
+            <div id="more-menu" role="menu" aria-label="Session and Display Options">
+                <button id="files-toggle" class="more-menu-item" role="menuitem" title="Attached files (click to toggle)">Files:0</button>
+                <button id="save-setup-btn" class="more-menu-item" role="menuitem" title="Save full session via GS> and download .zip">Save Session (.zip)</button>
+                <button id="demos-menu-btn" class="more-menu-item" role="menuitem" title="Browse and load demos from GitHub">Load Demo...</button>
+                <div class="more-menu-sep"></div>
+                <button id="theme-toggle" class="more-menu-item" role="menuitem" title="Toggle Light / Dark theme">Theme: Light</button>
+                <button id="font-toggle-btn" class="more-menu-item" role="menuitem" title="Toggle Mono / 2P Retro font">Font: Mono / 2P</button>
+            </div>
+
             <div id="racks-panel" aria-label="6.1 Modular Racks">
                 <div class="racks-header">
                     <span id="racks-panel-title">RACKS (0)</span>
@@ -1881,16 +2173,17 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <span id="engine-right">
                     <span id="engine-status" title="Click to start/restart audio">AUDIO OFF</span>
                     <button id="panic-toggle" title="Silence all voices immediately (-panic)" aria-label="Panic silence all">Panic</button>
-                    <button id="save-setup-btn" title="Save full session via GS> and download .zip" aria-label="Save setup zip">Save</button>
-                    <button id="theme-toggle" title="Toggle Light / Dark theme" aria-label="Toggle theme">Theme</button>
+                    <span class="status-sep" aria-hidden="true"></span>
                     <button id="racks-toggle" title="6.1 Modular Racks &amp; Song Conductor" aria-label="Modular Racks">Racks</button>
                     <button id="seq-toggle" title="Live Scenes &amp; Patterns Grid" aria-label="Live Scenes and Patterns">Grid</button>
                     <button id="scope-toggle" title="Oscilloscope / XY Scope" aria-label="Oscilloscope">Scope</button>
-                    <button id="ai-toggle" style="display:none" title="AI Copilot" aria-label="AI Copilot">AI</button>
-                    <button id="files-toggle" title="Attached files (click to toggle)" aria-label="Attached files">Files:0</button>
-                    <button id="split-toggle" title="Toggle editor split (Ctrl+E)" aria-label="Toggle editor split">Edit</button>
-                    <button id="clip-toggle" style="display:none" title="Share / load code" aria-label="Share / load code">Share</button>
                     <button id="slider-toggle" title="Show parameter sliders" aria-label="Show sliders" aria-expanded="false">Sliders</button>
+                    <button id="split-toggle" title="Toggle editor split (Ctrl+E)" aria-label="Toggle editor split">Edit</button>
+                    <button id="ai-toggle" style="display:none" title="AI Copilot" aria-label="AI Copilot">AI</button>
+                    <button id="clip-toggle" style="display:none" title="Share / load code" aria-label="Share / load code">Share</button>
+                    <span class="status-sep" aria-hidden="true"></span>
+                    <button id="help-toggle" title="Searchable Skode Help &amp; Command Reference (F1)" aria-label="Help Reference">?</button>
+                    <button id="more-toggle" title="Files, Save Session, Demos, Theme &amp; Font" aria-label="More options" aria-expanded="false">&hellip;</button>
                 </span>
             </div>
         </div>
@@ -3949,7 +4242,7 @@ const themeToggleBtn = document.getElementById('theme-toggle');
 if (themeToggleBtn) {
     const syncThemeLabel = () => {
         const isLight = document.documentElement.dataset.theme === 'light';
-        themeToggleBtn.textContent = isLight ? 'Dark' : 'Light';
+        themeToggleBtn.textContent = isLight ? 'Theme: Dark' : 'Theme: Light';
     };
     syncThemeLabel();
     themeToggleBtn.addEventListener('click', (e) => {
@@ -4024,6 +4317,8 @@ document.addEventListener('click', (e) => {
     if (e.target.closest('#attached-files-tray')) return;
     if (e.target.closest('#racks-panel')) return;
     if (e.target.closest('#seq-panel')) return;
+    if (e.target.closest('#help-panel')) return;
+    if (e.target.closest('#more-menu')) return;
     if (e.target.closest('button')) return;
     if (e.target.closest('input')) return;
     if (e.target.closest('textarea')) return;
@@ -6879,6 +7174,533 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
     };
     header.addEventListener('pointerup', endDrag);
     header.addEventListener('pointercancel', endDrag);
+})();
+
+(function initMoreMenuAndHelpPanel() {
+    // 1. Option 3 "More" overflow popover (Files, Save, Demos, Theme, Font)
+    const moreBtn = document.getElementById('more-toggle');
+    const moreMenu = document.getElementById('more-menu');
+    const demosBtn = document.getElementById('demos-menu-btn');
+    const fontBtn = document.getElementById('font-toggle-btn');
+
+    function setMoreOpen(open) {
+        if (!moreMenu || !moreBtn) return;
+        const next = !!open;
+        moreMenu.classList.toggle('more-open', next);
+        moreBtn.classList.toggle('active', next);
+        moreBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
+    }
+
+    function syncFontBtnLabel() {
+        if (!fontBtn) return;
+        let saved = 'mono';
+        try { saved = localStorage.getItem('skred_font') || 'mono'; } catch (e) {}
+        fontBtn.textContent = (saved === '2p') ? 'Font: Mono' : 'Font: 2P Retro';
+    }
+    syncFontBtnLabel();
+
+    if (moreBtn && moreMenu) {
+        moreBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setMoreOpen(!moreMenu.classList.contains('more-open'));
+        });
+        moreMenu.addEventListener('click', (e) => {
+            if (e.target.closest('.more-menu-item')) {
+                setMoreOpen(false);
+            }
+        });
+        document.addEventListener('click', (e) => {
+            if (moreMenu.classList.contains('more-open') &&
+                !e.target.closest('#more-menu') &&
+                !e.target.closest('#more-toggle')) {
+                setMoreOpen(false);
+            }
+        });
+    }
+
+    if (demosBtn) {
+        demosBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (typeof openGitDemoDialog === 'function') openGitDemoDialog('');
+        });
+    }
+
+    if (fontBtn) {
+        fontBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            let cur = 'mono';
+            try { cur = localStorage.getItem('skred_font') || 'mono'; } catch (err) {}
+            const next = (cur === '2p') ? 'mono' : '2p';
+            applyFont(next);
+            syncFontBtnLabel();
+        });
+    }
+
+    // 2. Floating searchable Help & Command Reference panel
+    const panel = document.getElementById('help-panel');
+    const toggleBtn = document.getElementById('help-toggle');
+    const closeBtn = document.getElementById('help-close-btn');
+    const midiBtn = document.getElementById('help-midi-howto-btn');
+    const searchInput = document.getElementById('help-search-input');
+    const catsEl = document.getElementById('help-cats');
+    const bodyEl = document.getElementById('help-body');
+    const countEl = document.getElementById('help-count-hint');
+    const hdr = panel ? panel.querySelector('.help-header') : null;
+
+    const STARTER_GROUPS = [
+        {
+            title: 'Sound Basics',
+            items: [
+                { cmd: 'voice 0', aliases: 'v0', summary: 'Select active voice (0..255)', docKey: 'voice' },
+                { cmd: 'wave SAW', aliases: 'w2', summary: 'Waveform: SIN, SQR, SAW, SAW_UP, TRI, NOISE', docKey: 'wave' },
+                { cmd: 'note 60', aliases: 'n60', summary: 'MIDI note pitch (60 = C4; m is mute!)', docKey: 'note' },
+                { cmd: 'freq 440', aliases: 'f440', summary: 'Oscillator frequency in Hz', docKey: 'freq' },
+                { cmd: 'amp -8', aliases: 'a-8', summary: 'Voice output level in dB', docKey: 'amp' },
+                { cmd: 'env .01 .2 .6 .3', aliases: 'e...', summary: 'Amp ADSR envelope (A, D, S, R)', docKey: 'env' },
+                { cmd: 'vel 1', aliases: 'l1 / on / off', summary: 'Trigger gate/velocity (l0 or off to release)', docKey: 'vel' },
+                { cmd: 'mute 1', aliases: 'm1 / m0', summary: 'Mute or unmute active voice', docKey: 'mute' }
+            ]
+        },
+        {
+            title: 'Filter & Modulation',
+            items: [
+                { cmd: 'filt LP', aliases: 'j1', summary: 'Filter mode: LP, HP, BP, NOTCH', docKey: 'filt' },
+                { cmd: 'cut 900', aliases: 'k900', summary: 'Filter cutoff frequency in Hz', docKey: 'cut' },
+                { cmd: 'res 3.5', aliases: 'q3.5 / rez', summary: 'Filter resonance', docKey: 'res' },
+                { cmd: 'lfo FILT 2 400 SIN', aliases: 'lfo', summary: 'LFO on target (AMP, FILT, PITCH, PAN...)', docKey: 'lfo' },
+                { cmd: 'delay/send .3', aliases: 'ds .3', summary: 'Send voice to stereo delay bus', docKey: 'delay/send' }
+            ]
+        },
+        {
+            title: 'Patterns, Racks & Song',
+            items: [
+                { cmd: 'tempo 120', aliases: 'bpm / M120', summary: 'Global tempo in BPM', docKey: 'tempo' },
+                { cmd: 'pat 0 pat/len 8', aliases: 'y0 yl 8', summary: 'Select pattern and set step length', docKey: 'pat' },
+                { cmd: '[v0 note 60 vel 1] step 0', aliases: 'x0', summary: 'Assign Skode program to pattern step', docKey: 'step' },
+                { cmd: 'pat/run 1', aliases: 'z1 / z0', summary: 'Start or stop active pattern', docKey: 'pat/run' },
+                { cmd: '[bass] rack! 0 4 4', aliases: 'ctr!', summary: 'Create isolated 6.1 rack (voices, patterns)', docKey: 'rack!' },
+                { cmd: 'rack 0', aliases: 'rack -1', summary: 'Enter rack context (or -1 for global)', docKey: 'rack' },
+                { cmd: '[file.sk] rack/load 0', aliases: 'ctr/load', summary: 'Load .sk instrument file into rack slot', docKey: 'rack/load' },
+                { cmd: '(0) scene/def 0', aliases: 'scene/now / scene/cue', summary: 'Define, trigger, or cue downbeat scenes', docKey: 'scene/def' },
+                { cmd: 'song/step 0 0 0', aliases: 'song/now / song/stop', summary: 'Arrange multi-rack scenes with Song Conductor', docKey: 'song/step' }
+            ]
+        },
+        {
+            title: 'Events, Constants & Aliases',
+            items: [
+                { cmd: '[v0 note 72 on] event/on EVT_USER 1', aliases: '/ceb', summary: 'Bind Skode command to control event', docKey: 'event/on' },
+                { cmd: 'event 1', aliases: 'ce 1', summary: 'Emit custom user event (usable inside patterns)', docKey: 'event' },
+                { cmd: 'const?', aliases: 'const', summary: 'List built-in & user constants (AMP, SAW, EVT_*, POLY...)', docKey: 'const?' },
+                { cmd: '[cut] [c] alias', aliases: 'alias', summary: 'Define your own command alias at runtime', docKey: 'alias' }
+            ]
+        }
+    ];
+
+    const HOST_ITEMS = [
+        { cmd: '-restart', aliases: '-restart 32 256', summary: 'Restart audio engine with optional voice count and frame size' },
+        { cmd: '-stop', aliases: '-start', summary: 'Halt or resume audio output' },
+        { cmd: '-panic', aliases: 'O', summary: 'Silence all active voices immediately' },
+        { cmd: '-status', aliases: '', summary: 'Show audio engine & telemetry status' },
+        { cmd: '-git', aliases: '-git file.sk', summary: 'Browse and load demos from octetta/sk3/demos' },
+        { cmd: '-mls', aliases: '-min / -mout / -mstatus', summary: 'List or connect Web MIDI input/output ports' },
+        { cmd: '-als', aliases: '-aout / -ain', summary: 'List or select audio devices' },
+        { cmd: '-ls', aliases: '-cd / -pwd', summary: 'Browse virtual filesystem (-ls wav, -ls sk)' },
+        { cmd: '-tray', aliases: '-add / -del / -zip', summary: 'Manage staged files or pack/mount .zip sessions' },
+        { cmd: '-clear', aliases: '-reset', summary: 'Clear terminal output or reset engine state' },
+        { cmd: '-howto midi', aliases: '-help midi', summary: 'Step-by-step VMPK & MIDI keyboard setup guide' }
+    ];
+
+    const helpState = {
+        open: false,
+        category: 'starter',
+        query: '',
+        catalog: null,
+        consts: [],
+        groups: []
+    };
+
+    function isReadableToken(tok) {
+        return (tok.includes('/') && !tok.startsWith('/')) ||
+               (tok.length >= 4 && /^[a-z][a-z0-9/?!]*$/i.test(tok));
+    }
+
+    function buildHelpCatalog() {
+        if (helpState.catalog) return;
+        const dict = window.SKODE_COMMANDS_DICT || {};
+        const byCanon = new Map();
+        const consts = [];
+        const groupSet = new Set();
+
+        for (const key of Object.keys(dict)) {
+            const item = dict[key];
+            if (!item || !item.cmd) continue;
+            if (item.cmd.startsWith('-') || item.cmd.startsWith('.')) continue;
+            if (item.group === 'const') {
+                consts.push(item);
+                continue;
+            }
+            // Canonical key is item.alt when item.cmd is an alias pointing to an underscore/canonical entry in dict
+            const altInDict = item.alt && dict[item.alt] && dict[item.alt].group === item.group;
+            const canonKey = (altInDict && dict[item.alt].alt !== item.alt && !item.cmd.includes('_'))
+                ? item.alt
+                : item.cmd;
+            let rec = byCanon.get(canonKey);
+            if (!rec) {
+                rec = {
+                    canon: canonKey,
+                    group: item.group || 'sys',
+                    summary: item.summary || '',
+                    names: new Set()
+                };
+                byCanon.set(canonKey, rec);
+                groupSet.add(rec.group);
+            }
+            rec.names.add(item.cmd);
+            if (item.alt) rec.names.add(item.alt);
+            if (!rec.summary && item.summary) rec.summary = item.summary;
+        }
+
+        const catalog = [];
+        for (const rec of byCanon.values()) {
+            const allNames = Array.from(rec.names);
+            // Pick best human-readable name first (prefer namespace/verb, then readable alpha, then short)
+            allNames.sort((a, b) => {
+                const score = (s) => {
+                    if (s.includes('/') && !s.startsWith('/')) return 0;
+                    if (isReadableToken(s) && !s.includes('_')) return 1;
+                    if (!s.includes('_') && !s.startsWith('/') && !s.startsWith('?')) return 2;
+                    if (s.includes('_')) return 4;
+                    return 3;
+                };
+                const sa = score(a), sb = score(b);
+                if (sa !== sb) return sa - sb;
+                return a.localeCompare(b);
+            });
+            const primary = allNames[0];
+            const aliases = allNames.slice(1);
+            catalog.push({
+                cmd: primary,
+                aliases: aliases.join(', '),
+                allLower: allNames.join(' ').toLowerCase(),
+                group: rec.group,
+                summary: rec.summary,
+                summaryLower: (rec.summary || '').toLowerCase()
+            });
+        }
+        catalog.sort((a, b) => a.cmd.localeCompare(b.cmd));
+        consts.sort((a, b) => a.cmd.localeCompare(b.cmd));
+
+        const preferredOrder = ['voice', 'osc', 'filter', 'env', 'mod', 'delay', 'seq', 'poly', 'midi', 'wave', 'ctrl', 'rec', 'vfs', 'stream', 'data', 'macro', 'repeat', 'scope', 'ksynth', 'sys'];
+        const groups = ['starter', 'all', 'const'];
+        for (const g of preferredOrder) {
+            if (groupSet.has(g)) groups.push(g);
+        }
+        for (const g of Array.from(groupSet).sort()) {
+            if (!groups.includes(g)) groups.push(g);
+        }
+        groups.push('host');
+
+        helpState.catalog = catalog;
+        helpState.consts = consts;
+        helpState.groups = groups;
+    }
+
+    function insertCommandIntoPrompt(text) {
+        if (!cmdInput || !text) return;
+        const cur = cmdInput.value;
+        const sep = (cur.length > 0 && !/\s$/.test(cur)) ? ' ' : '';
+        cmdInput.value = cur + sep + text + (text.includes(' ') ? '' : ' ');
+        cmdInput.focus();
+        cmdInput.setSelectionRange(cmdInput.value.length, cmdInput.value.length);
+    }
+
+    function makeHelpRow(entry, allowDocs) {
+        const row = document.createElement('div');
+        row.className = 'help-row';
+        row.title = `Click to insert "${entry.cmd}" into prompt`;
+        row.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            insertCommandIntoPrompt(entry.cmd);
+        });
+
+        const main = document.createElement('div');
+        main.className = 'help-row-main';
+        const head = document.createElement('div');
+        head.className = 'help-row-head';
+        const nameEl = document.createElement('span');
+        nameEl.className = 'help-cmd-name';
+        nameEl.textContent = entry.cmd;
+        head.appendChild(nameEl);
+
+        if (entry.aliases) {
+            const alEl = document.createElement('span');
+            alEl.className = 'help-cmd-aliases';
+            alEl.textContent = entry.aliases;
+            head.appendChild(alEl);
+        }
+        if (entry.group && (helpState.query || helpState.category === 'all')) {
+            const grpEl = document.createElement('span');
+            grpEl.className = 'rack-meta-pill';
+            grpEl.textContent = entry.group;
+            head.appendChild(grpEl);
+        }
+        main.appendChild(head);
+
+        if (entry.summary) {
+            const sumEl = document.createElement('div');
+            sumEl.className = 'help-cmd-summary';
+            sumEl.textContent = entry.summary;
+            main.appendChild(sumEl);
+        }
+        row.appendChild(main);
+
+        if (allowDocs) {
+            const acts = document.createElement('div');
+            acts.className = 'help-row-actions';
+            const docBtn = document.createElement('button');
+            docBtn.type = 'button';
+            docBtn.className = 'racks-pill-btn';
+            docBtn.textContent = 'Docs';
+            docBtn.title = `Inspect full clauses via [${entry.docKey || entry.cmd}] /h`;
+            docBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const key = entry.docKey || entry.cmd;
+                if (ensureBooted()) sendSkredCommand(`[${key}] /h`);
+            });
+            acts.appendChild(docBtn);
+            row.appendChild(acts);
+        }
+        return row;
+    }
+
+    function renderHelpCats() {
+        if (!catsEl) return;
+        catsEl.innerHTML = '';
+        for (const cat of helpState.groups) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'help-cat-btn' + (!helpState.query && helpState.category === cat ? ' active' : '');
+            btn.textContent = cat;
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                helpState.category = cat;
+                helpState.query = '';
+                if (searchInput) searchInput.value = '';
+                renderHelpPanel();
+            });
+            catsEl.appendChild(btn);
+        }
+    }
+
+    function renderHelpPanel() {
+        buildHelpCatalog();
+        renderHelpCats();
+        if (!bodyEl) return;
+        bodyEl.innerHTML = '';
+
+        const q = (helpState.query || '').trim().toLowerCase();
+        let shown = 0;
+
+        if (q) {
+            // Search constants first if matching
+            const matchingConsts = helpState.consts.filter(c =>
+                c.cmd.toLowerCase().includes(q) || (c.summary || '').toLowerCase().includes(q)
+            );
+            const matchingCmds = helpState.catalog.filter(c =>
+                c.allLower.includes(q) || c.summaryLower.includes(q) || c.group.includes(q)
+            );
+            // Rank exact & prefix matches before substring matches
+            matchingCmds.sort((a, b) => {
+                const rank = (c) => {
+                    const tokens = c.allLower.split(' ');
+                    if (tokens.includes(q)) return 0;
+                    if (tokens.some(t => t.startsWith(q))) return 1;
+                    if (c.allLower.includes(q)) return 2;
+                    return 3;
+                };
+                const ra = rank(a), rb = rank(b);
+                return ra !== rb ? ra - rb : a.cmd.localeCompare(b.cmd);
+            });
+            const matchingHost = HOST_ITEMS.filter(h =>
+                h.cmd.toLowerCase().includes(q) || h.aliases.toLowerCase().includes(q) || h.summary.toLowerCase().includes(q)
+            );
+
+            if (matchingCmds.length > 0) {
+                const lbl = document.createElement('div');
+                lbl.className = 'help-group-title';
+                lbl.textContent = `Commands (${matchingCmds.length})`;
+                bodyEl.appendChild(lbl);
+                for (const c of matchingCmds.slice(0, 120)) {
+                    bodyEl.appendChild(makeHelpRow(c, true));
+                    shown++;
+                }
+            }
+            if (matchingConsts.length > 0) {
+                const lbl = document.createElement('div');
+                lbl.className = 'help-group-title';
+                lbl.textContent = `Constants (${matchingConsts.length})`;
+                bodyEl.appendChild(lbl);
+                const grid = document.createElement('div');
+                grid.className = 'help-const-grid';
+                for (const c of matchingConsts) {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'help-const-chip';
+                    chip.textContent = `${c.cmd}=${c.alt}`;
+                    chip.title = `Insert constant ${c.cmd}`;
+                    chip.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        insertCommandIntoPrompt(c.cmd);
+                    });
+                    grid.appendChild(chip);
+                    shown++;
+                }
+                bodyEl.appendChild(grid);
+            }
+            if (matchingHost.length > 0) {
+                const lbl = document.createElement('div');
+                lbl.className = 'help-group-title';
+                lbl.textContent = `Host / Shell (${matchingHost.length})`;
+                bodyEl.appendChild(lbl);
+                for (const h of matchingHost) {
+                    bodyEl.appendChild(makeHelpRow(h, false));
+                    shown++;
+                }
+            }
+            if (shown === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'racks-empty';
+                empty.textContent = `No commands or constants matching "${helpState.query}".`;
+                bodyEl.appendChild(empty);
+            }
+        } else if (helpState.category === 'starter') {
+            for (const grp of STARTER_GROUPS) {
+                const lbl = document.createElement('div');
+                lbl.className = 'help-group-title';
+                lbl.textContent = grp.title;
+                bodyEl.appendChild(lbl);
+                for (const item of grp.items) {
+                    bodyEl.appendChild(makeHelpRow(item, true));
+                    shown++;
+                }
+            }
+        } else if (helpState.category === 'const') {
+            const buckets = [
+                { title: 'Modulation Targets (env / lfo / menv)', match: c => ['AMP','FILT','PITCH','CZ','PWM','PAN','RES','NMIX','DELAY'].includes(c.cmd) },
+                { title: 'Waveforms & LFO Shapes', match: c => ['SIN','SINE','SQR','PULSE','SAW','SAW_UP','TRI','NOISE'].includes(c.cmd) },
+                { title: 'Filter Modes (filt / j)', match: c => ['LP','HP','BP','NOTCH'].includes(c.cmd) },
+                { title: 'Control Events (event/on)', match: c => c.cmd.startsWith('EVT_') },
+                { title: 'Polyphony (poly/pool & poly/mode)', match: c => ['POLY','MONO','RETRIG','LEGATO'].includes(c.cmd) || c.cmd.startsWith('STEAL_') || c.cmd.startsWith('PRIO_') }
+            ];
+            for (const b of buckets) {
+                const items = helpState.consts.filter(b.match);
+                if (items.length === 0) continue;
+                const lbl = document.createElement('div');
+                lbl.className = 'help-group-title';
+                lbl.textContent = b.title;
+                bodyEl.appendChild(lbl);
+                const grid = document.createElement('div');
+                grid.className = 'help-const-grid';
+                for (const c of items) {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'help-const-chip';
+                    chip.textContent = `${c.cmd}=${c.alt}`;
+                    chip.title = `Insert ${c.cmd} into prompt`;
+                    chip.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        insertCommandIntoPrompt(c.cmd);
+                    });
+                    grid.appendChild(chip);
+                    shown++;
+                }
+                bodyEl.appendChild(grid);
+            }
+        } else if (helpState.category === 'host') {
+            const lbl = document.createElement('div');
+            lbl.className = 'help-group-title';
+            lbl.textContent = 'Host / Shell Commands';
+            bodyEl.appendChild(lbl);
+            for (const h of HOST_ITEMS) {
+                bodyEl.appendChild(makeHelpRow(h, false));
+                shown++;
+            }
+        } else {
+            const list = (helpState.category === 'all')
+                ? helpState.catalog
+                : helpState.catalog.filter(c => c.group === helpState.category);
+            for (const c of list) {
+                bodyEl.appendChild(makeHelpRow(c, true));
+                shown++;
+            }
+        }
+
+        if (countEl) {
+            countEl.textContent = `${shown} item${shown === 1 ? '' : 's'}`;
+        }
+    }
+
+    function setHelpOpen(open) {
+        helpState.open = !!open;
+        if (panel) panel.classList.toggle('help-open', helpState.open);
+        if (toggleBtn) toggleBtn.classList.toggle('active', helpState.open);
+        if (helpState.open) {
+            renderHelpPanel();
+            if (searchInput) setTimeout(() => searchInput.focus(), 20);
+        }
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); setHelpOpen(!helpState.open); });
+    if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); setHelpOpen(false); });
+    if (midiBtn) midiBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof showMidiHowto === 'function') showMidiHowto();
+    });
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            helpState.query = searchInput.value;
+            renderHelpPanel();
+        });
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (searchInput.value) {
+                    searchInput.value = '';
+                    helpState.query = '';
+                    renderHelpPanel();
+                } else {
+                    setHelpOpen(false);
+                }
+            }
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'F1') {
+            e.preventDefault();
+            setHelpOpen(!helpState.open);
+        } else if (e.key === 'Escape' && moreMenu && moreMenu.classList.contains('more-open')) {
+            setMoreOpen(false);
+        }
+    });
+
+    if (panel && hdr) {
+        let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+        hdr.addEventListener('pointerdown', (e) => {
+            if (e.target && e.target.closest('button')) return;
+            const r = panel.getBoundingClientRect();
+            dragging = true; sx = e.clientX; sy = e.clientY; sl = r.left; st = r.top;
+            panel.style.left = sl + 'px'; panel.style.top = st + 'px'; panel.style.right = 'auto';
+            hdr.setPointerCapture(e.pointerId);
+        });
+        hdr.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            panel.style.left = Math.min(Math.max(0, window.innerWidth - panel.offsetWidth), Math.max(0, sl + e.clientX - sx)) + 'px';
+            panel.style.top = Math.min(Math.max(0, window.innerHeight - panel.offsetHeight), Math.max(0, st + e.clientY - sy)) + 'px';
+        });
+        const end = (e) => { if (!dragging) return; dragging = false; try { hdr.releasePointerCapture(e.pointerId); } catch (_) {} };
+        hdr.addEventListener('pointerup', end);
+        hdr.addEventListener('pointercancel', end);
+    }
 })();
 
 initEditorSplit();
