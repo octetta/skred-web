@@ -959,7 +959,12 @@ body {
         resize: none;
     }
 
-    #scope-panel.scope-waves-mode {
+    #scope-panel.scope-drag-over {
+    border-color: #39ff14;
+    box-shadow: 0 0 0 2px rgba(57, 255, 20, 0.35), 0 12px 30px rgba(0, 0, 0, 0.75);
+}
+
+#scope-panel.scope-waves-mode {
         top: 6px !important;
         bottom: 50px !important;
         height: auto !important;
@@ -2163,6 +2168,11 @@ body {
     flex-direction: column;
 }
 
+#scope-panel.scope-drag-over {
+    border-color: #39ff14;
+    box-shadow: 0 0 0 2px rgba(57, 255, 20, 0.35), 0 12px 30px rgba(0, 0, 0, 0.75);
+}
+
 #scope-panel.scope-waves-mode {
     width: 440px;
     height: 410px;
@@ -2557,9 +2567,11 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <canvas id="scope-canvas" width="344" height="148"></canvas>
                 <div id="scope-waves-browser">
                     <div id="scope-waves-cats" class="scope-waves-cats"></div>
+                    <input type="file" id="wave-file-input" accept=".wav,.mp3,.flac,.ogg,.aif,.aiff,audio/*" multiple style="display:none">
                     <div class="scope-waves-bar">
-                        <span id="scope-waves-meta" class="scope-waves-meta">Select a waveform to preview</span>
+                        <span id="scope-waves-meta" class="scope-waves-meta">Select a waveform or drop .wav/.mp3/.flac here</span>
                         <div class="scope-waves-ctrl">
+                            <button type="button" id="wave-load-btn" class="editor-btn" title="Load local .wav / .mp3 / .flac into next free wave slot (300+)">+ Load</button>
                             <input type="text" id="wave-target-voice" value="v0" title="Target voice (e.g. v0)" aria-label="Target voice" spellcheck="false">
                             <button type="button" id="wave-live-apply" class="editor-btn active" title="Apply wave immediately to target voice on click">Live</button>
                             <button type="button" id="wave-audition-btn" class="editor-btn" title="Trigger short audition note on target voice">&#9654;</button>
@@ -4362,10 +4374,17 @@ function sendSkredCommand(cmd) {
         cmd.includes('\n') ||
         /\/ls|GS<|%z|\breset\b|\bscene_|\byt\b|\byl\b|\bZ[01!]|\bz[01q]|\brack\b|rack\/|\bctr\b|ctr\/|\bsong\/|\bload\b/i.test(cmd)
     );
+    const shouldRefreshWaves = (
+        cmd.includes('\n') ||
+        /wave\/|\bwl\b|W<|W>|\btts\b|sample\/|data\/to-wave|rec\/|\breset\b|\/lw|\/rw|\/el|\/lp/i.test(cmd)
+    );
     if ((useWorklet || workletReady || (!workletFailed && workletNode)) && workletNode) {
         workletNode.port.postMessage({ type: 'cmd', text: cmd });
         if (shouldRefreshSeq && typeof scheduleSeqSnapshot === 'function') {
             scheduleSeqSnapshot(200);
+        }
+        if (shouldRefreshWaves && typeof scheduleWaveBrowserRefresh === 'function') {
+            scheduleWaveBrowserRefresh(220, /\breset\b/i.test(cmd));
         }
         return true;
     }
@@ -4377,6 +4396,9 @@ function sendSkredCommand(cmd) {
     }
     if (shouldRefreshSeq && typeof scheduleSeqSnapshot === 'function') {
         scheduleSeqSnapshot(120);
+    }
+    if (shouldRefreshWaves && typeof scheduleWaveBrowserRefresh === 'function') {
+        scheduleWaveBrowserRefresh(140, /\breset\b/i.test(cmd));
     }
     return true;
 }
@@ -6918,7 +6940,7 @@ function requestWaveUserList() {
     }
     if (typeof Module !== 'undefined' && Module && running && typeof Module._skred_wave_size === 'function') {
         const items = [];
-        for (let id = 300; id <= 1299; id++) {
+        for (let id = 100; id <= 1299; id++) {
             const size = Module._skred_wave_size(id) | 0;
             if (size > 0) {
                 const namePtr = typeof Module._skred_wave_name === 'function' ? Module._skred_wave_name(id) : 0;
@@ -6936,9 +6958,81 @@ function requestWaveUserList() {
     }
 }
 
+let waveRefreshTimer = 0;
+function invalidateUserWaveCache(clearAll) {
+    if (clearAll) {
+        wavePreviewCache.clear();
+        return;
+    }
+    for (const key of Array.from(wavePreviewCache.keys())) {
+        if (key >= 100) wavePreviewCache.delete(key);
+    }
+}
+
+function scheduleWaveBrowserRefresh(delayMs, clearAll) {
+    invalidateUserWaveCache(!!clearAll);
+    if (waveRefreshTimer) clearTimeout(waveRefreshTimer);
+    waveRefreshTimer = setTimeout(() => {
+        waveRefreshTimer = 0;
+        requestWaveUserList();
+        if (scopeOpen && scopeViewMode === 'waves') {
+            requestWavePreview(waveBrowserState.selectedId, waveBrowserState.selectedId >= 100 || !!clearAll);
+        }
+    }, delayMs || 200);
+}
+
+function nextFreeUserWaveSlot(startAt) {
+    const used = new Set(waveBrowserState.userWaves.map(u => u.id));
+    let slot = Math.max(300, startAt || 300);
+    while (used.has(slot) && slot <= 1299) slot++;
+    return slot <= 1299 ? slot : 300;
+}
+
+async function loadLocalAudioFilesIntoWaves(fileList) {
+    const files = Array.from(fileList || []).filter(f => f && /\.(wav|mp3|flac|ogg|aif|aiff)$/i.test(f.name || ''));
+    if (!files.length) return;
+    unlockAudio();
+    if (!ensureBooted()) return;
+    let slot = nextFreeUserWaveSlot(300);
+    let lastSlot = slot;
+    for (const file of files) {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const safeName = (file.name || `sample_${slot}.wav`).replace(/[\[\]\r\n]/g, '_');
+        const cmd = `[${safeName}] wave/load ${slot}`;
+        const postedToWorklet = writeVirtualFile(safeName, bytes, cmd);
+        if (typeof recordAttachedFile === 'function') {
+            recordAttachedFile(safeName, bytes.length, 'wav');
+        }
+        if (!postedToWorklet) {
+            sendSkredCommand(cmd);
+        }
+        wavePreviewCache.delete(slot);
+        if (!waveBrowserState.userWaves.some(u => u.id === slot)) {
+            waveBrowserState.userWaves.push({ id: slot, size: bytes.length, name: safeName, source: safeName, oneShot: true });
+        }
+        printToTerminal(`Loaded ${safeName} -> wave ${slot} (${cmd})`, 'system');
+        lastSlot = slot;
+        slot = nextFreeUserWaveSlot(slot + 1);
+    }
+    if (!scopeOpen) {
+        setScopeOpen(true);
+        const toggleBtn = document.getElementById('scope-toggle');
+        if (toggleBtn) toggleBtn.classList.add('active');
+    }
+    waveBrowserState.category = 'User';
+    waveBrowserState.selectedId = lastSlot;
+    if (scopeViewMode !== 'waves') setScopeMode('waves');
+    else {
+        renderWaveBrowserCats();
+        renderWaveBrowserGrid();
+    }
+    scheduleWaveBrowserRefresh(260, false);
+}
+
 function handleWaveListUserMsg(data) {
     waveBrowserState.userWaves = Array.isArray(data && data.items) ? data.items : [];
     if (scopeOpen && scopeViewMode === 'waves') {
+        renderWaveBrowserCats();
         renderWaveBrowserGrid();
     }
 }
@@ -7000,7 +7094,7 @@ function drawWavePreviewCanvas(preview) {
     const id = preview ? preview.id : waveBrowserState.selectedId;
     const entry = getWaveCatalogEntry(id);
     const waveName = (preview && preview.name) || (entry && entry.name) || `wave-${id}`;
-    const waveType = (entry && entry.type) || (id >= 300 ? 'User' : 'Wave');
+    const waveType = (entry && entry.type) || (id >= 100 ? 'User' : 'Wave');
 
     if (metaEl) {
         const bits = [`#${id} ${waveName}`, waveType];
@@ -7200,7 +7294,7 @@ function renderWaveBrowserGrid() {
         const empty = document.createElement('div');
         empty.style.cssText = 'grid-column:1/-1;font-size:10px;color:#93b8a2;padding:12px 6px;text-align:center;';
         empty.textContent = waveBrowserState.category === 'User'
-            ? 'No user samples loaded yet (use Files or [file.wav] wave/load 300).'
+            ? 'No user waves loaded yet (click + Load, drop .wav/.mp3/.flac here, or run [file.wav] wave/load 300).'
             : 'No waveforms in this category.';
         grid.appendChild(empty);
         return;
@@ -8374,6 +8468,37 @@ document.querySelectorAll('.scope-mode-pill').forEach(btn => {
         setScopeMode(btn.dataset.scopeMode || 'wave');
     });
 });
+const waveLoadBtn = document.getElementById('wave-load-btn');
+const waveFileInput = document.getElementById('wave-file-input');
+if (waveLoadBtn && waveFileInput) {
+    waveLoadBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        waveFileInput.value = '';
+        waveFileInput.click();
+    });
+    waveFileInput.addEventListener('change', () => {
+        if (waveFileInput.files && waveFileInput.files.length) {
+            loadLocalAudioFilesIntoWaves(waveFileInput.files);
+        }
+    });
+}
+const scopePanelDropEl = document.getElementById('scope-panel');
+if (scopePanelDropEl) {
+    scopePanelDropEl.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        scopePanelDropEl.classList.add('scope-drag-over');
+    });
+    scopePanelDropEl.addEventListener('dragleave', (e) => {
+        if (e.target === scopePanelDropEl) scopePanelDropEl.classList.remove('scope-drag-over');
+    });
+    scopePanelDropEl.addEventListener('drop', (e) => {
+        e.preventDefault();
+        scopePanelDropEl.classList.remove('scope-drag-over');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+            loadLocalAudioFilesIntoWaves(e.dataTransfer.files);
+        }
+    });
+}
 const waveLiveApplyBtn = document.getElementById('wave-live-apply');
 if (waveLiveApplyBtn) waveLiveApplyBtn.addEventListener('click', (e) => {
     e.stopPropagation();
