@@ -2283,7 +2283,7 @@ body {
     font-size: 10px;
     font-weight: 700;
     color: var(--color-system);
-    min-width: 32px;
+    min-width: 44px;
 }
 
 #step-ed-input {
@@ -2688,10 +2688,10 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <input type="file" id="racks-file-input" accept=".sk,.zip" style="display:none">
                 <div class="racks-toolbar">
                     <span class="racks-toolbar-label">Song</span>
-                    <button type="button" class="racks-pill-btn rack-song-btn" data-song-step="0" title="Cue Song Step 0 at downbeat (Shift+click for immediate)">S0</button>
-                    <button type="button" class="racks-pill-btn rack-song-btn" data-song-step="1" title="Cue Song Step 1 at downbeat (Shift+click for immediate)">S1</button>
-                    <button type="button" class="racks-pill-btn rack-song-btn" data-song-step="2" title="Cue Song Step 2 at downbeat (Shift+click for immediate)">S2</button>
-                    <button type="button" class="racks-pill-btn rack-song-btn" data-song-step="3" title="Cue Song Step 3 at downbeat (Shift+click for immediate)">S3</button>
+                    <button type="button" class="racks-pill-btn rack-song-btn" data-song-step="0" title="Cue Song Part 0 at downbeat (Shift+click for immediate)">0</button>
+                    <button type="button" class="racks-pill-btn rack-song-btn" data-song-step="1" title="Cue Song Part 1 at downbeat (Shift+click for immediate)">1</button>
+                    <button type="button" class="racks-pill-btn rack-song-btn" data-song-step="2" title="Cue Song Part 2 at downbeat (Shift+click for immediate)">2</button>
+                    <button type="button" class="racks-pill-btn rack-song-btn" data-song-step="3" title="Cue Song Part 3 at downbeat (Shift+click for immediate)">3</button>
                     <button type="button" id="racks-song-stop-btn" class="racks-pill-btn" title="Stop Song Conductor">STOP</button>
                 </div>
                 <div id="racks-demo-bar" class="racks-toolbar">
@@ -2728,7 +2728,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         <div id="seq-scenes-grid" class="seq-grid"></div>
                     </div>
                     <div id="seq-patterns-section">
-                        <div class="seq-section-label">Patterns (click to toggle · &#9998; to edit steps)</div>
+                        <div class="seq-section-label">Patterns (click to toggle · Edit to inspect steps)</div>
                         <div id="seq-patterns-grid" class="seq-grid"></div>
                     </div>
                 </div>
@@ -2745,7 +2745,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 </div>
                 <div id="step-ed-grid" class="step-ed-grid"></div>
                 <div class="step-ed-bar">
-                    <span id="step-ed-badge">S0</span>
+                    <span id="step-ed-badge">Step 0</span>
                     <input type="text" id="step-ed-input" placeholder="Skode step (e.g. v0 n60 l1 or - for rest)" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="none">
                     <button type="button" id="step-ed-apply-btn" class="editor-btn" title="Commit step atomically (Enter)">Apply</button>
                     <button type="button" id="step-ed-rest-btn" class="editor-btn" title="Set selected step to rest (-)">Rest</button>
@@ -7583,7 +7583,7 @@ function updateSeqCenterBadge() {
         const sc = liveSeqState.scenes.get(liveSeqState.activeScene);
         const name = sc && sc.title ? ` (${sc.title})` : "";
         const st = liveSeqState.step >= 0 ? ` · ${String(liveSeqState.step).padStart(2, '0')}` : "";
-        centerSpan.innerText = `S${liveSeqState.activeScene}${name}${st}`;
+        centerSpan.innerText = `Scene ${liveSeqState.activeScene}${name}${st}`;
     } else if (liveSeqState.step >= 0) {
         centerSpan.innerText = `Step ${String(liveSeqState.step).padStart(2, '0')}`;
     }
@@ -7648,7 +7648,7 @@ function renderSeqPanel() {
             const isQueued = (!isActive && id === liveSeqState.queuedScene);
             const cls = isActive ? 'is-active' : (isQueued ? 'is-queued' : '');
             const badge = isActive ? 'PLAY' : (isQueued ? 'CUE' : 'OFF');
-            const label = sc.title ? `S${id}: ${sc.title}` : `Scene ${id}`;
+            const label = sc.title ? `Scene ${id}: ${sc.title}` : `Scene ${id}`;
             updatePadButton(btn, label, cls, badge, false, `${label} [${badge}]`);
         }
     }
@@ -7703,7 +7703,7 @@ function renderSeqPanel() {
                 const editBtn = document.createElement('button');
                 editBtn.type = 'button';
                 editBtn.className = 'pat-edit-chip';
-                editBtn.textContent = '\u270E';
+                editBtn.textContent = 'Edit';
                 editBtn.title = `Edit steps of global pattern y${id}`;
                 editBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
@@ -8129,7 +8129,7 @@ function updateRacksBadge() {
     if (toggleBtn) toggleBtn.textContent = n > 0 ? `Racks:${n}` : 'Racks';
     const titleEl = document.getElementById('racks-panel-title');
     if (titleEl) {
-        const songTxt = liveRacksState.songActive >= 0 ? ` · SONG S${liveRacksState.songActive}` : '';
+        const songTxt = liveRacksState.songActive >= 0 ? ` · SONG ${liveRacksState.songActive}` : '';
         titleEl.textContent = `RACKS (${n})${songTxt}`;
     }
 }
@@ -8371,7 +8371,7 @@ function renderRacksPanel() {
             const sBtn = document.createElement('button');
             sBtn.type = 'button';
             sBtn.className = 'racks-pill-btn' + (isAct ? ' is-active' : (isPend ? ' is-queued' : ''));
-            sBtn.textContent = 'S' + s;
+            sBtn.textContent = String(s);
             sBtn.title = `Rack ${rack.id} Scene ${s}: click = downbeat cue, Shift+click = immediate`;
             sBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -8407,7 +8407,7 @@ function renderRacksPanel() {
                 stSpan.textContent = ui.badge;
                 pBtn.appendChild(lblSpan);
                 pBtn.appendChild(stSpan);
-                pBtn.title = `Rack ${rack.id} pattern ${pat.id} (${pat.steps} steps) [${ui.badge}] — click to toggle, right-click or \u270E to edit steps`;
+                pBtn.title = `Rack ${rack.id} pattern ${pat.id} (${pat.steps} steps) [${ui.badge}] — click to toggle, right-click or Edit to inspect steps`;
                 pBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     let nextState;
@@ -8427,7 +8427,7 @@ function renderRacksPanel() {
                 const editBtn = document.createElement('button');
                 editBtn.type = 'button';
                 editBtn.className = 'pat-edit-chip';
-                editBtn.textContent = '\u270E';
+                editBtn.textContent = 'Edit';
                 editBtn.title = `Edit steps of ${patLabel}`;
                 editBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
@@ -8809,7 +8809,7 @@ function selectStepInEditor(stepIdx) {
     stepEditorState.selectedStep = idx;
     const badge = document.getElementById('step-ed-badge');
     const inp = document.getElementById('step-ed-input');
-    if (badge) badge.textContent = `S${idx}`;
+    if (badge) badge.textContent = `Step ${idx}`;
     if (inp) inp.value = stepEditorState.steps[idx] || '-';
     document.querySelectorAll('#step-ed-grid .step-cell').forEach(cell => {
         cell.classList.toggle('is-selected', Number(cell.dataset.step) === idx);
