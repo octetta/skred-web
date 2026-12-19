@@ -26,11 +26,11 @@
         })();
     </script>
     <title>skred-web shell</title>
-    <link rel="icon" type="image/png" sizes="64x64" href="osko.png?v=6.1.4">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.1.4">
-    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=6.1.4">
-    <link rel="shortcut icon" href="favicon.ico?v=6.1.4">
-    <link rel="apple-touch-icon" href="osko.png?v=6.1.4">
+    <link rel="icon" type="image/png" sizes="64x64" href="osko.png?v=6.1.5">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.1.5">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=6.1.5">
+    <link rel="shortcut icon" href="favicon.ico?v=6.1.5">
+    <link rel="apple-touch-icon" href="osko.png?v=6.1.5">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <style>
@@ -1182,6 +1182,301 @@ body {
     display: none;
 }
 
+#racks-panel {
+    position: fixed;
+    left: 16px;
+    top: 46px;
+    width: 640px;
+    height: 430px;
+    min-width: 340px;
+    min-height: 240px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 80px);
+    resize: both;
+    overflow: hidden;
+    background: var(--tray-bg);
+    border: 1px solid var(--tray-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    z-index: 1185;
+    box-shadow: 0 14px 36px var(--bar-shadow);
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#racks-panel.racks-open {
+    display: flex;
+}
+
+#racks-panel.racks-drop-over {
+    border-color: var(--color-system);
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.28), 0 14px 36px var(--bar-shadow);
+}
+
+.racks-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--editor-toolbar-text);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+.racks-header:active {
+    cursor: grabbing;
+}
+
+.racks-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    border-bottom: 1px solid var(--tray-border);
+    padding-bottom: 6px;
+}
+
+.racks-toolbar-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-dim);
+    text-transform: uppercase;
+    margin-right: 2px;
+}
+
+.racks-toolbar-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--tray-border);
+    margin: 0 3px;
+}
+
+.racks-pill-btn {
+    padding: 2px 7px;
+    font-size: 10px;
+    border-radius: 4px;
+    background: var(--editor-btn-bg);
+    border: 1px solid var(--editor-btn-border);
+    color: var(--editor-btn-text);
+    cursor: pointer;
+    font-family: var(--main-font);
+    line-height: 1.4;
+}
+
+.racks-pill-btn:hover {
+    border-color: var(--color-system);
+}
+
+.racks-pill-btn.is-active {
+    border-color: var(--color-system);
+    background: rgba(52, 211, 153, 0.18);
+    color: var(--color-system);
+    font-weight: 600;
+}
+
+.racks-pill-btn.is-queued {
+    border-color: #fbbf24;
+    background: rgba(251, 191, 36, 0.18);
+    color: #fbbf24;
+    font-weight: 600;
+}
+
+.racks-pill-btn.is-danger {
+    border-color: #f87171;
+    background: rgba(248, 113, 113, 0.16);
+    color: #f87171;
+    font-weight: 600;
+}
+
+.racks-pill-btn.is-accent {
+    border-color: var(--color-system);
+    color: var(--color-system);
+    font-weight: 600;
+}
+
+.racks-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+    align-content: start;
+    gap: 8px;
+    padding-right: 2px;
+}
+
+.racks-empty {
+    grid-column: 1 / -1;
+    border: 1px dashed var(--tray-border);
+    border-radius: 6px;
+    padding: 18px 14px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--color-dim);
+    line-height: 1.6;
+}
+
+.racks-empty code {
+    color: var(--color-system);
+}
+
+.rack-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(148, 163, 184, 0.06);
+    border: 1px solid var(--tray-border);
+    border-radius: 6px;
+    padding: 8px;
+    min-width: 0;
+}
+
+.rack-card.is-muted {
+    opacity: 0.72;
+    border-color: rgba(248, 113, 113, 0.45);
+}
+
+.rack-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.rack-card-title {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--editor-toolbar-text);
+}
+
+.rack-id-badge {
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(52, 211, 153, 0.16);
+    color: var(--color-system);
+    flex-shrink: 0;
+}
+
+.rack-name-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rack-meta-pill {
+    font-size: 9px;
+    color: var(--color-dim);
+    background: rgba(148, 163, 184, 0.14);
+    padding: 1px 5px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+.rack-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.rack-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.rack-row-label {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--color-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    min-width: 36px;
+    flex-shrink: 0;
+}
+
+.rack-gain-slider {
+    flex: 1 1 90px;
+    min-width: 70px;
+    height: 4px;
+    accent-color: var(--color-system);
+    cursor: pointer;
+}
+
+.rack-gain-readout {
+    font-size: 10px;
+    color: var(--editor-btn-text);
+    min-width: 48px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.rack-pads-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    flex: 1 1 auto;
+}
+
+.rack-pat-pad {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    font-size: 10px;
+    border-radius: 4px;
+    background: var(--editor-btn-bg);
+    border: 1px solid var(--editor-btn-border);
+    color: var(--editor-btn-text);
+    cursor: pointer;
+    font-family: var(--main-font);
+}
+
+.rack-pat-pad.is-active {
+    border-color: var(--color-system);
+    background: rgba(52, 211, 153, 0.16);
+    color: var(--color-system);
+    font-weight: 600;
+}
+
+.rack-pat-pad.is-queued {
+    border-color: #fbbf24;
+    background: rgba(251, 191, 36, 0.16);
+    color: #fbbf24;
+    font-weight: 600;
+}
+
+.rack-pat-pad.is-stopping {
+    border-color: #f87171;
+    background: rgba(248, 113, 113, 0.16);
+    color: #f87171;
+    font-weight: 600;
+}
+
+.rack-pat-state {
+    font-size: 8px;
+    opacity: 0.85;
+}
+
+.racks-footer-hint {
+    font-size: 9px;
+    color: var(--color-dim);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid var(--tray-border);
+    padding-top: 4px;
+}
+
 #seq-panel {
     position: fixed;
     right: 16px;
@@ -1510,6 +1805,38 @@ Type <span class="system">'-help'</span> for basic things.</div>
                 <div id="attached-files-list" class="attached-files-container"></div>
             </div>
 
+            <div id="racks-panel" aria-label="6.1 Modular Racks">
+                <div class="racks-header">
+                    <span id="racks-panel-title">RACKS (0)</span>
+                    <div class="scope-actions">
+                        <button id="racks-load-btn" class="editor-btn" title="Load a local .sk rack file">+ LOAD .SK</button>
+                        <button id="racks-refresh-btn" class="editor-btn" title="Sync rack state">SYNC</button>
+                        <button id="racks-close-btn" class="editor-btn" title="Close racks panel">&times;</button>
+                    </div>
+                </div>
+                <input type="file" id="racks-file-input" accept=".sk,.zip" style="display:none">
+                <div class="racks-toolbar">
+                    <span class="racks-toolbar-label">Song</span>
+                    <button type="button" class="racks-pill-btn rack-song-btn" data-song-step="0" title="Cue Song Step 0 at downbeat (Shift+click for immediate)">S0</button>
+                    <button type="button" class="racks-pill-btn rack-song-btn" data-song-step="1" title="Cue Song Step 1 at downbeat (Shift+click for immediate)">S1</button>
+                    <button type="button" class="racks-pill-btn rack-song-btn" data-song-step="2" title="Cue Song Step 2 at downbeat (Shift+click for immediate)">S2</button>
+                    <button type="button" class="racks-pill-btn rack-song-btn" data-song-step="3" title="Cue Song Step 3 at downbeat (Shift+click for immediate)">S3</button>
+                    <button type="button" id="racks-song-stop-btn" class="racks-pill-btn" title="Stop Song Conductor">STOP</button>
+                    <span class="racks-toolbar-sep"></span>
+                    <span class="racks-toolbar-label">Demo</span>
+                    <button type="button" id="racks-demo-jam-btn" class="racks-pill-btn is-accent" title="Load 4-rack plug-and-play demo session (909 + Acid + Pad + Polymetric Arp)">4-Rack Jam</button>
+                    <button type="button" class="racks-pill-btn rack-demo-single-btn" data-rack-file="909_kit.sk" title="Add 909 Kit rack">+ 909</button>
+                    <button type="button" class="racks-pill-btn rack-demo-single-btn" data-rack-file="acid_bass.sk" title="Add Acid Bass rack">+ Bass</button>
+                    <button type="button" class="racks-pill-btn rack-demo-single-btn" data-rack-file="poly_pad.sk" title="Add Poly Pad rack">+ Pad</button>
+                    <button type="button" class="racks-pill-btn rack-demo-single-btn" data-rack-file="polymetric_arp.sk" title="Add Polymetric Arp rack">+ Arp</button>
+                </div>
+                <div id="racks-body" class="racks-body"></div>
+                <div class="racks-footer-hint">
+                    <span>Click scene = downbeat cue &middot; Shift+click = instant</span>
+                    <span id="racks-status-hint">Drop .sk rack files here</span>
+                </div>
+            </div>
+
             <div id="seq-panel" aria-label="Scenes and Patterns">
                 <div class="seq-header">
                     <span id="seq-panel-title">SCENES &amp; PATTERNS</span>
@@ -1550,13 +1877,14 @@ Type <span class="system">'-help'</span> for basic things.</div>
             </div>
 
             <div class="status-bar">
-                <span id="engine-left">skred-web <span class="app-hash">1f56cb6</span> (<span class="skred-version">6.1.4</span>)</span>
+                <span id="engine-left">skred-web <span class="app-hash">1f56cb6</span> (<span class="skred-version">6.1.5</span>)</span>
                 <span id="engine-center">log 0</span>
                 <span id="engine-right">
                     <span id="engine-status" title="Click to start/restart audio">AUDIO OFF</span>
                     <button id="panic-toggle" title="Silence all voices immediately (-panic)" aria-label="Panic silence all">Panic</button>
                     <button id="save-setup-btn" title="Save full session via GS> and download .zip" aria-label="Save setup zip">Save</button>
                     <button id="theme-toggle" title="Toggle Light / Dark theme" aria-label="Toggle theme">Theme</button>
+                    <button id="racks-toggle" title="6.1 Modular Racks &amp; Song Conductor" aria-label="Modular Racks">Racks</button>
                     <button id="seq-toggle" title="Live Scenes &amp; Patterns Grid" aria-label="Live Scenes and Patterns">Grid</button>
                     <button id="scope-toggle" title="Oscilloscope / XY Scope" aria-label="Oscilloscope">Scope</button>
                     <button id="ai-toggle" style="display:none" title="AI Copilot" aria-label="AI Copilot">AI</button>
@@ -1575,8 +1903,8 @@ Type <span class="system">'-help'</span> for basic things.</div>
         if (typeof setSkredVersionFromWasm === "function") setSkredVersionFromWasm();
       };
     </script>
-    <script src="skode_commands.js?v=6.1.4"></script>
-    <script src="skred_api.js?v=6.1.4"></script>
+    <script src="skode_commands.js?v=6.1.5"></script>
+    <script src="skred_api.js?v=6.1.5"></script>
 
 <script>
 var bufsize = 256;
@@ -2126,8 +2454,8 @@ async function initAudioWorklet() {
             updateAudioStatus();
         });
 
-        await workletAudioContext.audioWorklet.addModule("skred_worklet_processor.js?v=6.1.4");
-        const resp = await fetch("skred_worklet_engine.wasm?v=6.1.4");
+        await workletAudioContext.audioWorklet.addModule("skred_worklet_processor.js?v=6.1.5");
+        const resp = await fetch("skred_worklet_engine.wasm?v=6.1.5");
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const wasmBinary = await resp.arrayBuffer();
 
@@ -2157,7 +2485,7 @@ async function initAudioWorklet() {
                 useWorklet = true;
                 running = 1;
                 updateAudioStatus();
-                setSkredVersion(data.version || "6.1.4");
+                setSkredVersion(data.version || "6.1.5");
                 workletNode.port.postMessage({ type: "cmd", text: "limit 1 -1" });
                 workletNode.port.postMessage({ type: "features" });
                 if (typeof scheduleSeqSnapshot === "function") scheduleSeqSnapshot(250);
@@ -3334,7 +3662,7 @@ function sendSkredCommand(cmd) {
     }
     const shouldRefreshSeq = (
         cmd.includes('\n') ||
-        /\/ls|GS<|%z|\breset\b|\bscene_|\byt\b|\byl\b|\bZ[01!]|\bz[01q]/i.test(cmd)
+        /\/ls|GS<|%z|\breset\b|\bscene_|\byt\b|\byl\b|\bZ[01!]|\bz[01q]|\brack\b|rack\/|\bctr\b|ctr\/|\bsong\/|\bload\b/i.test(cmd)
     );
     if ((useWorklet || workletReady || (!workletFailed && workletNode)) && workletNode) {
         workletNode.port.postMessage({ type: 'cmd', text: cmd });
@@ -3348,6 +3676,9 @@ function sendSkredCommand(cmd) {
     if (log !== "") {
         printToTerminal(log, 'info');
         if (typeof aiCaptureLog === "function") aiCaptureLog(log);
+    }
+    if (shouldRefreshSeq && typeof scheduleSeqSnapshot === 'function') {
+        scheduleSeqSnapshot(120);
     }
     return true;
 }
@@ -3699,16 +4030,34 @@ document.addEventListener('click', (e) => {
     if (e.target.closest('#editor-pane')) return;
     if (e.target.closest('#split-divider')) return;
     if (e.target.closest('#attached-files-tray')) return;
+    if (e.target.closest('#racks-panel')) return;
+    if (e.target.closest('#seq-panel')) return;
     if (e.target.closest('button')) return;
     if (e.target.closest('input')) return;
     if (e.target.closest('textarea')) return;
     cmdInput.focus();
 });
 
+function ensureFsParentDirs(fs, path) {
+    if (!fs || !fs.mkdir || !path || !path.includes('/')) return;
+    const clean = path.replace(/^\/+/, '');
+    const parts = clean.split('/');
+    parts.pop();
+    let cur = '';
+    for (const part of parts) {
+        if (!part) continue;
+        cur += '/' + part;
+        try { fs.mkdir(cur); } catch (e) {}
+    }
+}
+
 function writeVirtualFile(name, bytes, followUpCmd) {
     const fs = window.FS || (typeof Module !== "undefined" ? Module.FS : null);
     if (fs && fs.writeFile) {
-        try { fs.writeFile(name, bytes); } catch (e) {}
+        try {
+            ensureFsParentDirs(fs, name);
+            fs.writeFile(name, bytes);
+        } catch (e) {}
     }
     if ((useWorklet || workletReady || (!workletFailed && workletNode)) && workletNode) {
         const msg = { type: "file", path: name, data: bytes };
@@ -5548,9 +5897,121 @@ function scheduleSeqSnapshot(delayMs = 180) {
     }, delayMs);
 }
 
+const liveRacksState = {
+    open: false,
+    racks: [],
+    songActive: -1,
+    activeSliderRackId: null,
+    loading: false,
+    pollTimer: null
+};
+
+function buildMainThreadSeqSnapshot() {
+    if (typeof Module === "undefined" || !Module) return null;
+    const m = Module;
+    const activeScene = (typeof m._skred_scene_active === "function") ? m._skred_scene_active() : -1;
+    const queuedScene = (typeof m._skred_scene_queued === "function") ? m._skred_scene_queued() : -1;
+    const scenes = [];
+    const patterns = [];
+    for (let s = 0; s < 64; s++) {
+        let title = "";
+        if (typeof m._skred_scene_title === "function") {
+            const ptr = m._skred_scene_title(s);
+            title = ptr && typeof m.UTF8ToString === "function" ? m.UTF8ToString(ptr) : "";
+        }
+        if (title || s === activeScene || s === queuedScene) scenes.push({ id: s, title });
+    }
+    for (let p = 0; p < 64; p++) {
+        const steps = (typeof m._skred_pattern_step_count === "function") ? m._skred_pattern_step_count(p) : 0;
+        const state = (typeof m._skred_pattern_state === "function") ? m._skred_pattern_state(p) : 0;
+        const queued = (typeof m._skred_pattern_queued === "function") ? m._skred_pattern_queued(p) : 0;
+        const muted = (typeof m._skred_pattern_muted === "function") ? m._skred_pattern_muted(p) : 0;
+        let title = "";
+        if (typeof m._skred_pattern_title === "function") {
+            const ptr = m._skred_pattern_title(p);
+            title = ptr && typeof m.UTF8ToString === "function" ? m.UTF8ToString(ptr) : "";
+        }
+        if (steps > 0 || state > 0 || queued > 0 || title) {
+            patterns.push({ id: p, steps, state, queued, muted, title });
+        }
+    }
+    const racks = [];
+    let songActive = -1;
+    if (typeof m._skred_song_active === "function") {
+        songActive = m._skred_song_active();
+    }
+    if (typeof m._skred_container_list === "function" &&
+        typeof m._skred_container_snapshot_by_id === "function" &&
+        typeof m._malloc === "function" && m.HEAPU8) {
+        const idsPtr = m._malloc(32 * 4);
+        const infoPtr = m._malloc(128);
+        const pInfoPtr = m._malloc(128);
+        if (idsPtr && infoPtr && pInfoPtr) {
+            const nRacks = m._skred_container_list(idsPtr, 32);
+            for (let i = 0; i < nRacks; i++) {
+                const dvIds = new DataView(m.HEAPU8.buffer, idsPtr, 32 * 4);
+                const cid = dvIds.getInt32(i * 4, true);
+                if (m._skred_container_snapshot_by_id(cid, infoPtr) === 0) {
+                    const dv = new DataView(m.HEAPU8.buffer, infoPtr, 72);
+                    const rack = {
+                        id: dv.getInt16(0, true),
+                        generation: dv.getUint32(4, true),
+                        state: dv.getInt32(8, true),
+                        name: m.UTF8ToString(infoPtr + 12, 32),
+                        voiceLimit: dv.getUint16(44, true),
+                        patternLimit: dv.getUint16(46, true),
+                        gainDb: dv.getFloat32(48, true),
+                        muted: dv.getInt32(52, true) !== 0,
+                        rateScale: dv.getFloat32(56, true),
+                        trackId: dv.getInt32(60, true),
+                        activeScene: dv.getInt32(64, true),
+                        pendingScene: dv.getInt32(68, true),
+                        patterns: []
+                    };
+                    if (typeof m._skred_container_pattern_snapshot === "function") {
+                        const pLim = Math.min(rack.patternLimit || 0, 32);
+                        for (let vp = 0; vp < pLim; vp++) {
+                            if (m._skred_container_pattern_snapshot(cid, vp, pInfoPtr) === 0) {
+                                const pdv = new DataView(m.HEAPU8.buffer, pInfoPtr, 100);
+                                const pState = pdv.getInt32(4, true);
+                                const pQueued = pdv.getInt32(8, true);
+                                const pMuted = pdv.getInt32(12, true) !== 0;
+                                const pSteps = pdv.getInt32(16, true);
+                                const pTitle = m.UTF8ToString(pInfoPtr + 36, 64);
+                                if (pSteps > 0 || pState > 0 || pQueued > 0 || pTitle) {
+                                    rack.patterns.push({
+                                        id: vp,
+                                        physId: pdv.getInt16(2, true),
+                                        state: pState,
+                                        queued: pQueued,
+                                        muted: pMuted,
+                                        steps: pSteps,
+                                        pointer: pdv.getInt32(20, true),
+                                        title: pTitle
+                                    });
+                                }
+                            }
+                        }
+                    }
+                    racks.push(rack);
+                }
+            }
+        }
+        if (idsPtr) m._free(idsPtr);
+        if (infoPtr) m._free(infoPtr);
+        if (pInfoPtr) m._free(pInfoPtr);
+    }
+    return { activeScene, queuedScene, scenes, patterns, racks, songActive };
+}
+
 function requestSeqSnapshot() {
     if (workletNode) {
         workletNode.port.postMessage({ type: "seq_snapshot" });
+        return;
+    }
+    if (running) {
+        const snap = buildMainThreadSeqSnapshot();
+        if (snap) handleSeqSnapshot(snap);
     }
 }
 
@@ -5570,8 +6031,16 @@ function handleSeqSnapshot(snap) {
             title: pat.title || ''
         });
     }
+    if (Array.isArray(snap.racks)) {
+        liveRacksState.racks = snap.racks;
+    }
+    if (typeof snap.songActive === "number") {
+        liveRacksState.songActive = snap.songActive;
+    }
     updateSeqCenterBadge();
+    if (typeof updateRacksBadge === "function") updateRacksBadge();
     if (liveSeqState.open) renderSeqPanel();
+    if (liveRacksState.open && typeof renderRacksPanel === "function") renderRacksPanel();
 }
 
 function handleControlEvents(events) {
@@ -5657,6 +6126,525 @@ function handleControlEvents(events) {
     if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(false); });
     if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.stopPropagation(); requestSeqSnapshot(); });
 
+    if (panel && hdr) {
+        let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+        hdr.addEventListener('pointerdown', (e) => {
+            if (e.target && e.target.closest('button')) return;
+            const r = panel.getBoundingClientRect();
+            dragging = true; sx = e.clientX; sy = e.clientY; sl = r.left; st = r.top;
+            panel.style.left = sl + 'px'; panel.style.top = st + 'px'; panel.style.right = 'auto';
+            hdr.setPointerCapture(e.pointerId);
+        });
+        hdr.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            panel.style.left = Math.min(Math.max(0, window.innerWidth - panel.offsetWidth), Math.max(0, sl + e.clientX - sx)) + 'px';
+            panel.style.top = Math.min(Math.max(0, window.innerHeight - panel.offsetHeight), Math.max(0, st + e.clientY - sy)) + 'px';
+        });
+        const end = (e) => { if (!dragging) return; dragging = false; try { hdr.releasePointerCapture(e.pointerId); } catch (_) {} };
+        hdr.addEventListener('pointerup', end);
+        hdr.addEventListener('pointercancel', end);
+    }
+})();
+
+const DEMO_RACKS_BASE = 'https://raw.githubusercontent.com/octetta/sk3/main/demos/racks/';
+const RACK_RATE_PRESETS = [0.5, 1, 1.5, 2];
+
+function formatRackDb(val) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return '0.0 dB';
+    return (n >= 0 ? '+' : '') + n.toFixed(1) + ' dB';
+}
+
+function setRacksStatusHint(msg) {
+    const el = document.getElementById('racks-status-hint');
+    if (el) el.textContent = msg || 'Drop .sk rack files here';
+}
+
+function updateRacksBadge() {
+    const n = liveRacksState.racks ? liveRacksState.racks.length : 0;
+    const toggleBtn = document.getElementById('racks-toggle');
+    if (toggleBtn) toggleBtn.textContent = n > 0 ? `Racks:${n}` : 'Racks';
+    const titleEl = document.getElementById('racks-panel-title');
+    if (titleEl) {
+        const songTxt = liveRacksState.songActive >= 0 ? ` · SONG S${liveRacksState.songActive}` : '';
+        titleEl.textContent = `RACKS (${n})${songTxt}`;
+    }
+}
+
+function sendRackAction(payload) {
+    if (typeof unlockAudio === 'function') unlockAudio();
+    if (workletAudioContext && workletAudioContext.state === 'suspended') {
+        workletAudioContext.resume().catch(() => {});
+    }
+    if (!ensureBooted()) return false;
+    if ((useWorklet || workletReady || (!workletFailed && workletNode)) && workletNode) {
+        workletNode.port.postMessage(Object.assign({ type: 'rack_action' }, payload));
+        return true;
+    }
+    const m = typeof Module !== 'undefined' ? Module : null;
+    if (!m) return false;
+    const a = payload.action;
+    try {
+        if (a === 'gain' && typeof m._skred_container_set_gain === 'function') {
+            m._skred_container_set_gain(payload.id | 0, Number(payload.value) || 0);
+        } else if (a === 'mute' && typeof m._skred_container_set_mute === 'function') {
+            m._skred_container_set_mute(payload.id | 0, payload.value ? 1 : 0);
+        } else if (a === 'rate' && typeof m._skred_container_set_rate === 'function') {
+            m._skred_container_set_rate(payload.id | 0, Number(payload.value) || 1);
+        } else if (a === 'track' && typeof m._skred_container_set_track === 'function') {
+            m._skred_container_set_track(payload.id | 0, payload.value | 0);
+        } else if (a === 'scene' && typeof m._skred_container_cue_scene === 'function') {
+            m._skred_container_cue_scene(payload.id | 0, payload.scene | 0, payload.immediate ? 1 : 0);
+        } else if (a === 'pattern' && typeof m._skred_container_cue_pattern === 'function') {
+            m._skred_container_cue_pattern(payload.id | 0, payload.pattern | 0, payload.state | 0);
+        } else if (a === 'unload' && typeof m._skred_container_unload === 'function') {
+            m._skred_container_unload(payload.id | 0);
+        } else if (a === 'song_cue' && typeof m._skred_song_cue === 'function') {
+            m._skred_song_cue(payload.step | 0, payload.immediate ? 1 : 0);
+        } else if (a === 'song_stop' && typeof m._skred_song_stop === 'function') {
+            m._skred_song_stop();
+        }
+    } catch (err) {
+        console.warn('[Racks] main-thread action error:', err);
+    }
+    if (payload.refresh !== false) requestSeqSnapshot();
+    return true;
+}
+
+function nextFreeRackSlot() {
+    const used = new Set((liveRacksState.racks || []).map(r => r.id));
+    for (let i = 0; i < 16; i++) {
+        if (!used.has(i)) return i;
+    }
+    return 0;
+}
+
+function renderRacksPanel() {
+    updateRacksBadge();
+    document.querySelectorAll('.rack-song-btn').forEach(btn => {
+        const step = Number(btn.dataset.songStep);
+        btn.classList.toggle('is-active', step === liveRacksState.songActive);
+    });
+    const stopBtn = document.getElementById('racks-song-stop-btn');
+    if (stopBtn) stopBtn.classList.toggle('is-danger', liveRacksState.songActive >= 0);
+
+    if (liveRacksState.activeSliderRackId !== null) return;
+
+    const body = document.getElementById('racks-body');
+    if (!body) return;
+    body.innerHTML = '';
+
+    const racks = (liveRacksState.racks || []).slice().sort((a, b) => a.id - b.id);
+    if (racks.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'racks-empty';
+        empty.innerHTML = 'No instrument racks loaded yet.<br>Click <strong>4-Rack Jam</strong> above, drop a <code>.sk</code> file here, or run <code>[my_rack.sk] rack/load 0</code>.';
+        body.appendChild(empty);
+        return;
+    }
+
+    for (const rack of racks) {
+        const card = document.createElement('div');
+        card.className = 'rack-card' + (rack.muted ? ' is-muted' : '');
+
+        // Header
+        const hdr = document.createElement('div');
+        hdr.className = 'rack-card-header';
+
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'rack-card-title';
+        const idBadge = document.createElement('span');
+        idBadge.className = 'rack-id-badge';
+        idBadge.textContent = '#' + rack.id;
+        const nameEl = document.createElement('span');
+        nameEl.className = 'rack-name-text';
+        nameEl.textContent = rack.name || ('rack_' + rack.id);
+        nameEl.title = nameEl.textContent;
+        const metaEl = document.createElement('span');
+        metaEl.className = 'rack-meta-pill';
+        metaEl.textContent = `${rack.voiceLimit}v · ${rack.patternLimit}p`;
+        titleWrap.appendChild(idBadge);
+        titleWrap.appendChild(nameEl);
+        titleWrap.appendChild(metaEl);
+
+        const actions = document.createElement('div');
+        actions.className = 'rack-card-actions';
+
+        const enterBtn = document.createElement('button');
+        enterBtn.type = 'button';
+        enterBtn.className = 'racks-pill-btn';
+        enterBtn.textContent = 'Enter';
+        enterBtn.title = `Switch terminal context into rack ${rack.id} (rack ${rack.id})`;
+        enterBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sendSkredCommand(`rack ${rack.id}`);
+            printToTerminal(`Entered rack ${rack.id} [${rack.name || rack.id}] — type "rack -" to return to global`, 'system');
+        });
+
+        const unloadBtn = document.createElement('button');
+        unloadBtn.type = 'button';
+        unloadBtn.className = 'racks-pill-btn';
+        unloadBtn.textContent = '×';
+        unloadBtn.title = `Unload rack ${rack.id}`;
+        unloadBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sendRackAction({ action: 'unload', id: rack.id });
+        });
+
+        actions.appendChild(enterBtn);
+        actions.appendChild(unloadBtn);
+        hdr.appendChild(titleWrap);
+        hdr.appendChild(actions);
+        card.appendChild(hdr);
+
+        // Gain + Mute row
+        const gainRow = document.createElement('div');
+        gainRow.className = 'rack-row';
+        const gainLbl = document.createElement('span');
+        gainLbl.className = 'rack-row-label';
+        gainLbl.textContent = 'Gain';
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.className = 'rack-gain-slider';
+        slider.min = '-24';
+        slider.max = '6';
+        slider.step = '0.5';
+        const clampedGain = Math.max(-24, Math.min(6, Number(rack.gainDb) || 0));
+        slider.value = String(clampedGain);
+        slider.setAttribute('aria-label', `Rack ${rack.id} gain dB`);
+
+        const dbReadout = document.createElement('span');
+        dbReadout.className = 'rack-gain-readout';
+        dbReadout.textContent = formatRackDb(clampedGain);
+
+        let rafPending = false;
+        slider.addEventListener('pointerdown', () => {
+            liveRacksState.activeSliderRackId = rack.id;
+        });
+        const finishSlide = () => {
+            if (liveRacksState.activeSliderRackId === rack.id) {
+                liveRacksState.activeSliderRackId = null;
+            }
+            sendRackAction({ action: 'gain', id: rack.id, value: Number(slider.value), refresh: true });
+        };
+        slider.addEventListener('pointerup', finishSlide);
+        slider.addEventListener('pointercancel', finishSlide);
+        slider.addEventListener('change', finishSlide);
+        slider.addEventListener('input', () => {
+            const val = Number(slider.value);
+            dbReadout.textContent = formatRackDb(val);
+            if (rafPending) return;
+            rafPending = true;
+            requestAnimationFrame(() => {
+                rafPending = false;
+                sendRackAction({ action: 'gain', id: rack.id, value: Number(slider.value), refresh: false });
+            });
+        });
+
+        const muteBtn = document.createElement('button');
+        muteBtn.type = 'button';
+        muteBtn.className = 'racks-pill-btn' + (rack.muted ? ' is-danger' : '');
+        muteBtn.textContent = rack.muted ? 'MUTED' : 'MUTE';
+        muteBtn.title = rack.muted ? `Unmute rack ${rack.id}` : `Mute rack ${rack.id}`;
+        muteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sendRackAction({ action: 'mute', id: rack.id, value: rack.muted ? 0 : 1 });
+        });
+
+        gainRow.appendChild(gainLbl);
+        gainRow.appendChild(slider);
+        gainRow.appendChild(dbReadout);
+        gainRow.appendChild(muteBtn);
+        card.appendChild(gainRow);
+
+        // Rate row
+        const rateRow = document.createElement('div');
+        rateRow.className = 'rack-row';
+        const rateLbl = document.createElement('span');
+        rateLbl.className = 'rack-row-label';
+        rateLbl.textContent = 'Rate';
+        const rateWrap = document.createElement('div');
+        rateWrap.className = 'rack-pads-wrap';
+        const curRate = Number(rack.rateScale) || 1;
+        for (const preset of RACK_RATE_PRESETS) {
+            const rBtn = document.createElement('button');
+            rBtn.type = 'button';
+            rBtn.className = 'racks-pill-btn' + (Math.abs(curRate - preset) < 0.05 ? ' is-active' : '');
+            rBtn.textContent = preset + '×';
+            rBtn.title = `Set rack ${rack.id} polymetric tempo multiplier to ${preset}x`;
+            rBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                sendRackAction({ action: 'rate', id: rack.id, value: preset });
+            });
+            rateWrap.appendChild(rBtn);
+        }
+        rateRow.appendChild(rateLbl);
+        rateRow.appendChild(rateWrap);
+        card.appendChild(rateRow);
+
+        // Scenes row
+        const sceneRow = document.createElement('div');
+        sceneRow.className = 'rack-row';
+        const sceneLbl = document.createElement('span');
+        sceneLbl.className = 'rack-row-label';
+        sceneLbl.textContent = 'Scene';
+        const sceneWrap = document.createElement('div');
+        sceneWrap.className = 'rack-pads-wrap';
+        const maxScene = Math.min(7, Math.max(3, rack.activeScene >= 0 ? rack.activeScene : 0, rack.pendingScene >= 0 ? rack.pendingScene : 0));
+        for (let s = 0; s <= maxScene; s++) {
+            const isAct = (s === rack.activeScene);
+            const isPend = (!isAct && s === rack.pendingScene);
+            const sBtn = document.createElement('button');
+            sBtn.type = 'button';
+            sBtn.className = 'racks-pill-btn' + (isAct ? ' is-active' : (isPend ? ' is-queued' : ''));
+            sBtn.textContent = 'S' + s;
+            sBtn.title = `Rack ${rack.id} Scene ${s}: click = downbeat cue, Shift+click = immediate`;
+            sBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                sendRackAction({ action: 'scene', id: rack.id, scene: s, immediate: e.shiftKey ? 1 : 0 });
+            });
+            sceneWrap.appendChild(sBtn);
+        }
+        sceneRow.appendChild(sceneLbl);
+        sceneRow.appendChild(sceneWrap);
+        card.appendChild(sceneRow);
+
+        // Patterns row (only if rack has patterns)
+        if (Array.isArray(rack.patterns) && rack.patterns.length > 0) {
+            const patRow = document.createElement('div');
+            patRow.className = 'rack-row';
+            const patLbl = document.createElement('span');
+            patLbl.className = 'rack-row-label';
+            patLbl.textContent = 'Pats';
+            const patWrap = document.createElement('div');
+            patWrap.className = 'rack-pads-wrap';
+            for (const pat of rack.patterns) {
+                const ui = getPatternUiState({ running: pat.state, queued: pat.queued });
+                const pBtn = document.createElement('button');
+                pBtn.type = 'button';
+                pBtn.className = 'rack-pat-pad' + (ui.cls ? ' ' + ui.cls : '');
+                const labelText = pat.title ? `p${pat.id} ${pat.title}` : `p${pat.id}`;
+                const lblSpan = document.createElement('span');
+                lblSpan.textContent = labelText;
+                const stSpan = document.createElement('span');
+                stSpan.className = 'rack-pat-state';
+                stSpan.textContent = ui.badge;
+                pBtn.appendChild(lblSpan);
+                pBtn.appendChild(stSpan);
+                pBtn.title = `Rack ${rack.id} pattern ${pat.id} (${pat.steps} steps) [${ui.badge}] — click to toggle on downbeat`;
+                pBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    let nextState;
+                    if (pat.state === 1) {
+                        nextState = (pat.queued === 2) ? -1 : 0;
+                    } else {
+                        nextState = (pat.queued === 1) ? -1 : 1;
+                    }
+                    sendRackAction({ action: 'pattern', id: rack.id, pattern: pat.id, state: nextState });
+                });
+                patWrap.appendChild(pBtn);
+            }
+            patRow.appendChild(patLbl);
+            patRow.appendChild(patWrap);
+            card.appendChild(patRow);
+        }
+
+        body.appendChild(card);
+    }
+}
+
+async function fetchDemoRackBytes(filename) {
+    const resp = await fetch(DEMO_RACKS_BASE + filename);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status} fetching ${filename}`);
+    return new Uint8Array(await resp.arrayBuffer());
+}
+
+async function loadDemoJamSession() {
+    if (liveRacksState.loading) return;
+    if (typeof unlockAudio === 'function') unlockAudio();
+    if (workletAudioContext && workletAudioContext.state === 'suspended') {
+        workletAudioContext.resume().catch(() => {});
+    }
+    if (!ensureBooted()) return;
+    liveRacksState.loading = true;
+    setRacksStatusHint('Fetching 4-Rack Jam demo...');
+    try {
+        const files = ['909_kit.sk', 'acid_bass.sk', 'poly_pad.sk', 'polymetric_arp.sk', 'jam_session.sk'];
+        const buffers = await Promise.all(files.map(f => fetchDemoRackBytes(f)));
+        for (let i = 0; i < files.length - 1; i++) {
+            writeVirtualFile('demos/racks/' + files[i], buffers[i]);
+        }
+        const runCmd = '[demos/racks/jam_session.sk] load';
+        const posted = writeVirtualFile('demos/racks/jam_session.sk', buffers[files.length - 1], runCmd);
+        if (!posted) sendSkredCommand(runCmd);
+        printToTerminal('Loaded 6.1 4-Rack Jam (909 Kit + Acid Bass + Poly Pad + Polymetric Arp)', 'system');
+        setRacksStatusHint('4-Rack Jam running');
+        scheduleSeqSnapshot(300);
+        setTimeout(requestSeqSnapshot, 900);
+    } catch (err) {
+        console.error('[Racks] demo jam load failed:', err);
+        printToTerminal('Failed to fetch 4-Rack Jam demo: ' + err.message, 'error');
+        setRacksStatusHint('Demo fetch failed');
+    } finally {
+        liveRacksState.loading = false;
+    }
+}
+
+async function loadDemoSingleRack(filename) {
+    if (liveRacksState.loading) return;
+    if (typeof unlockAudio === 'function') unlockAudio();
+    if (workletAudioContext && workletAudioContext.state === 'suspended') {
+        workletAudioContext.resume().catch(() => {});
+    }
+    if (!ensureBooted()) return;
+    liveRacksState.loading = true;
+    setRacksStatusHint('Loading ' + filename + '...');
+    try {
+        const bytes = await fetchDemoRackBytes(filename);
+        const slot = nextFreeRackSlot();
+        const vfsPath = 'demos/racks/' + filename;
+        const runCmd = `[${vfsPath}] rack/load ${slot}`;
+        const posted = writeVirtualFile(vfsPath, bytes, runCmd);
+        if (!posted) sendSkredCommand(runCmd);
+        printToTerminal(`Loaded [${vfsPath}] into rack ${slot}`, 'system');
+        setRacksStatusHint(`Loaded ${filename} -> rack ${slot}`);
+        scheduleSeqSnapshot(250);
+        setTimeout(requestSeqSnapshot, 750);
+    } catch (err) {
+        console.error('[Racks] single rack load failed:', err);
+        printToTerminal(`Failed to fetch ${filename}: ${err.message}`, 'error');
+        setRacksStatusHint('Rack fetch failed');
+    } finally {
+        liveRacksState.loading = false;
+    }
+}
+
+async function loadLocalRackFile(file) {
+    if (!file) return;
+    if (typeof unlockAudio === 'function') unlockAudio();
+    if (workletAudioContext && workletAudioContext.state === 'suspended') {
+        workletAudioContext.resume().catch(() => {});
+    }
+    if (!ensureBooted()) return;
+    try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const name = file.name;
+        if (name.toLowerCase().endsWith('.zip')) {
+            const runCmd = `[${name}] GS<`;
+            const posted = writeVirtualFile(name, bytes, runCmd);
+            if (!posted) sendSkredCommand(runCmd);
+            printToTerminal(`Loaded session archive [${name}]`, 'system');
+        } else {
+            const slot = nextFreeRackSlot();
+            const runCmd = `[${name}] rack/load ${slot}`;
+            const posted = writeVirtualFile(name, bytes, runCmd);
+            if (!posted) sendSkredCommand(runCmd);
+            printToTerminal(`Loaded [${name}] into rack ${slot}`, 'system');
+            setRacksStatusHint(`Loaded ${name} -> rack ${slot}`);
+        }
+        scheduleSeqSnapshot(250);
+        setTimeout(requestSeqSnapshot, 750);
+    } catch (err) {
+        console.error('[Racks] local file load failed:', err);
+        printToTerminal(`Failed to load ${file.name}: ${err.message}`, 'error');
+    }
+}
+
+(function initRacksPanel() {
+    const panel = document.getElementById('racks-panel');
+    const toggleBtn = document.getElementById('racks-toggle');
+    const closeBtn = document.getElementById('racks-close-btn');
+    const refreshBtn = document.getElementById('racks-refresh-btn');
+    const loadBtn = document.getElementById('racks-load-btn');
+    const fileInput = document.getElementById('racks-file-input');
+    const jamBtn = document.getElementById('racks-demo-jam-btn');
+    const songStopBtn = document.getElementById('racks-song-stop-btn');
+    const hdr = panel ? panel.querySelector('.racks-header') : null;
+
+    function startPolling() {
+        if (liveRacksState.pollTimer) return;
+        liveRacksState.pollTimer = setInterval(() => {
+            if (liveRacksState.open && liveRacksState.activeSliderRackId === null && running) {
+                requestSeqSnapshot();
+            }
+        }, 1000);
+    }
+
+    function stopPolling() {
+        if (liveRacksState.pollTimer) {
+            clearInterval(liveRacksState.pollTimer);
+            liveRacksState.pollTimer = null;
+        }
+    }
+
+    function setOpen(open) {
+        liveRacksState.open = !!open;
+        if (panel) panel.classList.toggle('racks-open', liveRacksState.open);
+        if (toggleBtn) toggleBtn.classList.toggle('active', liveRacksState.open);
+        if (liveRacksState.open) {
+            requestSeqSnapshot();
+            renderRacksPanel();
+            startPolling();
+        } else {
+            stopPolling();
+        }
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!liveRacksState.open); });
+    if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(false); });
+    if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.stopPropagation(); requestSeqSnapshot(); });
+    if (loadBtn && fileInput) {
+        loadBtn.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files && fileInput.files.length > 0) {
+                for (const f of fileInput.files) loadLocalRackFile(f);
+                fileInput.value = '';
+            }
+        });
+    }
+    if (jamBtn) jamBtn.addEventListener('click', (e) => { e.stopPropagation(); loadDemoJamSession(); });
+    if (songStopBtn) songStopBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sendRackAction({ action: 'song_stop' });
+    });
+    document.querySelectorAll('.rack-song-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const step = Number(btn.dataset.songStep) || 0;
+            sendRackAction({ action: 'song_cue', step, immediate: e.shiftKey ? 1 : 0 });
+        });
+    });
+    document.querySelectorAll('.rack-demo-single-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const f = btn.dataset.rackFile;
+            if (f) loadDemoSingleRack(f);
+        });
+    });
+
+    // Drag-and-drop .sk / .zip rack files onto the panel
+    if (panel) {
+        panel.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            panel.classList.add('racks-drop-over');
+        });
+        panel.addEventListener('dragleave', (e) => {
+            if (e.target === panel) panel.classList.remove('racks-drop-over');
+        });
+        panel.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            panel.classList.remove('racks-drop-over');
+            const files = e.dataTransfer ? e.dataTransfer.files : null;
+            if (files && files.length > 0) {
+                for (const f of files) loadLocalRackFile(f);
+            }
+        });
+    }
+
+    // Draggable header
     if (panel && hdr) {
         let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
         hdr.addEventListener('pointerdown', (e) => {
