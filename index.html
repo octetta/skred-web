@@ -4448,6 +4448,7 @@ document.querySelectorAll('.funcNum').forEach(btn => {
 
 document.addEventListener('click', (e) => {
     if (e.target.closest('#slider-bar')) return;
+    if (e.target.closest('#function-bar')) return;
     if (e.target.closest('#output')) return;
     if (e.target.closest('#editor-pane')) return;
     if (e.target.closest('#split-divider')) return;
@@ -4455,10 +4456,11 @@ document.addEventListener('click', (e) => {
     if (e.target.closest('#racks-panel')) return;
     if (e.target.closest('#seq-panel')) return;
     if (e.target.closest('#help-panel')) return;
+    if (e.target.closest('#scope-panel')) return;
     if (e.target.closest('#more-menu')) return;
-    if (e.target.closest('button')) return;
-    if (e.target.closest('input')) return;
-    if (e.target.closest('textarea')) return;
+    if (e.target.closest('#git-demo-modal')) return;
+    if (e.target.closest('#ai-copilot-drawer')) return;
+    if (e.target.closest('button, input, textarea, select, option, label, a')) return;
     cmdInput.focus();
 });
 
