@@ -6,16 +6,8 @@
     <script>
         (function() {
             try {
-                var f = localStorage.getItem('skred_font');
-                if (f === '2p' || f === 'c64') {
-                    document.documentElement.style.setProperty('--main-font', "'Press Start 2P', monospace");
-                    document.documentElement.style.setProperty('--main-font-weight', 'normal');
-                    document.documentElement.style.setProperty('--main-line-height', '1.5');
-                } else {
-                    document.documentElement.style.setProperty('--main-font', "ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace");
-                    document.documentElement.style.setProperty('--main-font-weight', '500');
-                    document.documentElement.style.setProperty('--main-line-height', '1.4');
-                }
+                var sz = localStorage.getItem('skred_text_size');
+                document.documentElement.dataset.textSize = (sz === 'large') ? 'large' : 'normal';
                 var t = localStorage.getItem('skred_theme');
                 if (t === 'light') {
                     document.documentElement.dataset.theme = 'light';
@@ -41,64 +33,81 @@ body, button, input, textarea, select {
 :root {
     --main-font: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
     --main-font-weight: 500;
-    --main-line-height: 1.4;
+    --main-line-height: 1.42;
 
-    /* Contemporary Dark Theme (Carbon Slate + Emerald/Sky) */
+    /* Dark Theme: Studio Slate & Signal Emerald */
     --page-bg: #0b0f17;
-    --term-bg: #111827;
-    --term-text: #f1f5f9;
-    --input-bg: #141b28;
+    --term-bg: #0f1521;
+    --term-text: #e8eef7;
+    --input-bg: #0d131f;
     --input-text: #f8fafc;
-    --bar-bg: #131a26;
-    --bar-border: #253044;
+    --bar-bg: #161f30;
+    --bar-border: #26334a;
     --bar-shadow: rgba(0, 0, 0, 0.55);
-    --bar-btn-text: #f1f5f9;
-    --bar-btn-border: #263248;
+    --bar-btn-text: #e2e8f0;
+    --bar-btn-border: #2b3a54;
     --bar-btn-active-bg: #10b981;
     --bar-btn-active-text: #042f2e;
-    --slider-row-border: rgba(148, 163, 184, 0.12);
-    --status-bg: #101622;
+    --slider-row-border: rgba(148, 163, 184, 0.14);
+    --status-bg: #101725;
     --status-text: #cbd5e1;
-    --status-center: #94a3b8;
+    --status-center: #8a9bb5;
     --status-audio: #34d399;
-    --status-border: #253044;
+    --status-border: #26334a;
     --slider-thumb: #34d399;
     --slider-toggle: #cbd5e1;
 
     --color-system: #34d399;
     --color-error: #f87171;
     --color-info: #38bdf8;
-    --color-dim: #94a3b8;
+    --color-warn: #f59e0b;
+    --color-dim: #8a9bb5;
 
-    --graph-bg: rgba(15, 20, 30, 0.92);
-    --graph-border: #2b384e;
+    --accent-soft: rgba(52, 211, 153, 0.13);
+    --accent-strong: rgba(52, 211, 153, 0.24);
+    --accent-border: rgba(52, 211, 153, 0.45);
+    --accent-glow: rgba(52, 211, 153, 0.35);
+
+    --scope-panel-bg: #111826;
+    --scope-panel-border: #26334a;
+    --scope-canvas-bg: #091018;
+    --scope-canvas-border: #233349;
+    --scope-header-text: #34d399;
+    --scope-chip-bg: #162032;
+    --scope-chip-hover: #1d2a42;
+    --scope-chip-border: #283852;
+    --scope-chip-text: #dbe5f4;
+    --scope-chip-id: #38bdf8;
+
+    --graph-bg: rgba(15, 21, 33, 0.94);
+    --graph-border: #2b3a54;
     --graph-edge: #38bdf8;
     --graph-edge-text: #e2e8f0;
-    --graph-edge-stroke: #0f141e;
-    --graph-node-fill: #141b28;
+    --graph-edge-stroke: #0f1521;
+    --graph-node-fill: #161f30;
     --graph-node-stroke: #38bdf8;
     --graph-root-fill: #064e3b;
     --graph-root-stroke: #34d399;
     --graph-node-text: #f8fafc;
 
-    --editor-bg: #0c111a;
+    --editor-bg: #0c111b;
     --editor-text: #e2e8f0;
-    --editor-toolbar-bg: #141b28;
+    --editor-toolbar-bg: #141c2b;
     --editor-toolbar-text: #cbd5e1;
-    --editor-border: #253044;
-    --editor-btn-bg: #1a2333;
-    --editor-btn-border: #2d3a52;
-    --editor-btn-text: #f1f5f9;
-    --divider-bg: #141b28;
-    --divider-border: #253044;
-    --divider-handle: #475569;
+    --editor-border: #26334a;
+    --editor-btn-bg: #1a2436;
+    --editor-btn-border: #2f3f5c;
+    --editor-btn-text: #eef3fa;
+    --divider-bg: #141c2b;
+    --divider-border: #26334a;
+    --divider-handle: #4b5d7a;
 
-    --tray-bg: #111824;
-    --tray-border: #253044;
-    --tray-item-bg: #192233;
-    --tray-item-border: #2d3a52;
+    --tray-bg: #131b29;
+    --tray-border: #26334a;
+    --tray-item-bg: #192336;
+    --tray-item-border: #2f3f5c;
     --tray-item-text: #e2e8f0;
-    --tray-item-hover-bg: #222e44;
+    --tray-item-hover-bg: #223049;
 
     --atari-blue: var(--term-bg);
     --atari-dark: var(--input-bg);
@@ -109,62 +118,79 @@ body, button, input, textarea, select {
 }
 
 [data-theme="light"] {
-    /* Contemporary Light Theme (Crisp Daylight + Deep Teal/Blue) */
-    --page-bg: #f8fafc;
-    --term-bg: #ffffff;
-    --term-text: #1e293b;
-    --input-bg: #f1f5f9;
-    --input-text: #0f172a;
-    --bar-bg: #f1f5f9;
-    --bar-border: #cbd5e1;
-    --bar-shadow: rgba(15, 23, 42, 0.12);
-    --bar-btn-text: #334155;
-    --bar-btn-border: #cbd5e1;
-    --bar-btn-active-bg: #0f766e;
+    /* Light Theme: Swiss Lab Paper & Deep Instrument Teal */
+    --page-bg: #eaeff5;
+    --term-bg: #fafbfd;
+    --term-text: #162032;
+    --input-bg: #ffffff;
+    --input-text: #0d1524;
+    --bar-bg: #eef2f7;
+    --bar-border: #c5d0de;
+    --bar-shadow: rgba(15, 23, 42, 0.13);
+    --bar-btn-text: #273549;
+    --bar-btn-border: #c5d0de;
+    --bar-btn-active-bg: #0d7a6f;
     --bar-btn-active-text: #ffffff;
-    --slider-row-border: rgba(15, 23, 42, 0.08);
-    --status-bg: #f1f5f9;
-    --status-text: #334155;
-    --status-center: #64748b;
-    --status-audio: #0f766e;
-    --status-border: #cbd5e1;
-    --slider-thumb: #0f766e;
-    --slider-toggle: #334155;
+    --slider-row-border: rgba(15, 23, 42, 0.09);
+    --status-bg: #eef2f7;
+    --status-text: #273549;
+    --status-center: #54657d;
+    --status-audio: #0d7a6f;
+    --status-border: #c5d0de;
+    --slider-thumb: #0d7a6f;
+    --slider-toggle: #273549;
 
-    --color-system: #0f766e;
-    --color-error: #dc2626;
-    --color-info: #0284c7;
-    --color-dim: #64748b;
+    --color-system: #0d7a6f;
+    --color-error: #c81e1e;
+    --color-info: #0369a1;
+    --color-warn: #b45309;
+    --color-dim: #54657d;
+
+    --accent-soft: rgba(13, 122, 111, 0.11);
+    --accent-strong: rgba(13, 122, 111, 0.22);
+    --accent-border: rgba(13, 122, 111, 0.48);
+    --accent-glow: rgba(13, 122, 111, 0.22);
+
+    --scope-panel-bg: #f3f6fa;
+    --scope-panel-border: #c5d0de;
+    --scope-canvas-bg: #f8fafd;
+    --scope-canvas-border: #cbd5e1;
+    --scope-header-text: #0d7a6f;
+    --scope-chip-bg: #ffffff;
+    --scope-chip-hover: #e7eef6;
+    --scope-chip-border: #cbd5e1;
+    --scope-chip-text: #162032;
+    --scope-chip-id: #0369a1;
 
     --graph-bg: rgba(248, 250, 252, 0.96);
-    --graph-border: #cbd5e1;
-    --graph-edge: #0284c7;
-    --graph-edge-text: #0f172a;
+    --graph-border: #c5d0de;
+    --graph-edge: #0369a1;
+    --graph-edge-text: #0d1524;
     --graph-edge-stroke: #ffffff;
     --graph-node-fill: #ffffff;
-    --graph-node-stroke: #0284c7;
+    --graph-node-stroke: #0369a1;
     --graph-root-fill: #ccfbf1;
-    --graph-root-stroke: #0f766e;
-    --graph-node-text: #0f172a;
+    --graph-root-stroke: #0d7a6f;
+    --graph-node-text: #0d1524;
 
     --editor-bg: #f8fafc;
-    --editor-text: #0f172a;
-    --editor-toolbar-bg: #e2e8f0;
-    --editor-toolbar-text: #0f172a;
-    --editor-border: #cbd5e1;
+    --editor-text: #0d1524;
+    --editor-toolbar-bg: #e5ebf3;
+    --editor-toolbar-text: #162032;
+    --editor-border: #c5d0de;
     --editor-btn-bg: #ffffff;
-    --editor-btn-border: #cbd5e1;
-    --editor-btn-text: #334155;
-    --divider-bg: #e2e8f0;
-    --divider-border: #cbd5e1;
+    --editor-btn-border: #bfcbe0;
+    --editor-btn-text: #1e293b;
+    --divider-bg: #e5ebf3;
+    --divider-border: #c5d0de;
     --divider-handle: #94a3b8;
 
-    --tray-bg: #f1f5f9;
-    --tray-border: #cbd5e1;
+    --tray-bg: #f3f6fa;
+    --tray-border: #c5d0de;
     --tray-item-bg: #ffffff;
-    --tray-item-border: #cbd5e1;
-    --tray-item-text: #0f172a;
-    --tray-item-hover-bg: #e2e8f0;
+    --tray-item-border: #c5d0de;
+    --tray-item-text: #162032;
+    --tray-item-hover-bg: #e5ebf3;
 
     --atari-blue: var(--term-bg);
     --atari-dark: var(--input-bg);
@@ -172,6 +198,45 @@ body, button, input, textarea, select {
     --atari-light: var(--term-text);
     --atari-rust: var(--color-error);
     --atari-grass: var(--color-info);
+}
+
+/* Text Size: Large mode */
+[data-text-size="large"] #output,
+[data-text-size="large"] .prompt,
+[data-text-size="large"] #cmdInput,
+[data-text-size="large"] #code-editor {
+    font-size: 16px;
+}
+
+[data-text-size="large"] .status-bar {
+    font-size: 12px;
+}
+
+[data-text-size="large"] .editor-btn,
+[data-text-size="large"] .ctrl-tab-btn,
+[data-text-size="large"] .slider-play-label,
+[data-text-size="large"] .slider-play-val,
+[data-text-size="large"] .pad-lbl,
+[data-text-size="large"] .wave-chip,
+[data-text-size="large"] .step-cell-txt,
+[data-text-size="large"] .help-row,
+[data-text-size="large"] .racks-pill-btn,
+[data-text-size="large"] .rack-pat-pad,
+[data-text-size="large"] .more-menu-item {
+    font-size: 12px;
+}
+
+[data-text-size="large"] #step-ed-input,
+[data-text-size="large"] #help-search-input {
+    font-size: 13px;
+}
+
+[data-text-size="large"] .step-cell {
+    min-height: 52px;
+}
+
+[data-text-size="large"] .pad-btn {
+    min-height: 62px;
 }
 
 body {
@@ -319,7 +384,7 @@ body {
 .ctrl-tab-btn.active {
     color: var(--color-system);
     border-color: var(--color-system);
-    background: rgba(57, 255, 20, 0.08);
+    background: var(--accent-soft);
 }
 
 .ctrl-body {
@@ -456,8 +521,8 @@ body {
 
 .pad-btn.pad-bound {
     color: var(--input-text);
-    border-color: rgba(57, 255, 20, 0.35);
-    background: rgba(57, 255, 20, 0.06);
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
 }
 
 .pad-btn:hover {
@@ -959,9 +1024,9 @@ body {
     }
 
     #scope-panel.scope-drag-over {
-    border-color: #39ff14;
-    box-shadow: 0 0 0 2px rgba(57, 255, 20, 0.35), 0 12px 30px rgba(0, 0, 0, 0.75);
-}
+        border-color: var(--color-system);
+        box-shadow: 0 0 0 2px var(--accent-glow), 0 12px 30px var(--bar-shadow);
+    }
 
 #scope-panel.scope-waves-mode {
         top: 6px !important;
@@ -1417,12 +1482,12 @@ body {
     max-height: calc(100vh - 70px);
     resize: both;
     overflow: hidden;
-    background: #0d1410;
-    border: 1px solid #2b4734;
+    background: var(--scope-panel-bg);
+    border: 1px solid var(--scope-panel-border);
     border-radius: 8px;
     padding: 8px;
     z-index: 1200;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow: 0 12px 30px var(--bar-shadow);
     display: none;
 }
 
@@ -1791,22 +1856,22 @@ body {
 
 .racks-pill-btn.is-active {
     border-color: var(--color-system);
-    background: rgba(52, 211, 153, 0.18);
+    background: var(--accent-soft);
     color: var(--color-system);
     font-weight: 600;
 }
 
 .racks-pill-btn.is-queued {
-    border-color: #fbbf24;
-    background: rgba(251, 191, 36, 0.18);
-    color: #fbbf24;
+    border-color: var(--color-warn);
+    background: rgba(245, 158, 11, 0.16);
+    color: var(--color-warn);
     font-weight: 600;
 }
 
 .racks-pill-btn.is-danger {
-    border-color: #f87171;
-    background: rgba(248, 113, 113, 0.16);
-    color: #f87171;
+    border-color: var(--color-error);
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--color-error);
     font-weight: 600;
 }
 
@@ -1814,6 +1879,27 @@ body {
     border-color: var(--color-system);
     color: var(--color-system);
     font-weight: 600;
+}
+
+.racks-pill-btn.has-content {
+    position: relative;
+    padding-right: 11px;
+}
+
+.racks-pill-btn.has-content::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--color-system);
+    opacity: 0.9;
+}
+
+.racks-pill-btn.is-empty-slot {
+    opacity: 0.5;
 }
 
 .racks-body {
@@ -1878,7 +1964,7 @@ body {
     font-size: 9px;
     padding: 1px 5px;
     border-radius: 3px;
-    background: rgba(52, 211, 153, 0.16);
+    background: var(--accent-soft);
     color: var(--color-system);
     flex-shrink: 0;
 }
@@ -1948,8 +2034,8 @@ body {
 .rack-pat-pad {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 6px;
+    gap: 5px;
+    padding: 3px 7px;
     font-size: 10px;
     border-radius: 4px;
     background: var(--editor-btn-bg);
@@ -1957,32 +2043,54 @@ body {
     color: var(--editor-btn-text);
     cursor: pointer;
     font-family: var(--main-font);
+    max-width: 100%;
+    min-width: 0;
+}
+
+.rack-pat-pad.is-empty-pat {
+    opacity: 0.65;
 }
 
 .rack-pat-pad.is-active {
     border-color: var(--color-system);
-    background: rgba(52, 211, 153, 0.16);
+    background: var(--accent-soft);
     color: var(--color-system);
     font-weight: 600;
 }
 
 .rack-pat-pad.is-queued {
-    border-color: #fbbf24;
-    background: rgba(251, 191, 36, 0.16);
-    color: #fbbf24;
+    border-color: var(--color-warn);
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--color-warn);
     font-weight: 600;
 }
 
 .rack-pat-pad.is-stopping {
-    border-color: #f87171;
-    background: rgba(248, 113, 113, 0.16);
-    color: #f87171;
+    border-color: var(--color-error);
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--color-error);
     font-weight: 600;
+}
+
+.rack-pat-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.rack-pat-meta {
+    font-size: 8.5px;
+    color: var(--color-dim);
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
 }
 
 .rack-pat-state {
     font-size: 8px;
+    font-weight: 700;
     opacity: 0.85;
+    flex-shrink: 0;
 }
 
 .racks-footer-hint {
@@ -1999,10 +2107,10 @@ body {
     position: fixed;
     right: 16px;
     top: 46px;
-    width: 440px;
-    height: 320px;
-    min-width: 260px;
-    min-height: 180px;
+    width: 490px;
+    height: 370px;
+    min-width: 300px;
+    min-height: 190px;
     max-width: calc(100vw - 24px);
     max-height: calc(100vh - 80px);
     resize: both;
@@ -2039,6 +2147,8 @@ body {
 }
 
 .seq-body {
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -2052,30 +2162,68 @@ body {
     color: var(--color-dim);
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .seq-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
     gap: 6px;
+}
+
+#seq-patterns-grid.seq-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
 }
 
 .seq-pad {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 7px;
     text-align: left;
-    padding: 6px 8px;
+    padding: 6px 9px;
     background: var(--editor-btn-bg);
     border: 1px solid var(--editor-btn-border);
     border-radius: 5px;
     color: var(--editor-btn-text);
     font-family: var(--main-font);
-    font-size: 10px;
+    font-size: 11px;
     cursor: pointer;
     min-width: 0;
+}
+
+.seq-pad.is-empty {
+    opacity: 0.65;
+}
+
+.seq-pad-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1.5px solid var(--color-dim);
+    background: transparent;
+    opacity: 0.55;
+}
+
+.seq-pad-dot.filled {
+    border-color: var(--color-system);
+    background: var(--color-system);
+    opacity: 0.9;
+}
+
+.seq-pad-id {
+    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--color-info);
+    background: rgba(148, 163, 184, 0.14);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-variant-numeric: tabular-nums;
 }
 
 .seq-pad-label {
@@ -2083,7 +2231,15 @@ body {
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
-    flex: 1;
+    flex: 1 1 auto;
+}
+
+.seq-pad-meta {
+    flex-shrink: 0;
+    font-size: 9.5px;
+    color: var(--color-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .seq-pad-badge {
@@ -2099,59 +2255,58 @@ body {
 
 .seq-pad.is-active {
     border-color: var(--color-system);
-    background: rgba(52, 211, 153, 0.16);
+    background: var(--accent-soft);
     color: var(--color-system);
     font-weight: 600;
 }
 
+.seq-pad.is-active .seq-pad-id {
+    background: var(--accent-soft);
+    color: var(--color-system);
+}
+
 .seq-pad.is-active .seq-pad-badge {
-    background: rgba(52, 211, 153, 0.24);
+    background: var(--accent-border);
     color: var(--color-system);
 }
 
 .seq-pad.is-queued {
-    border-color: #fbbf24;
-    background: rgba(251, 191, 36, 0.16);
-    color: #fbbf24;
+    border-color: var(--color-warn);
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--color-warn);
     font-weight: 600;
 }
 
 .seq-pad.is-queued .seq-pad-badge {
-    background: rgba(251, 191, 36, 0.25);
-    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.22);
+    color: var(--color-warn);
 }
 
 .seq-pad.is-stopping {
-    border-color: #f87171;
-    background: rgba(248, 113, 113, 0.16);
-    color: #f87171;
+    border-color: var(--color-error);
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--color-error);
     font-weight: 600;
 }
 
 .seq-pad.is-stopping .seq-pad-badge {
-    background: rgba(248, 113, 113, 0.25);
-    color: #f87171;
+    background: rgba(239, 68, 68, 0.22);
+    color: var(--color-error);
 }
 
 .seq-pad.is-paused {
-    border-color: #60a5fa;
-    background: rgba(96, 165, 250, 0.14);
-    color: #60a5fa;
+    border-color: var(--color-info);
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--color-info);
 }
 
 .seq-pad.is-paused .seq-pad-badge {
-    background: rgba(96, 165, 250, 0.22);
-    color: #60a5fa;
+    background: rgba(56, 189, 248, 0.22);
+    color: var(--color-info);
 }
 
 .seq-pad.is-muted {
     opacity: 0.48;
-}
-
-.seq-pad.is-stopping {
-    border-color: #f87171;
-    background: rgba(248, 113, 113, 0.14);
-    color: #f87171;
 }
 
 .seq-tabs {
@@ -2161,9 +2316,28 @@ body {
     padding-bottom: 6px;
 }
 
+.seq-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.seq-tab-btn .seq-tab-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-system);
+    display: none;
+}
+
+.seq-tab-btn.has-items .seq-tab-dot {
+    display: inline-block;
+}
+
 .seq-tab-btn.active {
     color: var(--color-system);
     border-color: var(--color-system);
+    background: var(--accent-soft);
 }
 
 /* Visual Pattern / Step Editor */
@@ -2273,19 +2447,19 @@ body {
 
 .step-cell.is-active {
     color: var(--input-text);
-    border-color: rgba(57, 255, 20, 0.42);
-    background: rgba(57, 255, 20, 0.09);
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
 }
 
 .step-cell.is-selected {
-    border-color: #38bdf8;
-    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.55);
+    border-color: var(--color-info);
+    box-shadow: 0 0 0 1px var(--color-info);
 }
 
 .step-cell.is-playhead {
-    border-color: #39ff14;
-    background: rgba(57, 255, 20, 0.24);
-    box-shadow: 0 0 10px rgba(57, 255, 20, 0.45);
+    border-color: var(--color-system);
+    background: var(--accent-strong);
+    box-shadow: 0 0 10px var(--accent-glow);
 }
 
 .step-cell-num {
@@ -2353,6 +2527,8 @@ body {
     display: inline-flex;
     align-items: stretch;
     gap: 2px;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .pat-edit-chip {
@@ -2388,8 +2564,8 @@ body {
 }
 
 #scope-panel.scope-drag-over {
-    border-color: #39ff14;
-    box-shadow: 0 0 0 2px rgba(57, 255, 20, 0.35), 0 12px 30px rgba(0, 0, 0, 0.75);
+    border-color: var(--color-system);
+    box-shadow: 0 0 0 2px var(--accent-glow), 0 12px 30px var(--bar-shadow);
 }
 
 #scope-panel.scope-waves-mode {
@@ -2411,8 +2587,8 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid #23402c;
+    background: var(--bar-bg);
+    border: 1px solid var(--editor-btn-border);
     border-radius: 5px;
     padding: 1px;
 }
@@ -2420,7 +2596,7 @@ body {
 .scope-mode-pill {
     background: transparent;
     border: none;
-    color: #93b8a2;
+    color: var(--color-dim);
     font-family: var(--main-font);
     font-size: 9px;
     font-weight: 600;
@@ -2430,8 +2606,8 @@ body {
 }
 
 .scope-mode-pill.active {
-    background: rgba(57, 255, 20, 0.18);
-    color: #5eead4;
+    background: var(--accent-soft);
+    color: var(--color-system);
 }
 
 #scope-waves-browser {
@@ -2441,7 +2617,7 @@ body {
     margin-top: 7px;
     flex: 1 1 auto;
     min-height: 0;
-    color: #d6ebe0;
+    color: var(--term-text);
 }
 
 #scope-panel.scope-waves-mode #scope-waves-browser {
@@ -2455,9 +2631,9 @@ body {
 }
 
 .wave-cat-btn {
-    background: #101b14;
-    border: 1px solid #243f2d;
-    color: #93b8a2;
+    background: var(--editor-btn-bg);
+    border: 1px solid var(--editor-btn-border);
+    color: var(--color-dim);
     font-family: var(--main-font);
     font-size: 9px;
     font-weight: 600;
@@ -2467,9 +2643,9 @@ body {
 }
 
 .wave-cat-btn.active {
-    background: rgba(57, 255, 20, 0.16);
-    border-color: #39ff14;
-    color: #d8ffdf;
+    background: var(--accent-soft);
+    border-color: var(--color-system);
+    color: var(--color-system);
 }
 
 .scope-waves-bar {
@@ -2483,7 +2659,7 @@ body {
 
 .scope-waves-meta {
     font-size: 10px;
-    color: #86efac;
+    color: var(--color-system);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2499,10 +2675,10 @@ body {
 
 #wave-target-voice {
     width: 40px;
-    background: #070e09;
-    border: 1px solid #2b4734;
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
     border-radius: 4px;
-    color: #e2f5e8;
+    color: var(--input-text);
     font-family: var(--main-font);
     font-size: 10px;
     padding: 2px 4px;
@@ -2511,8 +2687,8 @@ body {
 }
 
 .scope-waves-ctrl .editor-btn.active {
-    color: #39ff14;
-    border-color: #39ff14;
+    color: var(--color-system);
+    border-color: var(--color-system);
 }
 
 .scope-waves-grid {
@@ -2531,10 +2707,10 @@ body {
     align-items: center;
     gap: 5px;
     padding: 4px 6px;
-    background: #0b140e;
-    border: 1px solid #1f3627;
+    background: var(--scope-chip-bg);
+    border: 1px solid var(--scope-chip-border);
     border-radius: 5px;
-    color: #cde3d5;
+    color: var(--scope-chip-text);
     font-family: var(--main-font);
     font-size: 10px;
     cursor: pointer;
@@ -2543,18 +2719,18 @@ body {
 }
 
 .wave-chip:hover {
-    border-color: #4ade80;
-    background: #122117;
+    border-color: var(--color-system);
+    background: var(--scope-chip-hover);
 }
 
 .wave-chip.active {
-    border-color: #39ff14;
-    background: rgba(57, 255, 20, 0.14);
-    color: #ffffff;
+    border-color: var(--color-system);
+    background: var(--accent-soft);
+    color: var(--input-text);
 }
 
 .wave-chip-id {
-    color: #5eead4;
+    color: var(--scope-chip-id);
     font-weight: 700;
     font-size: 9px;
     flex-shrink: 0;
@@ -2576,7 +2752,7 @@ body {
     margin-bottom: 6px;
     font-size: 11px;
     font-weight: 600;
-    color: #5eead4;
+    color: var(--scope-header-text);
     cursor: grab;
     user-select: none;
     touch-action: none;
@@ -2596,10 +2772,9 @@ body {
     width: 100%;
     flex: 1 1 auto;
     min-height: 80px;
-    background: radial-gradient(circle at center, #08140a 0%, #030704 100%);
-    border: 1px solid #1f3b28;
+    background: var(--scope-canvas-bg);
+    border: 1px solid var(--scope-canvas-border);
     border-radius: 5px;
-    box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.85);
 }
     </style>
 
@@ -2703,7 +2878,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <button id="demos-menu-btn" class="more-menu-item" role="menuitem" title="Browse and load demos from GitHub">Load Demo...</button>
                 <div class="more-menu-sep"></div>
                 <button id="theme-toggle" class="more-menu-item" role="menuitem" title="Toggle Light / Dark theme">Theme: Light</button>
-                <button id="font-toggle-btn" class="more-menu-item" role="menuitem" title="Toggle Mono / 2P Retro font">Font: Mono / 2P</button>
+                <button id="font-toggle-btn" class="more-menu-item" role="menuitem" title="Toggle Normal / Large UI text size">Text Size: Large</button>
             </div>
 
             <div id="racks-panel" aria-label="6.1 Modular Racks">
@@ -2750,9 +2925,9 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                     </div>
                 </div>
                 <div class="seq-tabs">
-                    <button type="button" class="editor-btn seq-tab-btn active" data-view="scenes">Scenes</button>
-                    <button type="button" class="editor-btn seq-tab-btn" data-view="patterns">Patterns</button>
-                    <button type="button" class="editor-btn seq-tab-btn" data-view="both">All</button>
+                    <button type="button" class="editor-btn seq-tab-btn active" data-view="scenes"><span class="seq-tab-dot" aria-hidden="true"></span><span class="seq-tab-text">Scenes</span></button>
+                    <button type="button" class="editor-btn seq-tab-btn" data-view="patterns"><span class="seq-tab-dot" aria-hidden="true"></span><span class="seq-tab-text">Patterns</span></button>
+                    <button type="button" class="editor-btn seq-tab-btn" data-view="both"><span class="seq-tab-text">All</span></button>
                 </div>
                 <div class="seq-body">
                     <div id="seq-scenes-section">
@@ -2770,8 +2945,8 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <div class="step-ed-header">
                     <span id="step-ed-title">STEP EDITOR</span>
                     <div class="scope-actions">
-                        <label class="step-ed-len-wrap" title="Pattern length (1..256)">Len
-                            <input type="number" id="step-ed-len-input" min="1" max="256" value="16" aria-label="Pattern length">
+                        <label class="step-ed-len-wrap" title="Pattern length (1..4096)">Len
+                            <input type="number" id="step-ed-len-input" min="1" max="4096" value="16" aria-label="Pattern length">
                         </label>
                         <button type="button" id="step-ed-add1-btn" class="editor-btn" title="Append 1 rest step">+1</button>
                         <button type="button" id="step-ed-add4-btn" class="editor-btn" title="Append 4 rest steps">+4</button>
@@ -2847,7 +3022,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                     <button id="clip-toggle" style="display:none" title="Share / load code" aria-label="Share / load code">Share</button>
                     <span class="status-sep" aria-hidden="true"></span>
                     <button id="help-toggle" title="Searchable sk3 Help &amp; Command Reference (F1)" aria-label="Help Reference">?</button>
-                    <button id="more-toggle" title="Files, Save Session, Demos, Theme &amp; Font" aria-label="More options" aria-expanded="false">&hellip;</button>
+                    <button id="more-toggle" title="Files, Save Session, Demos, Theme &amp; Text Size" aria-label="More options" aria-expanded="false">&hellip;</button>
                 </span>
             </div>
         </div>
@@ -2914,7 +3089,7 @@ function usage(topic) {
   printToTerminal("-tray / -add / -del / -zip # stage files into tray or pack/mount .zip");
   printToTerminal("-cd [dir] / -pwd           # change or print virtual filesystem directory");
   printToTerminal("-clear / -reset            # clear terminal or reset engine");
-  printToTerminal("-font [2p|mono] / -dark / -light # display font & theme");
+  printToTerminal("-size [normal|large] / -dark / -light # display text size & theme");
   printToTerminal("-edit / -files / -graph    # toggle scratchpad, files tray, or voice graph");
   printToTerminal("-help [midi] / -howto midi # host commands or VMPK MIDI setup guide");
   printToTerminal("SKODE LANGUAGE HELP", 'info');
@@ -2947,20 +3122,11 @@ const sliderToggle = document.getElementById('slider-toggle');
 let commandHistory = [];
 let historyIndex = -1;
 
-function applyFont(fontKey) {
-    if (fontKey === '2p' || fontKey === 'c64') {
-        document.documentElement.style.setProperty('--main-font', "'Press Start 2P', monospace");
-        document.documentElement.style.setProperty('--main-font-weight', 'normal');
-        document.documentElement.style.setProperty('--main-line-height', '1.5');
-        try { localStorage.setItem('skred_font', '2p'); } catch (e) {}
-        return '2p';
-    } else {
-        document.documentElement.style.setProperty('--main-font', "ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace");
-        document.documentElement.style.setProperty('--main-font-weight', '500');
-        document.documentElement.style.setProperty('--main-line-height', '1.4');
-        try { localStorage.setItem('skred_font', 'mono'); } catch (e) {}
-        return 'mono';
-    }
+function applyTextSize(sizeKey) {
+    const next = (sizeKey === 'large') ? 'large' : 'normal';
+    document.documentElement.dataset.textSize = next;
+    try { localStorage.setItem('skred_text_size', next); } catch (e) {}
+    return next;
 }
 
 function applyTheme(themeKey) {
@@ -2970,6 +3136,12 @@ function applyTheme(themeKey) {
     } else {
         document.documentElement.dataset.theme = 'dark';
         try { localStorage.setItem('skred_theme', 'dark'); } catch (e) {}
+    }
+    if (typeof scopeWasSilent !== 'undefined') scopeWasSilent = false;
+    if (typeof scopeOpen !== 'undefined' && scopeOpen && typeof scopeViewMode !== 'undefined' && scopeViewMode === 'waves') {
+        const cached = (typeof wavePreviewCache !== 'undefined' && typeof waveBrowserState !== 'undefined')
+            ? wavePreviewCache.get(waveBrowserState.selectedId) : null;
+        if (typeof drawWavePreviewCanvas === 'function') drawWavePreviewCanvas(cached || null);
     }
     return document.documentElement.dataset.theme;
 }
@@ -4160,17 +4332,18 @@ function processCommand(cmd) {
             break;
         case '-':
         case '.':
+        case '-size':
+        case '.size':
         case '-font':
         case '.font':
-            const currentFont = (document.documentElement.style.getPropertyValue('--main-font') === 'monospace') ? 'mono' : '2p';
-            let targetFont = (currentFont === 'mono') ? '2p' : 'mono';
+            let targetSize = (document.documentElement.dataset.textSize === 'large') ? 'normal' : 'large';
             if (arg.length > 1) {
                 const requested = arg[1].toLowerCase();
-                if (requested === 'mono' || requested === 'monospace') targetFont = 'mono';
-                else if (requested === '2p' || requested === 'retro' || requested === 'press') targetFont = '2p';
+                if (requested === 'normal' || requested === 'small' || requested === 'default') targetSize = 'normal';
+                else if (requested === 'large' || requested === 'big') targetSize = 'large';
             }
-            applyFont(targetFont);
-            printToTerminal("Font: " + (targetFont === 'mono' ? "monospace" : "Press Start 2P"), 'system');
+            applyTextSize(targetSize);
+            printToTerminal("Text size: " + targetSize, 'system');
             break;
         case '-dark':
         case '.dark':
@@ -6856,13 +7029,45 @@ function updateScopeTitle() {
     }
 }
 
+function getScopeThemeColors() {
+    if (document.documentElement.dataset.theme === 'light') {
+        return {
+            bg: '#f8fafd',
+            grid: 'rgba(13, 122, 111, 0.11)',
+            axis: 'rgba(13, 122, 111, 0.28)',
+            idle: 'rgba(13, 122, 111, 0.48)',
+            trace: '#0d7a6f',
+            glow: 'rgba(13, 122, 111, 0.18)',
+            glowBlur: 2,
+            fill: 'rgba(13, 122, 111, 0.20)',
+            text: '#54657d',
+            loopFill: 'rgba(180, 83, 9, 0.11)',
+            loopLine: 'rgba(180, 83, 9, 0.85)'
+        };
+    }
+    return {
+        bg: '#091018',
+        grid: 'rgba(52, 211, 153, 0.10)',
+        axis: 'rgba(52, 211, 153, 0.24)',
+        idle: 'rgba(52, 211, 153, 0.45)',
+        trace: '#34d399',
+        glow: 'rgba(52, 211, 153, 0.50)',
+        glowBlur: 4,
+        fill: 'rgba(52, 211, 153, 0.22)',
+        text: '#8a9bb5',
+        loopFill: 'rgba(245, 158, 11, 0.12)',
+        loopLine: 'rgba(245, 158, 11, 0.85)'
+    };
+}
+
 function drawScopeGraticule(ctx2d, w, h) {
-    ctx2d.fillStyle = '#040a05';
+    const pal = getScopeThemeColors();
+    ctx2d.fillStyle = pal.bg;
     ctx2d.fillRect(0, 0, w, h);
 
-    // 8x6 CRT graticule grid
+    // 8x6 graticule grid
     ctx2d.lineWidth = 1;
-    ctx2d.strokeStyle = 'rgba(57, 255, 20, 0.10)';
+    ctx2d.strokeStyle = pal.grid;
     ctx2d.beginPath();
     for (let gx = 1; gx < 8; gx++) {
         const x = Math.round((w * gx) / 8) + 0.5;
@@ -6879,7 +7084,7 @@ function drawScopeGraticule(ctx2d, w, h) {
     // Brighter center crosshairs with ticks
     const midX = Math.round(w * 0.5) + 0.5;
     const midY = Math.round(h * 0.5) + 0.5;
-    ctx2d.strokeStyle = 'rgba(57, 255, 20, 0.24)';
+    ctx2d.strokeStyle = pal.axis;
     ctx2d.beginPath();
     ctx2d.moveTo(0, midY);
     ctx2d.lineTo(w, midY);
@@ -6944,10 +7149,11 @@ function drawScopeFrame(now) {
     const midY = h * 0.5;
     const midX = w * 0.5;
 
+    const pal = getScopeThemeColors();
     if (!scopeAnalyserL || !scopeAnalyserR) {
         if (!scopeWasSilent) {
             drawScopeGraticule(ctx2d, w, h);
-            ctx2d.strokeStyle = 'rgba(57, 255, 20, 0.45)';
+            ctx2d.strokeStyle = pal.idle;
             ctx2d.lineWidth = 1.25;
             ctx2d.beginPath();
             ctx2d.moveTo(0, midY);
@@ -6973,7 +7179,7 @@ function drawScopeFrame(now) {
         if (scopeWasSilent) return;
         scopeWasSilent = true;
         drawScopeGraticule(ctx2d, w, h);
-        ctx2d.strokeStyle = 'rgba(57, 255, 20, 0.55)';
+        ctx2d.strokeStyle = pal.idle;
         ctx2d.lineWidth = 1.5;
         ctx2d.beginPath();
         if (scopeModeXY) {
@@ -6990,9 +7196,9 @@ function drawScopeFrame(now) {
     drawScopeGraticule(ctx2d, w, h);
 
     ctx2d.save();
-    ctx2d.strokeStyle = '#4dff4d';
-    ctx2d.shadowColor = '#39ff14';
-    ctx2d.shadowBlur = 5;
+    ctx2d.strokeStyle = pal.trace;
+    ctx2d.shadowColor = pal.glow;
+    ctx2d.shadowBlur = pal.glowBlur;
     ctx2d.lineWidth = 1.75;
     ctx2d.lineJoin = 'round';
     ctx2d.beginPath();
@@ -7379,16 +7585,17 @@ function drawWavePreviewCanvas(preview) {
     const w = canvas.width;
     const h = canvas.height;
     const midY = h * 0.5;
+    const pal = getScopeThemeColors();
     drawScopeGraticule(ctx2d, w, h);
 
     if (!preview || preview.mode === 'empty') {
-        ctx2d.strokeStyle = 'rgba(57, 255, 20, 0.45)';
+        ctx2d.strokeStyle = pal.idle;
         ctx2d.lineWidth = 1.25;
         ctx2d.beginPath();
         ctx2d.moveTo(0, midY);
         ctx2d.lineTo(w, midY);
         ctx2d.stroke();
-        ctx2d.fillStyle = 'rgba(134, 239, 172, 0.78)';
+        ctx2d.fillStyle = pal.text;
         ctx2d.font = '11px ui-monospace, monospace';
         ctx2d.textAlign = 'center';
         ctx2d.fillText(preview && preview.unbooted ? 'Tap audio or ▶ to load wavetable' : 'No sample buffer (utility / empty)', w * 0.5, midY - 10);
@@ -7399,10 +7606,10 @@ function drawWavePreviewCanvas(preview) {
     if (preview.loopEnabled && preview.size > 0 && preview.loopEnd > preview.loopStart) {
         const x0 = Math.max(0, Math.min(w, (preview.loopStart / preview.size) * w));
         const x1 = Math.max(0, Math.min(w, (preview.loopEnd / preview.size) * w));
-        ctx2d.fillStyle = 'rgba(251, 191, 36, 0.10)';
+        ctx2d.fillStyle = pal.loopFill;
         ctx2d.fillRect(x0, 0, Math.max(1, x1 - x0), h);
         ctx2d.save();
-        ctx2d.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+        ctx2d.strokeStyle = pal.loopLine;
         ctx2d.lineWidth = 1;
         ctx2d.setLineDash([3, 3]);
         ctx2d.beginPath();
@@ -7431,9 +7638,9 @@ function drawWavePreviewCanvas(preview) {
     ctx2d.save();
     if (preview.mode === 'line' && preview.samples && preview.samples.length > 0) {
         const arr = preview.samples;
-        ctx2d.strokeStyle = '#4dff4d';
-        ctx2d.shadowColor = '#39ff14';
-        ctx2d.shadowBlur = 4;
+        ctx2d.strokeStyle = pal.trace;
+        ctx2d.shadowColor = pal.glow;
+        ctx2d.shadowBlur = pal.glowBlur;
         ctx2d.lineWidth = 1.75;
         ctx2d.lineJoin = 'round';
         ctx2d.beginPath();
@@ -7450,7 +7657,7 @@ function drawWavePreviewCanvas(preview) {
         const maxs = preview.maxs;
         const len = mins.length;
         const denom = Math.max(1, len - 1);
-        ctx2d.fillStyle = 'rgba(77, 255, 77, 0.24)';
+        ctx2d.fillStyle = pal.fill;
         ctx2d.beginPath();
         for (let i = 0; i < len; i++) {
             const x = (i / denom) * w;
@@ -7466,7 +7673,7 @@ function drawWavePreviewCanvas(preview) {
         ctx2d.closePath();
         ctx2d.fill();
 
-        ctx2d.strokeStyle = '#4dff4d';
+        ctx2d.strokeStyle = pal.trace;
         ctx2d.lineWidth = 1.25;
         ctx2d.beginPath();
         for (let i = 0; i < len; i++) {
@@ -7612,6 +7819,7 @@ const liveSeqState = {
     scenes: new Map(),
     patterns: new Map(),
     view: 'scenes',
+    userPickedTab: false,
     open: false
 };
 
@@ -7627,6 +7835,33 @@ function updateSeqCenterBadge() {
     }
 }
 
+function updateSeqBadges() {
+    const scCount = liveSeqState.scenes.size;
+    const patCount = liveSeqState.patterns.size;
+    const toggleBtn = document.getElementById('seq-toggle');
+    if (toggleBtn) {
+        const total = scCount + patCount;
+        toggleBtn.textContent = total > 0 ? `Grid:${total}` : 'Grid';
+        toggleBtn.title = `Live Scenes (${scCount}) & Patterns (${patCount})`;
+    }
+    const scTab = document.querySelector('.seq-tab-btn[data-view="scenes"]');
+    if (scTab) {
+        scTab.classList.toggle('has-items', scCount > 0);
+        const t = scTab.querySelector('.seq-tab-text');
+        if (t) t.textContent = scCount > 0 ? `Scenes (${scCount})` : 'Scenes';
+    }
+    const patTab = document.querySelector('.seq-tab-btn[data-view="patterns"]');
+    if (patTab) {
+        patTab.classList.toggle('has-items', patCount > 0);
+        const t = patTab.querySelector('.seq-tab-text');
+        if (t) t.textContent = patCount > 0 ? `Patterns (${patCount})` : 'Patterns';
+    }
+    const titleEl = document.getElementById('seq-panel-title');
+    if (titleEl) {
+        titleEl.textContent = `SCENES (${scCount}) & PATTERNS (${patCount})`;
+    }
+}
+
 function getPatternUiState(pat) {
     if (pat.queued === 1) return { cls: 'is-queued', badge: 'CUE' };
     if (pat.queued === 2) return { cls: 'is-stopping', badge: 'STOP' };
@@ -7635,25 +7870,54 @@ function getPatternUiState(pat) {
     return { cls: '', badge: 'OFF' };
 }
 
-function updatePadButton(btn, labelText, cls, badgeText, muted, titleText) {
-    btn.className = 'seq-pad' + (cls ? ' ' + cls : '') + (muted ? ' is-muted' : '');
+function formatPatternStepsMeta(pat) {
+    const steps = pat.steps | 0;
+    const act = (typeof pat.activeSteps === 'number') ? pat.activeSteps : -1;
+    if (steps <= 0) return { text: 'empty', hasContent: false };
+    if (act >= 0) return { text: `${act}/${steps}`, hasContent: act > 0 };
+    return { text: `${steps}st`, hasContent: steps > 0 };
+}
+
+function updatePadButton(btn, opts) {
+    const { idText, labelText, metaText, hasContent, cls, badgeText, muted, titleText } = opts;
+    btn.className = 'seq-pad'
+        + (cls ? ' ' + cls : '')
+        + (muted ? ' is-muted' : '')
+        + (!hasContent ? ' is-empty' : '');
     btn.title = titleText;
+    let dot = btn.querySelector('.seq-pad-dot');
+    let idEl = btn.querySelector('.seq-pad-id');
     let lbl = btn.querySelector('.seq-pad-label');
+    let meta = btn.querySelector('.seq-pad-meta');
     let badge = btn.querySelector('.seq-pad-badge');
-    if (!lbl || !badge) {
+    if (!dot || !idEl || !lbl || !meta || !badge) {
         btn.innerHTML = '';
+        dot = document.createElement('span');
+        dot.className = 'seq-pad-dot';
+        idEl = document.createElement('span');
+        idEl.className = 'seq-pad-id';
         lbl = document.createElement('span');
         lbl.className = 'seq-pad-label';
+        meta = document.createElement('span');
+        meta.className = 'seq-pad-meta';
         badge = document.createElement('span');
         badge.className = 'seq-pad-badge';
+        btn.appendChild(dot);
+        btn.appendChild(idEl);
         btn.appendChild(lbl);
+        btn.appendChild(meta);
         btn.appendChild(badge);
     }
+    dot.className = 'seq-pad-dot' + (hasContent ? ' filled' : '');
+    idEl.textContent = idText;
     lbl.textContent = labelText;
+    meta.textContent = metaText;
+    meta.style.display = metaText ? '' : 'none';
     badge.textContent = badgeText;
 }
 
 function renderSeqPanel() {
+    updateSeqBadges();
     const sGrid = document.getElementById('seq-scenes-grid');
     const pGrid = document.getElementById('seq-patterns-grid');
     if (!sGrid || !pGrid) return;
@@ -7661,6 +7925,7 @@ function renderSeqPanel() {
     const sceneIds = Array.from(liveSeqState.scenes.keys()).sort((a, b) => a - b);
     if (sceneIds.length === 0) {
         sGrid.innerHTML = '<span style="font-size:10px;color:var(--color-dim);">No scenes defined yet</span>';
+        delete sGrid.dataset.ids;
     } else {
         const existingKey = sGrid.dataset.ids || '';
         const nextKey = sceneIds.join(',');
@@ -7686,8 +7951,23 @@ function renderSeqPanel() {
             const isQueued = (!isActive && id === liveSeqState.queuedScene);
             const cls = isActive ? 'is-active' : (isQueued ? 'is-queued' : '');
             const badge = isActive ? 'PLAY' : (isQueued ? 'CUE' : 'OFF');
-            const label = sc.title ? `Scene ${id}: ${sc.title}` : `Scene ${id}`;
-            updatePadButton(btn, label, cls, badge, false, `${label} [${badge}]`);
+            const pats = Array.isArray(sc.patterns) ? sc.patterns : [];
+            const hasContent = pats.length > 0 || !!sc.title;
+            const label = sc.title || `Scene ${id}`;
+            const metaText = pats.length > 0
+                ? (pats.length <= 3 ? pats.map(p => `y${p}`).join(' ') : `${pats.length} pats`)
+                : 'empty';
+            const tipPats = pats.length > 0 ? ` — patterns: ${pats.map(p => 'y' + p).join(', ')}` : ' (no patterns assigned)';
+            updatePadButton(btn, {
+                idText: `Sc ${id}`,
+                labelText: label,
+                metaText,
+                hasContent,
+                cls,
+                badgeText: badge,
+                muted: false,
+                titleText: `Scene ${id}${sc.title ? ': ' + sc.title : ''}${tipPats} [${badge}]`
+            });
         }
     }
 
@@ -7736,7 +8016,9 @@ function renderSeqPanel() {
                 btn.addEventListener('contextmenu', (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    openStepEditor(-1, id, `global y${id}`, id);
+                    const pat = liveSeqState.patterns.get(id);
+                    const lbl = pat && pat.title ? `y${id} · ${pat.title}` : `global y${id}`;
+                    openStepEditor(-1, id, lbl, id);
                 });
                 const editBtn = document.createElement('button');
                 editBtn.type = 'button';
@@ -7745,7 +8027,9 @@ function renderSeqPanel() {
                 editBtn.title = `Edit steps of global pattern y${id}`;
                 editBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    openStepEditor(-1, id, `global y${id}`, id);
+                    const pat = liveSeqState.patterns.get(id);
+                    const lbl = pat && pat.title ? `y${id} · ${pat.title}` : `global y${id}`;
+                    openStepEditor(-1, id, lbl, id);
                 });
                 wrap.appendChild(btn);
                 wrap.appendChild(editBtn);
@@ -7757,8 +8041,21 @@ function renderSeqPanel() {
             const btn = pGrid.querySelector(`button[data-pat-id="${id}"]`);
             if (!btn) continue;
             const ui = getPatternUiState(pat);
-            const label = pat.title ? `y${id}: ${pat.title}` : `Pattern y${id}`;
-            updatePadButton(btn, label, ui.cls, ui.badge, !!pat.muted, `${label} (${pat.steps} steps) [${ui.badge}]`);
+            const meta = formatPatternStepsMeta(pat);
+            const label = pat.title || `Pattern ${id}`;
+            const tipSteps = (typeof pat.activeSteps === 'number' && pat.activeSteps >= 0)
+                ? `${pat.activeSteps}/${pat.steps} active steps`
+                : `${pat.steps} steps`;
+            updatePadButton(btn, {
+                idText: `y${id}`,
+                labelText: label,
+                metaText: meta.text,
+                hasContent: meta.hasContent,
+                cls: ui.cls,
+                badgeText: ui.badge,
+                muted: !!pat.muted,
+                titleText: `y${id}${pat.title ? ': ' + pat.title : ''} (${tipSteps}) [${ui.badge}]`
+            });
         }
     }
 }
@@ -7777,6 +8074,7 @@ const liveRacksState = {
     racks: [],
     songActive: -1,
     songPending: -1,
+    songDefined: new Set(),
     activeSliderRackId: null,
     loading: false,
     demosOpen: null,
@@ -7797,26 +8095,43 @@ function buildMainThreadSeqSnapshot() {
             const ptr = m._skred_scene_title(s);
             title = ptr && typeof m.UTF8ToString === "function" ? m.UTF8ToString(ptr) : "";
         }
-        if (title || s === activeScene || s === queuedScene) scenes.push({ id: s, title });
+        const scenePats = [];
+        if (typeof m._skred_scene_pattern === "function") {
+            for (let lane = 0; lane < 8; lane++) {
+                const p = m._skred_scene_pattern(-1, s, lane);
+                if (p >= 0) scenePats.push(p);
+            }
+        }
+        if (title || scenePats.length > 0 || s === activeScene || s === queuedScene) {
+            scenes.push({ id: s, title, patterns: scenePats });
+        }
     }
     for (let p = 0; p < 64; p++) {
         const steps = (typeof m._skred_pattern_step_count === "function") ? m._skred_pattern_step_count(p) : 0;
         const state = (typeof m._skred_pattern_state === "function") ? m._skred_pattern_state(p) : 0;
         const queued = (typeof m._skred_pattern_queued === "function") ? m._skred_pattern_queued(p) : 0;
         const muted = (typeof m._skred_pattern_muted === "function") ? m._skred_pattern_muted(p) : 0;
+        const activeSteps = (steps > 0 && typeof m._skred_pattern_active_steps === "function")
+            ? Math.max(0, m._skred_pattern_active_steps(-1, p) | 0) : -1;
         let title = "";
         if (typeof m._skred_pattern_title === "function") {
             const ptr = m._skred_pattern_title(p);
             title = ptr && typeof m.UTF8ToString === "function" ? m.UTF8ToString(ptr) : "";
         }
         if (steps > 0 || state > 0 || queued > 0 || title) {
-            patterns.push({ id: p, steps, state, queued, muted, title });
+            patterns.push({ id: p, steps, activeSteps, state, queued, muted, title });
         }
     }
     const racks = [];
     let songActive = -1;
     if (typeof m._skred_song_active === "function") {
         songActive = m._skred_song_active();
+    }
+    const songDefined = [];
+    if (typeof m._skred_song_step_defined === "function") {
+        for (let st = 0; st < 16; st++) {
+            if (m._skred_song_step_defined(st) > 0) songDefined.push(st);
+        }
     }
     if (typeof m._skred_container_list === "function" &&
         typeof m._skred_container_snapshot_by_id === "function" &&
@@ -7844,7 +8159,8 @@ function buildMainThreadSeqSnapshot() {
                         trackId: dv.getInt32(60, true),
                         activeScene: dv.getInt32(64, true),
                         pendingScene: dv.getInt32(68, true),
-                        patterns: []
+                        patterns: [],
+                        scenes: []
                     };
                     if (typeof m._skred_container_pattern_snapshot === "function") {
                         const pLim = Math.min(rack.patternLimit || 0, 32);
@@ -7856,6 +8172,8 @@ function buildMainThreadSeqSnapshot() {
                                 const pMuted = pdv.getInt32(12, true) !== 0;
                                 const pSteps = pdv.getInt32(16, true);
                                 const pTitle = m.UTF8ToString(pInfoPtr + 36, 64);
+                                const pActiveSteps = (pSteps > 0 && typeof m._skred_pattern_active_steps === "function")
+                                    ? Math.max(0, m._skred_pattern_active_steps(cid, vp) | 0) : -1;
                                 if (pSteps > 0 || pState > 0 || pQueued > 0 || pTitle) {
                                     rack.patterns.push({
                                         id: vp,
@@ -7864,10 +8182,30 @@ function buildMainThreadSeqSnapshot() {
                                         queued: pQueued,
                                         muted: pMuted,
                                         steps: pSteps,
+                                        activeSteps: pActiveSteps,
                                         pointer: pdv.getInt32(20, true),
                                         title: pTitle
                                     });
                                 }
+                            }
+                        }
+                    }
+                    if (typeof m._skred_scene_pattern === "function" || typeof m._skred_container_scene_title === "function") {
+                        for (let vs = 0; vs < 16; vs++) {
+                            let sTitle = "";
+                            if (typeof m._skred_container_scene_title === "function") {
+                                const tp = m._skred_container_scene_title(cid, vs);
+                                sTitle = tp && typeof m.UTF8ToString === "function" ? m.UTF8ToString(tp) : "";
+                            }
+                            const sPats = [];
+                            if (typeof m._skred_scene_pattern === "function") {
+                                for (let lane = 0; lane < 8; lane++) {
+                                    const vp = m._skred_scene_pattern(cid, vs, lane);
+                                    if (vp >= 0) sPats.push(vp);
+                                }
+                            }
+                            if (sTitle || sPats.length > 0) {
+                                rack.scenes.push({ id: vs, title: sTitle, patterns: sPats });
                             }
                         }
                     }
@@ -7879,7 +8217,7 @@ function buildMainThreadSeqSnapshot() {
         if (infoPtr) m._free(infoPtr);
         if (pInfoPtr) m._free(pInfoPtr);
     }
-    return { activeScene, queuedScene, scenes, patterns, racks, songActive };
+    return { activeScene, queuedScene, scenes, patterns, racks, songActive, songDefined };
 }
 
 function requestSeqSnapshot() {
@@ -7903,6 +8241,7 @@ function handleSeqSnapshot(snap) {
         liveSeqState.patterns.set(pat.id, {
             id: pat.id,
             steps: pat.steps || 0,
+            activeSteps: (typeof pat.activeSteps === 'number') ? pat.activeSteps : -1,
             running: pat.state || 0,
             queued: pat.queued || 0,
             muted: pat.muted ? 1 : 0,
@@ -7915,7 +8254,14 @@ function handleSeqSnapshot(snap) {
     if (typeof snap.songActive === "number") {
         liveRacksState.songActive = snap.songActive;
     }
+    if (Array.isArray(snap.songDefined)) {
+        liveRacksState.songDefined = new Set(snap.songDefined);
+    }
+    if (!liveSeqState.userPickedTab && liveSeqState.scenes.size === 0 && liveSeqState.patterns.size > 0 && liveSeqState.view === 'scenes') {
+        if (typeof window._applySeqView === 'function') window._applySeqView('patterns');
+    }
     updateSeqCenterBadge();
+    updateSeqBadges();
     if (typeof updateRacksBadge === "function") updateRacksBadge();
     if (liveSeqState.open) renderSeqPanel();
     if (liveRacksState.open && typeof renderRacksPanel === "function") renderRacksPanel();
@@ -8115,10 +8461,12 @@ function pollMainThreadControlEvents() {
             b.classList.toggle('active', b.dataset.view === view);
         });
     }
+    window._applySeqView = applySeqView;
     applySeqView(liveSeqState.view);
     document.querySelectorAll('.seq-tab-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
+            liveSeqState.userPickedTab = true;
             applySeqView(btn.dataset.view || 'scenes');
         });
     });
@@ -8226,8 +8574,12 @@ function renderRacksPanel() {
         const step = Number(btn.dataset.songStep);
         const isAct = (step === liveRacksState.songActive);
         const isPend = (!isAct && step === liveRacksState.songPending);
+        const hasDef = liveRacksState.songDefined && liveRacksState.songDefined.size > 0;
+        const defined = hasDef ? liveRacksState.songDefined.has(step) : false;
         btn.classList.toggle('is-active', isAct);
         btn.classList.toggle('is-queued', isPend);
+        btn.classList.toggle('has-content', defined);
+        btn.classList.toggle('is-empty-slot', hasDef && !defined && !isAct && !isPend);
     });
     const stopBtn = document.getElementById('racks-song-stop-btn');
     if (stopBtn) stopBtn.classList.toggle('is-danger', liveRacksState.songActive >= 0);
@@ -8402,15 +8754,29 @@ function renderRacksPanel() {
         sceneLbl.textContent = 'Scene';
         const sceneWrap = document.createElement('div');
         sceneWrap.className = 'rack-pads-wrap';
-        const maxScene = Math.min(7, Math.max(3, rack.activeScene >= 0 ? rack.activeScene : 0, rack.pendingScene >= 0 ? rack.pendingScene : 0));
+        const sceneMap = new Map();
+        if (Array.isArray(rack.scenes)) {
+            for (const sc of rack.scenes) sceneMap.set(sc.id, sc);
+        }
+        const highestPopScene = Array.isArray(rack.scenes) && rack.scenes.length
+            ? Math.max(...rack.scenes.map(sc => sc.id)) : 0;
+        const maxScene = Math.min(15, Math.max(3, highestPopScene, rack.activeScene >= 0 ? rack.activeScene : 0, rack.pendingScene >= 0 ? rack.pendingScene : 0));
+        const hasSceneInfo = Array.isArray(rack.scenes) && rack.scenes.length > 0;
         for (let s = 0; s <= maxScene; s++) {
             const isAct = (s === rack.activeScene);
             const isPend = (!isAct && s === rack.pendingScene);
+            const scInfo = sceneMap.get(s);
+            const populated = !!(scInfo && ((scInfo.patterns && scInfo.patterns.length > 0) || scInfo.title));
             const sBtn = document.createElement('button');
             sBtn.type = 'button';
-            sBtn.className = 'racks-pill-btn' + (isAct ? ' is-active' : (isPend ? ' is-queued' : ''));
-            sBtn.textContent = String(s);
-            sBtn.title = `Rack ${rack.id} Scene ${s}: click = downbeat cue, Shift+click = immediate`;
+            sBtn.className = 'racks-pill-btn'
+                + (isAct ? ' is-active' : (isPend ? ' is-queued' : ''))
+                + (populated ? ' has-content' : (hasSceneInfo && !isAct && !isPend ? ' is-empty-slot' : ''));
+            sBtn.textContent = (scInfo && scInfo.title) ? `${s} ${scInfo.title}` : String(s);
+            const tipDetail = populated
+                ? `${scInfo.title ? ': ' + scInfo.title : ''}${scInfo.patterns && scInfo.patterns.length ? ' (' + scInfo.patterns.map(p => 'p' + p).join(', ') + ')' : ''}`
+                : (hasSceneInfo ? ' (empty)' : '');
+            sBtn.title = `Rack ${rack.id} Scene ${s}${tipDetail} — click = downbeat cue, Shift+click = immediate`;
             sBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 sendRackAction({ action: 'scene', id: rack.id, scene: s, immediate: e.shiftKey ? 1 : 0 });
@@ -8432,20 +8798,34 @@ function renderRacksPanel() {
             patWrap.className = 'rack-pads-wrap';
             for (const pat of rack.patterns) {
                 const ui = getPatternUiState({ running: pat.state, queued: pat.queued });
+                const meta = formatPatternStepsMeta(pat);
                 const grp = document.createElement('span');
                 grp.className = 'rack-pat-group';
                 const pBtn = document.createElement('button');
                 pBtn.type = 'button';
-                pBtn.className = 'rack-pat-pad' + (ui.cls ? ' ' + ui.cls : '');
+                pBtn.className = 'rack-pat-pad'
+                    + (ui.cls ? ' ' + ui.cls : '')
+                    + (!meta.hasContent ? ' is-empty-pat' : '');
+                const dotSpan = document.createElement('span');
+                dotSpan.className = 'seq-pad-dot' + (meta.hasContent ? ' filled' : '');
                 const labelText = pat.title ? `p${pat.id} ${pat.title}` : `p${pat.id}`;
                 const lblSpan = document.createElement('span');
+                lblSpan.className = 'rack-pat-label';
                 lblSpan.textContent = labelText;
+                const metaSpan = document.createElement('span');
+                metaSpan.className = 'rack-pat-meta';
+                metaSpan.textContent = meta.text;
                 const stSpan = document.createElement('span');
                 stSpan.className = 'rack-pat-state';
                 stSpan.textContent = ui.badge;
+                pBtn.appendChild(dotSpan);
                 pBtn.appendChild(lblSpan);
+                pBtn.appendChild(metaSpan);
                 pBtn.appendChild(stSpan);
-                pBtn.title = `Rack ${rack.id} pattern ${pat.id} (${pat.steps} steps) [${ui.badge}] — click to toggle, right-click or Edit to inspect steps`;
+                const tipSteps = (typeof pat.activeSteps === 'number' && pat.activeSteps >= 0)
+                    ? `${pat.activeSteps}/${pat.steps} active steps`
+                    : `${pat.steps} steps`;
+                pBtn.title = `Rack ${rack.id} pattern ${pat.id}${pat.title ? ': ' + pat.title : ''} (${tipSteps}) [${ui.badge}] — click to toggle, right-click or Edit to inspect steps`;
                 pBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     let nextState;
@@ -8770,7 +9150,7 @@ function readPatternStepsDirectFromModule(ctrId, pattern) {
                 title = tp ? m.UTF8ToString(tp) : '';
             }
         }
-        const clamped = Math.max(0, Math.min(256, count));
+        const clamped = Math.max(0, Math.min(4096, count));
         if (bufPtr) {
             for (let s = 0; s < clamped; s++) {
                 const rc = m._skred_container_pattern_step(ctrId, pattern, s, bufPtr, bufSize);
@@ -8842,7 +9222,7 @@ function sendPatternEdits(ctrId, pattern, edits) {
 }
 
 function sendPatternSetLength(ctrId, pattern, length) {
-    const len = Math.max(1, Math.min(256, Number(length) | 0));
+    const len = Math.max(1, Math.min(4096, Number(length) | 0));
     if (typeof unlockAudio === 'function') unlockAudio();
     if (!ensureBooted()) return;
     if (useWorklet && workletReady && workletNode) {
@@ -9084,7 +9464,7 @@ function openStepEditor(ctrId, pattern, label, physId) {
     function applyLengthInput() {
         if (!lenIn) return;
         const n = parseInt(lenIn.value, 10);
-        if (!Number.isFinite(n) || n < 1 || n > 256) {
+        if (!Number.isFinite(n) || n < 1 || n > 4096) {
             lenIn.value = String(stepEditorState.steps.length);
             return;
         }
@@ -9499,9 +9879,8 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
 
     function syncFontBtnLabel() {
         if (!fontBtn) return;
-        let saved = 'mono';
-        try { saved = localStorage.getItem('skred_font') || 'mono'; } catch (e) {}
-        fontBtn.textContent = (saved === '2p') ? 'Font: Mono' : 'Font: 2P Retro';
+        const isLarge = document.documentElement.dataset.textSize === 'large';
+        fontBtn.textContent = isLarge ? 'Text Size: Normal' : 'Text Size: Large';
     }
     syncFontBtnLabel();
 
@@ -9534,10 +9913,8 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
     if (fontBtn) {
         fontBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            let cur = 'mono';
-            try { cur = localStorage.getItem('skred_font') || 'mono'; } catch (err) {}
-            const next = (cur === '2p') ? 'mono' : '2p';
-            applyFont(next);
+            const isLarge = document.documentElement.dataset.textSize === 'large';
+            applyTextSize(isLarge ? 'normal' : 'large');
             syncFontBtnLabel();
         });
     }
