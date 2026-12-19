@@ -209,6 +209,10 @@ body {
 }
 
 /* Function Bar: Text-field style between entry and status (docked or floating pad grid) */
+#function-bar.func-hidden {
+    display: none !important;
+}
+
 #function-bar {
     display: flex;
     flex-direction: column;
@@ -482,15 +486,28 @@ body {
 }
 #engine-status {
     flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     color: #f87171;
     background: rgba(248, 113, 113, 0.12);
     border: 1px solid rgba(248, 113, 113, 0.28);
     border-radius: 999px;
-    padding: 3px 8px;
+    padding: 3px 7px;
     font-size: 10px;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: 0.03em;
     white-space: nowrap;
     cursor: pointer;
+}
+
+#engine-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
 }
 
 #engine-status.audio-on {
@@ -608,6 +625,15 @@ body {
     color: var(--color-system);
     border-color: rgba(52, 211, 153, 0.35);
     background: rgba(52, 211, 153, 0.08);
+}
+
+.more-menu-header {
+    padding: 4px 9px 5px;
+    font-size: 9px;
+    color: var(--color-dim);
+    border-bottom: 1px solid var(--tray-border);
+    margin-bottom: 2px;
+    white-space: nowrap;
 }
 
 .more-menu-sep {
@@ -734,44 +760,62 @@ body {
     }
 
     .status-bar {
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         font-size: 9px;
-        padding: 6px 10px;
+        padding: 5px 8px;
         gap: 6px;
-        padding-bottom: calc(8px + env(safe-area-inset-bottom));
+        padding-bottom: calc(6px + env(safe-area-inset-bottom));
     }
 
     #engine-left {
-        flex: 1 1 auto;
-        order: 1;
+        display: none;
     }
 
     #engine-center {
-        flex: 0 1 120px;
-        order: 2;
-        text-align: right;
+        flex: 0 1 68px;
+        font-size: 9px;
+        text-align: left;
     }
 
     #engine-right {
-        flex: 1 0 100%;
-        order: 3;
-        justify-content: space-between;
+        flex: 1 1 auto;
+        justify-content: flex-end;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
-        padding-top: 4px;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        scrollbar-width: none;
+        gap: 4px;
+    }
+
+    #engine-right::-webkit-scrollbar {
+        display: none;
     }
 
     #help-toggle, #more-toggle, #racks-toggle, #seq-toggle, #panic-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #ai-toggle {
-        min-height: 30px;
+        min-height: 28px;
         padding: 4px 7px;
-        font-size: 9px;
+        font-size: 10px;
         flex: 0 0 auto;
     }
 
     #more-menu {
-        bottom: 68px;
+        bottom: 46px;
         right: 8px;
+    }
+
+    #racks-panel, #help-panel, #seq-panel {
+        left: 6px !important;
+        right: 6px !important;
+        top: 6px !important;
+        width: auto !important;
+        min-width: 0;
+        max-width: none;
+        height: min(64vh, 520px);
+        max-height: calc(100vh - 64px);
+        resize: none;
+    }
+
+    .racks-body {
+        grid-template-columns: 1fr;
     }
 
     #scope-panel {
@@ -794,7 +838,11 @@ body {
         height: 28%;
     }
 
-    #function-bar {
+    #function-bar.func-hidden {
+    display: none !important;
+}
+
+#function-bar {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
@@ -1990,7 +2038,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <input type="text" id="cmdInput" autofocus spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" inputmode="text">
             </div>
 
-            <div id="function-bar" class="func-layout-2x4">
+            <div id="function-bar" class="func-layout-2x4 func-hidden">
                 <div class="func-rack-header">
                     <span>MACROS</span>
                     <div class="func-rack-actions">
@@ -1999,6 +2047,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         <button class="editor-btn func-layout-btn" data-layout="2x4" title="2x4 grid">2x4</button>
                         <button class="editor-btn func-layout-btn" data-layout="2x2" title="2x2 grid">2x2</button>
                         <button id="func-dock-btn" class="editor-btn" title="Dock back to bar">DOCK</button>
+                        <button id="func-hide-btn" class="editor-btn" title="Hide macro bar">&times;</button>
                     </div>
                 </div>
                 <div class="func-buttons-wrap">
@@ -2017,6 +2066,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                     <button class="funcNum" data-val="8">8</button>
                     <button class="funcNum" data-val="9">9</button>
                     <button id="func-float-btn" title="Undock macro pads into floating grid">FLOAT</button>
+                    <button id="func-bar-close-btn" title="Hide macro bar (reopen via ... menu)">&times;</button>
                 </div>
             </div>
 
@@ -2088,6 +2138,8 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
             </div>
 
             <div id="more-menu" role="menu" aria-label="Session and Display Options">
+                <div class="more-menu-header">skred-web <span class="app-hash">1f56cb6</span> (<span class="skred-version">6.1.8</span>)</div>
+                <button id="macros-toggle-btn" class="more-menu-item" role="menuitem" title="Show or hide macro &amp; nav bar">Macros Bar</button>
                 <button id="files-toggle" class="more-menu-item" role="menuitem" title="Attached files (click to toggle)">Files:0</button>
                 <button id="save-setup-btn" class="more-menu-item" role="menuitem" title="Save full session via GS> and download .zip">Save Session (.zip)</button>
                 <button id="demos-menu-btn" class="more-menu-item" role="menuitem" title="Browse and load demos from GitHub">Load Demo...</button>
@@ -2100,7 +2152,9 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <div class="racks-header">
                     <span id="racks-panel-title">RACKS (0)</span>
                     <div class="scope-actions">
-                        <button id="racks-load-btn" class="editor-btn" title="Load a local .sk rack file">+ LOAD .SK</button>
+                        <button id="racks-new-btn" class="editor-btn" title="Create a new blank isolated rack (6 voices, 4 patterns)">+ NEW</button>
+                        <button id="racks-load-btn" class="editor-btn" title="Load a local .sk rack file">+ .SK</button>
+                        <button id="racks-demos-toggle-btn" class="editor-btn" title="Toggle built-in demo rack loaders">DEMOS</button>
                         <button id="racks-refresh-btn" class="editor-btn" title="Sync rack state">SYNC</button>
                         <button id="racks-close-btn" class="editor-btn" title="Close racks panel">&times;</button>
                     </div>
@@ -2113,7 +2167,8 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                     <button type="button" class="racks-pill-btn rack-song-btn" data-song-step="2" title="Cue Song Step 2 at downbeat (Shift+click for immediate)">S2</button>
                     <button type="button" class="racks-pill-btn rack-song-btn" data-song-step="3" title="Cue Song Step 3 at downbeat (Shift+click for immediate)">S3</button>
                     <button type="button" id="racks-song-stop-btn" class="racks-pill-btn" title="Stop Song Conductor">STOP</button>
-                    <span class="racks-toolbar-sep"></span>
+                </div>
+                <div id="racks-demo-bar" class="racks-toolbar">
                     <span class="racks-toolbar-label">Demo</span>
                     <button type="button" id="racks-demo-jam-btn" class="racks-pill-btn is-accent" title="Load 4-rack plug-and-play demo session (909 + Acid + Pad + Polymetric Arp)">4-Rack Jam</button>
                     <button type="button" class="racks-pill-btn rack-demo-single-btn" data-rack-file="909_kit.sk" title="Add 909 Kit rack">+ 909</button>
@@ -2171,7 +2226,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <span id="engine-left">skred-web <span class="app-hash">1f56cb6</span> (<span class="skred-version">6.1.8</span>)</span>
                 <span id="engine-center">log 0</span>
                 <span id="engine-right">
-                    <span id="engine-status" title="Click to start/restart audio">AUDIO OFF</span>
+                    <span id="engine-status" title="Audio off — click to start">OFF</span>
                     <button id="panic-toggle" title="Silence all voices immediately (-panic)" aria-label="Panic silence all">Panic</button>
                     <span class="status-sep" aria-hidden="true"></span>
                     <button id="racks-toggle" title="6.1 Modular Racks &amp; Song Conductor" aria-label="Modular Racks">Racks</button>
@@ -2806,26 +2861,29 @@ function updateAudioStatus() {
     if (useWorklet && workletAudioContext) {
         const state = workletAudioContext.state;
         if (state === "running") {
-            statusSpan.innerText = `AUDIO ON (worklet ${workletAudioContext.sampleRate}Hz)`;
-            statusSpan.title = "Audio engine is running";
+            statusSpan.innerText = "ON";
+            statusSpan.title = `Audio ON — AudioWorklet (${workletAudioContext.sampleRate} Hz)`;
             statusSpan.style.cursor = "default";
             statusSpan.classList.add('audio-on');
         } else if (state === "suspended" || state === "interrupted") {
-            statusSpan.innerText = `AUDIO PAUSED (tap to play)`;
-            statusSpan.title = "Audio is paused - tap here or touch screen to activate";
+            statusSpan.innerText = "TAP";
+            statusSpan.title = "Audio paused — tap here to start audio";
             statusSpan.style.cursor = "pointer";
             statusSpan.classList.add('audio-paused');
         } else {
-            statusSpan.innerText = `AUDIO OFF`;
-            statusSpan.style.cursor = "default";
+            statusSpan.innerText = "OFF";
+            statusSpan.title = "Audio off — click to start";
+            statusSpan.style.cursor = "pointer";
         }
     } else if (running) {
-        statusSpan.innerText = `AUDIO ON ${nvoices} ${bufsize}`;
+        statusSpan.innerText = "ON";
+        statusSpan.title = `Audio ON (${nvoices} voices, ${bufsize} frames)`;
         statusSpan.style.cursor = "default";
         statusSpan.classList.add('audio-on');
     } else {
-        statusSpan.innerText = `AUDIO OFF`;
-        statusSpan.style.cursor = "default";
+        statusSpan.innerText = "OFF";
+        statusSpan.title = "Audio off — click to start";
+        statusSpan.style.cursor = "pointer";
     }
 }
 
@@ -6191,6 +6249,7 @@ const liveRacksState = {
     songPending: -1,
     activeSliderRackId: null,
     loading: false,
+    demosOpen: null,
     fallbackEventTimer: null,
     fallbackEventBufPtr: 0
 };
@@ -6640,6 +6699,13 @@ function renderRacksPanel() {
     const stopBtn = document.getElementById('racks-song-stop-btn');
     if (stopBtn) stopBtn.classList.toggle('is-danger', liveRacksState.songActive >= 0);
 
+    const demoBar = document.getElementById('racks-demo-bar');
+    const demoToggleBtn = document.getElementById('racks-demos-toggle-btn');
+    const racksCount = (liveRacksState.racks || []).length;
+    const showDemos = (liveRacksState.demosOpen !== null) ? liveRacksState.demosOpen : (racksCount === 0);
+    if (demoBar) demoBar.style.display = showDemos ? '' : 'none';
+    if (demoToggleBtn) demoToggleBtn.classList.toggle('active', showDemos);
+
     if (liveRacksState.activeSliderRackId !== null) return;
 
     const body = document.getElementById('racks-body');
@@ -6968,6 +7034,8 @@ async function loadLocalRackFile(file) {
     const toggleBtn = document.getElementById('racks-toggle');
     const closeBtn = document.getElementById('racks-close-btn');
     const refreshBtn = document.getElementById('racks-refresh-btn');
+    const newBtn = document.getElementById('racks-new-btn');
+    const demosToggleBtn = document.getElementById('racks-demos-toggle-btn');
     const loadBtn = document.getElementById('racks-load-btn');
     const fileInput = document.getElementById('racks-file-input');
     const jamBtn = document.getElementById('racks-demo-jam-btn');
@@ -7004,6 +7072,24 @@ async function loadLocalRackFile(file) {
     if (toggleBtn) toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!liveRacksState.open); });
     if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(false); });
     if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.stopPropagation(); requestSeqSnapshot(); });
+    if (newBtn) newBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof unlockAudio === 'function') unlockAudio();
+        if (!ensureBooted()) return;
+        const slot = nextFreeRackSlot();
+        sendSkredCommand(`[rack${slot}] rack! ${slot} 6 4; rack ${slot}`);
+        printToTerminal(`Created rack ${slot} [rack${slot}] (6v · 4p) and entered context — type "rack -1" for global`, 'system');
+        setRacksStatusHint(`Created rack #${slot}`);
+        liveRacksState.demosOpen = false;
+        scheduleSeqSnapshot(180);
+    });
+    if (demosToggleBtn) demosToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const racksCount = (liveRacksState.racks || []).length;
+        const cur = (liveRacksState.demosOpen !== null) ? liveRacksState.demosOpen : (racksCount === 0);
+        liveRacksState.demosOpen = !cur;
+        renderRacksPanel();
+    });
     if (loadBtn && fileInput) {
         loadBtn.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
         fileInput.addEventListener('change', () => {
@@ -7182,6 +7268,36 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
     const moreMenu = document.getElementById('more-menu');
     const demosBtn = document.getElementById('demos-menu-btn');
     const fontBtn = document.getElementById('font-toggle-btn');
+    const macrosToggleBtn = document.getElementById('macros-toggle-btn');
+    const funcBarEl = document.getElementById('function-bar');
+    const funcHideBtn = document.getElementById('func-hide-btn');
+    const funcBarCloseBtn = document.getElementById('func-bar-close-btn');
+
+    function setMacrosVisible(visible, persist) {
+        if (!funcBarEl) return;
+        const show = !!visible;
+        funcBarEl.classList.toggle('func-hidden', !show);
+        if (macrosToggleBtn) {
+            macrosToggleBtn.classList.toggle('active', show);
+            macrosToggleBtn.textContent = show ? 'Macros Bar: On' : 'Macros Bar: Off';
+        }
+        if (persist) {
+            try { localStorage.setItem('skred_macros_open', show ? '1' : '0'); } catch (e) {}
+        }
+    }
+    let savedMacros = false;
+    try { savedMacros = localStorage.getItem('skred_macros_open') === '1'; } catch (e) {}
+    setMacrosVisible(savedMacros, false);
+
+    if (macrosToggleBtn) {
+        macrosToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = funcBarEl ? funcBarEl.classList.contains('func-hidden') : true;
+            setMacrosVisible(isHidden, true);
+        });
+    }
+    if (funcHideBtn) funcHideBtn.addEventListener('click', (e) => { e.stopPropagation(); setMacrosVisible(false, true); });
+    if (funcBarCloseBtn) funcBarCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); setMacrosVisible(false, true); });
 
     function setMoreOpen(open) {
         if (!moreMenu || !moreBtn) return;
