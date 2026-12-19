@@ -1487,6 +1487,85 @@ body {
     color: var(--color-system);
 }
 
+.help-doc-drawer {
+    margin-top: 5px;
+    padding: 6px 8px;
+    border-left: 2px solid var(--color-system);
+    background: rgba(52, 211, 153, 0.06);
+    border-radius: 0 4px 4px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.help-clause-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.help-clause-head {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--editor-toolbar-text);
+}
+
+.help-clause-arity {
+    display: inline-block;
+    font-size: 9px;
+    padding: 0 4px;
+    margin-right: 5px;
+    border-radius: 3px;
+    background: rgba(52, 211, 153, 0.18);
+    color: var(--color-system);
+}
+
+.help-clause-doc {
+    font-size: 10px;
+    color: var(--color-dim);
+    white-space: pre-wrap;
+    line-height: 1.4;
+}
+
+.help-guide-step {
+    padding: 6px 8px;
+    border-radius: 5px;
+    background: rgba(148, 163, 184, 0.07);
+    border: 1px solid var(--tray-border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.help-guide-step-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--color-system);
+}
+
+.help-guide-step-text {
+    font-size: 10px;
+    color: var(--editor-btn-text);
+    line-height: 1.45;
+}
+
+.help-guide-code {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: var(--editor-btn-bg);
+    border: 1px solid var(--editor-btn-border);
+    color: var(--color-system);
+    font-family: var(--main-font);
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.help-guide-code:hover {
+    border-color: var(--color-system);
+}
+
 .help-footer-hint {
     font-size: 9px;
     color: var(--color-dim);
@@ -2132,7 +2211,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <div id="help-cats" class="help-cats"></div>
                 <div id="help-body" class="help-body"></div>
                 <div class="help-footer-hint">
-                    <span>Click any row to insert into prompt &middot; Docs prints full clauses</span>
+                    <span>Click row to insert &middot; Docs expands inline</span>
                     <span id="help-count-hint"></span>
                 </div>
             </div>
@@ -2250,7 +2329,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
         if (typeof setSkredVersionFromWasm === "function") setSkredVersionFromWasm();
       };
     </script>
-    <script src="skode_commands.js?v=6.1.8"></script>
+    <script src="skode_commands.js?v=6.1.8-docs"></script>
     <script src="skred_api.js?v=6.1.8"></script>
 
 <script>
@@ -7457,9 +7536,9 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
             }
             // Canonical key is item.alt when item.cmd is an alias pointing to an underscore/canonical entry in dict
             const altInDict = item.alt && dict[item.alt] && dict[item.alt].group === item.group;
-            const canonKey = (altInDict && dict[item.alt].alt !== item.alt && !item.cmd.includes('_'))
+            const canonKey = item.canon || ((altInDict && dict[item.alt].alt !== item.alt && !item.cmd.includes('_'))
                 ? item.alt
-                : item.cmd;
+                : item.cmd);
             let rec = byCanon.get(canonKey);
             if (!rec) {
                 rec = {
@@ -7496,6 +7575,7 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
             const aliases = allNames.slice(1);
             catalog.push({
                 cmd: primary,
+                canon: rec.canon,
                 aliases: aliases.join(', '),
                 allLower: allNames.join(' ').toLowerCase(),
                 group: rec.group,
@@ -7577,11 +7657,49 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
             docBtn.type = 'button';
             docBtn.className = 'racks-pill-btn';
             docBtn.textContent = 'Docs';
-            docBtn.title = `Inspect full clauses via [${entry.docKey || entry.cmd}] /h`;
+            docBtn.title = `Show full clauses & usage inline for ${entry.docKey || entry.cmd}`;
             docBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                const key = entry.docKey || entry.cmd;
-                if (ensureBooted()) sendSkredCommand(`[${key}] /h`);
+                const existing = main.querySelector('.help-doc-drawer');
+                if (existing) {
+                    existing.remove();
+                    docBtn.classList.remove('is-active');
+                    return;
+                }
+                const key = entry.canon || entry.docKey || entry.cmd;
+                const clauses = (typeof window.skodeGetDocs === 'function') ? window.skodeGetDocs(key) : null;
+                const drawer = document.createElement('div');
+                drawer.className = 'help-doc-drawer';
+                drawer.addEventListener('click', (ev) => ev.stopPropagation());
+                if (clauses && clauses.length > 0) {
+                    clauses.forEach((cl, idx) => {
+                        const itemEl = document.createElement('div');
+                        itemEl.className = 'help-clause-item';
+                        const ch = document.createElement('div');
+                        ch.className = 'help-clause-head';
+                        const ar = document.createElement('span');
+                        ar.className = 'help-clause-arity';
+                        const aTxt = cl.a === '0' ? '0 args' : (cl.a === '1' ? '1 arg' : (cl.a ? `${cl.a} args` : `clause ${idx + 1}`));
+                        ar.textContent = aTxt;
+                        ch.appendChild(ar);
+                        ch.appendChild(document.createTextNode(cl.s || ''));
+                        itemEl.appendChild(ch);
+                        if (cl.d) {
+                            const cd = document.createElement('div');
+                            cd.className = 'help-clause-doc';
+                            cd.textContent = cl.d;
+                            itemEl.appendChild(cd);
+                        }
+                        drawer.appendChild(itemEl);
+                    });
+                } else {
+                    const empty = document.createElement('div');
+                    empty.className = 'help-clause-doc';
+                    empty.textContent = entry.summary || 'No additional clause details.';
+                    drawer.appendChild(empty);
+                }
+                main.appendChild(drawer);
+                docBtn.classList.add('is-active');
             });
             acts.appendChild(docBtn);
             row.appendChild(acts);
@@ -7590,6 +7708,7 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
     }
 
     function renderHelpCats() {
+        if (midiBtn) midiBtn.classList.toggle('active', !helpState.query && helpState.category === 'midi-guide');
         if (!catsEl) return;
         catsEl.innerHTML = '';
         for (const cat of helpState.groups) {
@@ -7732,6 +7851,55 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
                 }
                 bodyEl.appendChild(grid);
             }
+        } else if (helpState.category === 'midi-guide') {
+            const steps = [
+                {
+                    title: '1. Configure VMPK / Virtual MIDI Keyboard',
+                    text: 'Linux: MIDI OUT Driver = ALSA, Output = Midi Through Port-0. macOS/Windows: IAC Driver / loopMIDI. Chrome/Edge/Brave support Web MIDI out of the box (Firefox: dom.webmidi.enabled=true).',
+                    cmds: []
+                },
+                {
+                    title: '2. List & Connect MIDI Input Port',
+                    text: 'Click any command below to insert it into the prompt:',
+                    cmds: ['-mls', '-min 0', '-mstatus']
+                },
+                {
+                    title: '3. Patch an ADSR Voice & Route MIDI',
+                    text: 'Configure voice 0 with a saw wave + ADSR envelope, then route incoming MIDI (. = any channel) to voice 0:',
+                    cmds: ['v0 wave SAW amp -6 env .02 .2 .7 .3', 'midi/voice . 0']
+                },
+                {
+                    title: '4. Polyphonic Playing & Routes',
+                    text: 'Or route MIDI to a 4-voice poly pool, inspect routes, or silence all:',
+                    cmds: ['poly/group 0 0 1; poly/pool 0 0 0 4 STEAL_OLD; midi/pool . 0', 'midi/routes?', 'midi/routes/clear', '-panic']
+                }
+            ];
+            for (const st of steps) {
+                const card = document.createElement('div');
+                card.className = 'help-guide-step';
+                const t = document.createElement('div');
+                t.className = 'help-guide-step-title';
+                t.textContent = st.title;
+                const d = document.createElement('div');
+                d.className = 'help-guide-step-text';
+                d.textContent = st.text;
+                card.appendChild(t);
+                card.appendChild(d);
+                for (const c of st.cmds) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'help-guide-code';
+                    btn.textContent = c;
+                    btn.title = 'Click to insert into prompt';
+                    btn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        insertCommandIntoPrompt(c);
+                    });
+                    card.appendChild(btn);
+                }
+                bodyEl.appendChild(card);
+                shown++;
+            }
         } else if (helpState.category === 'host') {
             const lbl = document.createElement('div');
             lbl.className = 'help-group-title';
@@ -7770,7 +7938,11 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
     if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); setHelpOpen(false); });
     if (midiBtn) midiBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (typeof showMidiHowto === 'function') showMidiHowto();
+        helpState.query = '';
+        if (searchInput) searchInput.value = '';
+        helpState.category = (helpState.category === 'midi-guide') ? 'starter' : 'midi-guide';
+        midiBtn.classList.toggle('active', helpState.category === 'midi-guide');
+        renderHelpPanel();
     });
     if (searchInput) {
         searchInput.addEventListener('input', () => {
