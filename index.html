@@ -400,9 +400,96 @@ body {
     display: none !important;
 }
 
+.ctrl-midi-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 5px 10px;
+    border-bottom: 1px solid var(--tray-border);
+    background: var(--bar-bg);
+    font-size: 10px;
+}
+
+.ctrl-midi-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--color-dim);
+    opacity: 0.35;
+    transition: background 0.08s, box-shadow 0.08s, opacity 0.08s;
+}
+
+.ctrl-midi-led.is-connected {
+    background: var(--color-system);
+    opacity: 0.65;
+}
+
+.ctrl-midi-led.is-pulse {
+    background: var(--color-system);
+    opacity: 1;
+    box-shadow: 0 0 7px var(--color-system);
+}
+
+.ctrl-midi-select {
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 4px;
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 10px;
+    padding: 2px 5px;
+    max-width: 155px;
+    min-width: 96px;
+    outline: none;
+    cursor: pointer;
+}
+
+.ctrl-midi-select:focus {
+    border-color: var(--color-system);
+}
+
+.ctrl-midi-mon {
+    flex: 1 1 80px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: right;
+    color: var(--color-dim);
+    font-size: 9.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.ctrl-midi-mon.is-learning {
+    color: var(--color-warn);
+    font-weight: 600;
+}
+
+.ctrl-learn-banner {
+    display: none;
+    padding: 4px 10px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--color-warn);
+    background: rgba(245, 158, 11, 0.12);
+    border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+#slider-bar.is-midi-learning .ctrl-learn-banner {
+    display: block;
+}
+
+#ctrl-learn-btn.active {
+    color: var(--color-warn);
+    border-color: var(--color-warn);
+    background: rgba(245, 158, 11, 0.14);
+}
+
 .slider-play-row {
     display: grid;
-    grid-template-columns: minmax(74px, 108px) 1fr 56px;
+    grid-template-columns: minmax(74px, 116px) 1fr 56px;
     align-items: center;
     gap: 8px;
     min-height: 36px;
@@ -410,6 +497,84 @@ body {
     border-radius: 6px;
     background: var(--bar-bg);
     border: 1px solid var(--slider-row-border);
+    transition: border-color 0.1s, background 0.1s;
+}
+
+.slider-play-row.is-midi-hit {
+    border-color: var(--color-system);
+}
+
+#slider-bar.is-midi-learning .slider-play-row {
+    cursor: pointer;
+}
+
+#slider-bar.is-midi-learning .slider-play-row:hover {
+    border-color: var(--color-warn);
+}
+
+.slider-play-row.is-learn-armed {
+    border-color: var(--color-warn) !important;
+    background: rgba(245, 158, 11, 0.14);
+}
+
+.slider-play-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.ctrl-midi-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--color-system);
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.ctrl-midi-tag-clear {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 10px;
+    line-height: 1;
+    padding: 0 1px;
+    cursor: pointer;
+    opacity: 0.75;
+}
+
+.ctrl-midi-tag-clear:hover {
+    opacity: 1;
+    color: var(--color-error);
+}
+
+.pad-btn.is-learn-armed {
+    border-color: var(--color-warn) !important;
+    background: rgba(245, 158, 11, 0.18) !important;
+    color: var(--color-warn) !important;
+}
+
+.pad-midi-badge {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    font-size: 8px;
+    font-weight: 700;
+    color: var(--color-system);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 3px;
+    padding: 0 3px;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
 }
 
 .slider-play-label {
@@ -2451,6 +2616,12 @@ body {
     background: var(--accent-soft);
 }
 
+.step-cell.is-ctrl {
+    color: var(--color-warn);
+    border-color: rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.12);
+}
+
 .step-cell.is-selected {
     border-color: var(--color-info);
     box-shadow: 0 0 0 1px var(--color-info);
@@ -2569,18 +2740,176 @@ body {
 }
 
 #scope-panel.scope-waves-mode {
-    width: 440px;
-    height: 410px;
-    min-height: 300px;
+    width: 470px;
+    height: 455px;
+    min-height: 340px;
 }
 
 #scope-panel.scope-waves-mode #scope-canvas {
-    flex: 0 0 128px;
-    height: 128px;
+    flex: 0 0 132px;
+    height: 132px;
+    cursor: crosshair;
 }
 
-#scope-panel.scope-waves-mode #scope-live-ctrls {
+#scope-panel.scope-waves-mode #scope-live-ctrls,
+#scope-panel.scope-waves-mode #scope-knobs-bar {
     display: none;
+}
+
+#scope-knobs-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: var(--bar-bg);
+    border: 1px solid var(--editor-btn-border);
+    font-size: 9.5px;
+    color: var(--color-dim);
+    flex-shrink: 0;
+}
+
+.scope-knob-grp {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.scope-knob-lbl {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--color-dim);
+    text-transform: uppercase;
+}
+
+.scope-knob-select {
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 3px;
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 9.5px;
+    padding: 1px 4px;
+    outline: none;
+    cursor: pointer;
+}
+
+.scope-trig-slider {
+    width: 58px;
+    height: 4px;
+    accent-color: var(--color-system);
+    cursor: pointer;
+    margin: 0 2px;
+}
+
+.scope-knob-val {
+    font-size: 9px;
+    color: var(--color-system);
+    min-width: 28px;
+    font-variant-numeric: tabular-nums;
+}
+
+.scope-waves-edit-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 5px 6px;
+    border-radius: 5px;
+    background: var(--bar-bg);
+    border: 1px solid var(--editor-btn-border);
+    font-size: 10px;
+}
+
+.scope-waves-edit-row .wave-ed-lbl {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--color-dim);
+}
+
+.scope-waves-edit-row input[type="number"] {
+    width: 62px;
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 4px;
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 10px;
+    padding: 2px 4px;
+    text-align: right;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.scope-waves-edit-row input[type="number"]:focus {
+    border-color: var(--color-system);
+}
+
+.scope-waves-edit-row .editor-btn.active {
+    color: var(--color-system);
+    border-color: var(--color-system);
+    background: var(--accent-soft);
+}
+
+.scope-waves-cues-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: var(--bar-bg);
+    border: 1px solid var(--editor-btn-border);
+    font-size: 10px;
+}
+
+.wave-cue-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: var(--editor-btn-bg);
+    border: 1px solid var(--editor-btn-border);
+    color: var(--editor-btn-text);
+    font-family: var(--main-font);
+    font-size: 9.5px;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+}
+
+.wave-cue-chip:hover {
+    border-color: var(--color-info);
+    color: var(--color-info);
+}
+
+.wave-cue-chip.is-selected {
+    border-color: var(--color-info);
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--color-info);
+}
+
+.wave-cue-del {
+    background: none;
+    border: none;
+    color: var(--color-dim);
+    font-size: 11px;
+    line-height: 1;
+    padding: 0 2px;
+    cursor: pointer;
+}
+
+.wave-cue-del:hover {
+    color: var(--color-error);
+}
+
+#wave-audition-btn.is-playing {
+    color: var(--color-error);
+    border-color: var(--color-error);
+    background: rgba(239, 68, 68, 0.14);
 }
 
 .scope-mode-group {
@@ -2659,11 +2988,18 @@ body {
 
 .scope-waves-meta {
     font-size: 10px;
-    color: var(--color-system);
+    font-weight: 600;
+    color: var(--input-text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    flex: 1 1 120px;
+    flex: 1 1 130px;
+    font-variant-numeric: tabular-nums;
+}
+
+.scope-waves-meta-sub {
+    color: var(--color-dim);
+    font-weight: 500;
 }
 
 .scope-waves-ctrl {
@@ -2832,11 +3168,27 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         <button type="button" class="ctrl-tab-btn" data-ctrl-tab="pads" role="tab" aria-selected="false">Pads</button>
                     </div>
                     <div class="slider-rack-actions">
+                        <button type="button" id="ctrl-learn-btn" class="editor-btn" title="MIDI Learn: bind hardware knobs/pads to Sliders &amp; Pads">Learn</button>
                         <button type="button" id="ctrl-edit-btn" class="editor-btn" title="Edit sliders or macro pads">Edit</button>
                         <button type="button" id="slider-dock-btn" class="editor-btn" title="Dock / Float controls">DOCK</button>
                         <button type="button" id="slider-close-btn" class="editor-btn" title="Close controls">&times;</button>
                     </div>
                 </div>
+                <div class="ctrl-midi-bar" aria-label="Web MIDI Controller">
+                    <span id="ctrl-midi-led" class="ctrl-midi-led" title="MIDI input status"></span>
+                    <select id="ctrl-midi-port" class="ctrl-midi-select" aria-label="MIDI input device" title="Select Web MIDI input port">
+                        <option value="off">MIDI: Off</option>
+                    </select>
+                    <select id="ctrl-midi-keys" class="ctrl-midi-select" aria-label="MIDI keyboard quick route" title="Quick route MIDI keyboard notes into sk3">
+                        <option value="custom">Keys: Custom</option>
+                        <option value="v0">Keys &rarr; v0</option>
+                        <option value="poly0">Keys &rarr; Poly 0</option>
+                        <option value="setup_poly">Setup 6v Poly</option>
+                        <option value="clear">Clear Routes</option>
+                    </select>
+                    <span id="ctrl-midi-mon" class="ctrl-midi-mon">No MIDI</span>
+                </div>
+                <div id="ctrl-learn-banner" class="ctrl-learn-banner">MIDI Learn: click a slider or pad, then move a knob/key (Esc to exit)</div>
                 <div id="ctrl-tab-sliders" class="ctrl-body" role="tabpanel"></div>
                 <div id="ctrl-tab-pads" class="ctrl-body ctrl-pane-hidden" role="tabpanel"></div>
             </div>
@@ -2957,9 +3309,9 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <div id="step-ed-grid" class="step-ed-grid" tabindex="0" aria-label="Pattern steps (use arrow keys to navigate)"></div>
                 <div class="step-ed-bar">
                     <span id="step-ed-badge">Step 0</span>
-                    <input type="text" id="step-ed-input" placeholder="Skode step (e.g. v0 n60 l1 or - for rest)" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="none">
+                    <input type="text" id="step-ed-input" placeholder="Skode step (e.g. v0 n60 l1; leave blank for rest, - to stop)" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="none">
                     <button type="button" id="step-ed-apply-btn" class="editor-btn" title="Commit step atomically (Enter)">Apply</button>
-                    <button type="button" id="step-ed-rest-btn" class="editor-btn" title="Set selected step to rest (-)">Rest</button>
+                    <button type="button" id="step-ed-rest-btn" class="editor-btn" title="Clear selected step to empty rest">Clear</button>
                     <button type="button" id="step-ed-copy-btn" class="editor-btn" title="Copy selected step to brush (C)">Copy</button>
                     <button type="button" id="step-ed-paste-btn" class="editor-btn" title="Paste brush into selected step (V)">Paste</button>
                     <button type="button" id="step-ed-dup-btn" class="editor-btn" title="Insert duplicate of selected step after it (D)">Dup</button>
@@ -2989,6 +3341,44 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                     </div>
                 </div>
                 <canvas id="scope-canvas" width="344" height="148"></canvas>
+                <div id="scope-knobs-bar" aria-label="Oscilloscope controls">
+                    <span class="scope-knob-grp" title="Channel display">
+                        <span class="scope-knob-lbl">Ch</span>
+                        <select id="scope-ch-select" class="scope-knob-select" aria-label="Scope channel">
+                            <option value="L">L</option>
+                            <option value="R">R</option>
+                            <option value="LR" selected>L+R</option>
+                            <option value="DIFF">L-R</option>
+                        </select>
+                    </span>
+                    <span class="scope-knob-grp" title="Vertical amplitude gain">
+                        <span class="scope-knob-lbl">Gain</span>
+                        <select id="scope-gain-select" class="scope-knob-select" aria-label="Scope gain">
+                            <option value="0.5">0.5x</option>
+                            <option value="1" selected>1x</option>
+                            <option value="2">2x</option>
+                            <option value="4">4x</option>
+                        </select>
+                    </span>
+                    <span class="scope-knob-grp" title="Trigger mode">
+                        <span class="scope-knob-lbl">Trig</span>
+                        <select id="scope-trig-select" class="scope-knob-select" aria-label="Scope trigger mode">
+                            <option value="rise" selected>Rise</option>
+                            <option value="fall">Fall</option>
+                            <option value="free">Free</option>
+                        </select>
+                        <input type="range" id="scope-trig-level" class="scope-trig-slider" min="-0.8" max="0.8" step="0.05" value="0" aria-label="Trigger level" title="Trigger threshold level">
+                        <span id="scope-trig-val" class="scope-knob-val">0.00</span>
+                    </span>
+                    <span class="scope-knob-grp" title="Phosphor trace persistence">
+                        <span class="scope-knob-lbl">Trail</span>
+                        <select id="scope-persist-select" class="scope-knob-select" aria-label="Trace persistence">
+                            <option value="0" selected>Off</option>
+                            <option value="0.65">Med</option>
+                            <option value="0.86">Long</option>
+                        </select>
+                    </span>
+                </div>
                 <div id="scope-waves-browser">
                     <div id="scope-waves-cats" class="scope-waves-cats"></div>
                     <input type="file" id="wave-file-input" accept=".wav,.mp3,.flac,.ogg,.aif,.aiff,audio/*" multiple style="display:none">
@@ -2998,10 +3388,20 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                             <button type="button" id="wave-load-btn" class="editor-btn" title="Load local .wav / .mp3 / .flac into next free wave slot (300+)">+ Load</button>
                             <input type="text" id="wave-target-voice" value="v0" title="Target voice (e.g. v0)" aria-label="Target voice" spellcheck="false">
                             <button type="button" id="wave-live-apply" class="editor-btn active" title="Apply wave immediately to target voice on click">Live</button>
-                            <button type="button" id="wave-audition-btn" class="editor-btn" title="Trigger short audition note on target voice">&#9654;</button>
+                            <button type="button" id="wave-audition-btn" class="editor-btn" title="Play / Stop audition on target voice">&#9654;</button>
                             <button type="button" id="wave-insert-btn" class="editor-btn" title="Insert 'w <id>' into terminal input">Ins</button>
                         </div>
                     </div>
+                    <div id="scope-waves-loop-bar" class="scope-waves-edit-row" aria-label="Wave loop and mode controls">
+                        <button type="button" id="wave-loop-toggle" class="editor-btn" title="Toggle loop mode on writable wave">Loop: Off</button>
+                        <span class="wave-ed-lbl">Start</span>
+                        <input type="number" id="wave-loop-start" min="0" step="1" value="0" aria-label="Loop start sample">
+                        <span class="wave-ed-lbl">End</span>
+                        <input type="number" id="wave-loop-end" min="0" step="1" value="0" aria-label="Loop end sample">
+                        <button type="button" id="wave-oneshot-toggle" class="editor-btn" title="Toggle one-shot mode on writable wave">1-Shot</button>
+                        <span id="wave-ro-hint" class="wave-ed-lbl" style="margin-left:auto;"></span>
+                    </div>
+                    <div id="scope-waves-cues-bar" class="scope-waves-cues-row" aria-label="Wave cue markers"></div>
                     <div id="scope-waves-grid" class="scope-waves-grid" tabindex="0" aria-label="Waveforms list"></div>
                 </div>
             </div>
@@ -3138,10 +3538,8 @@ function applyTheme(themeKey) {
         try { localStorage.setItem('skred_theme', 'dark'); } catch (e) {}
     }
     if (typeof scopeWasSilent !== 'undefined') scopeWasSilent = false;
-    if (typeof scopeOpen !== 'undefined' && scopeOpen && typeof scopeViewMode !== 'undefined' && scopeViewMode === 'waves') {
-        const cached = (typeof wavePreviewCache !== 'undefined' && typeof waveBrowserState !== 'undefined')
-            ? wavePreviewCache.get(waveBrowserState.selectedId) : null;
-        if (typeof drawWavePreviewCanvas === 'function') drawWavePreviewCanvas(cached || null);
+    if (typeof scopeOpen !== 'undefined' && scopeOpen && typeof repaintScopeNow === 'function') {
+        repaintScopeNow();
     }
     return document.documentElement.dataset.theme;
 }
@@ -3536,7 +3934,12 @@ let scopeViewMode = 'wave'; // 'wave' | 'xy' | 'waves'
 let scopeModeXY = false;
 let scopeFrozen = false;
 let scopeZoom = 1;
-const SCOPE_ZOOM_LEVELS = [1, 2, 4, 8];
+const SCOPE_ZOOM_LEVELS = [0.5, 1, 2, 4, 8];
+let scopeGain = 1;
+let scopeChannel = 'LR';     // 'L' | 'R' | 'LR' | 'DIFF'
+let scopeTrigMode = 'rise';  // 'rise' | 'fall' | 'free'
+let scopeTrigLevel = 0;      // -0.8 .. 0.8
+let scopePersist = 0;        // 0 | 0.65 | 0.86
 let scopeRafId = 0;
 let scopeLastDraw = 0;
 let scopeWasSilent = false;
@@ -3567,7 +3970,7 @@ async function initAudioWorklet() {
         const wasmBinary = await resp.arrayBuffer();
 
         workletNode = new AudioWorkletNode(workletAudioContext, "skred-worklet-processor", {
-            numberOfInputs: 0,
+            numberOfInputs: 1,
             numberOfOutputs: 1,
             outputChannelCount: [2],
             processorOptions: {
@@ -3636,6 +4039,7 @@ async function initAudioWorklet() {
 
         workletNode.connect(workletAudioContext.destination);
         initScopeNodes();
+        if (typeof connectActiveAudioInputToWorklet === 'function') connectActiveAudioInputToWorklet();
         updateAudioStatus();
     } catch (err) {
         console.warn("[SkredWorklet] Init failed, falling back to main-thread engine:", err);
@@ -3949,6 +4353,27 @@ let audioDevices = { outputs: [], inputs: [] };
 let activeAudioOutIdx = -1;
 let activeAudioInIdx = -1;
 let activeAudioInStream = null;
+let activeAudioInSource = null;
+
+function disconnectAudioInputSource() {
+    if (activeAudioInSource) {
+        try { activeAudioInSource.disconnect(); } catch (_) {}
+        activeAudioInSource = null;
+    }
+}
+
+function connectActiveAudioInputToWorklet() {
+    disconnectAudioInputSource();
+    if (!activeAudioInStream || !workletAudioContext || !workletNode) return false;
+    try {
+        activeAudioInSource = workletAudioContext.createMediaStreamSource(activeAudioInStream);
+        activeAudioInSource.connect(workletNode);
+        return true;
+    } catch (err) {
+        console.warn("Failed to connect audio input stream to worklet:", err);
+        return false;
+    }
+}
 
 async function refreshAudioDevices(quiet = false) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
@@ -4012,6 +4437,7 @@ async function selectAudioOutput(idx) {
 
 async function selectAudioInput(target) {
     if (target === "off" || target === "-1") {
+        disconnectAudioInputSource();
         if (activeAudioInStream) {
             activeAudioInStream.getTracks().forEach(t => t.stop());
             activeAudioInStream = null;
@@ -4022,7 +4448,7 @@ async function selectAudioInput(target) {
     }
     const idx = Number(target);
     if (!Number.isInteger(idx) || idx < 0) {
-        printToTerminal("Usage: -ain <index|off>", "error");
+        printToTerminal("Usage: -ain <index|off> (or /ain <index|off>)", "error");
         return;
     }
     if (audioDevices.inputs.length === 0) {
@@ -4030,16 +4456,24 @@ async function selectAudioInput(target) {
     }
     const dev = audioDevices.inputs[idx];
     try {
+        disconnectAudioInputSource();
         if (activeAudioInStream) {
             activeAudioInStream.getTracks().forEach(t => t.stop());
             activeAudioInStream = null;
         }
-        const constraints = dev ? { audio: { deviceId: { exact: dev.deviceId } } } : { audio: true };
-        activeAudioInStream = await navigator.mediaDevices.getUserMedia(constraints);
+        const audioOpts = {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+        };
+        if (dev && dev.deviceId) audioOpts.deviceId = { exact: dev.deviceId };
+        activeAudioInStream = await navigator.mediaDevices.getUserMedia({ audio: audioOpts });
         activeAudioInIdx = idx;
         await refreshAudioDevices(true);
+        ensureBooted();
+        const connected = connectActiveAudioInputToWorklet();
         const updatedLabel = audioDevices.inputs[idx] ? audioDevices.inputs[idx].label : (dev ? dev.label : `Device ${idx}`);
-        printToTerminal(`Audio input set to device ${idx} (${updatedLabel}).`, "system");
+        printToTerminal(`Audio input set to device ${idx} (${updatedLabel})${connected ? " -> routed to capture waves (w7/w8)" : " (will connect when audio starts)"}.`, "system");
     } catch (err) {
         printToTerminal(`Error opening audio input device: ${err.message || err}`, "error");
     }
@@ -4048,9 +4482,133 @@ async function selectAudioInput(target) {
 let midiAccessInstance = null;
 let midiDevices = { inputs: [], outputs: [] };
 let activeMidiInput = null;
+let activeMidiInputs = [];
 let activeMidiOutput = null;
 let activeMidiInIdx = -1;
 let activeMidiOutIdx = -1;
+let midiInputMode = 'off'; // 'off' | 'all' | 'single'
+let midiDesiredPort = '';  // saved device name or 'all' or 'off'
+let _midiLedTimer = null;
+let _midiSaveTimer = null;
+
+try {
+    midiDesiredPort = localStorage.getItem('skred_midi_port') || 'off';
+} catch (e) { midiDesiredPort = 'off'; }
+
+const MIDI_NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+function formatMidiNoteName(num) {
+    const n = Math.max(0, Math.min(127, num | 0));
+    return MIDI_NOTE_NAMES[n % 12] + (Math.floor(n / 12) - 1);
+}
+
+function formatMidiBindingBadge(midi) {
+    if (!midi || !midi.type) return '';
+    if (midi.type === 'cc') return `CC${midi.cc !== undefined ? midi.cc : midi.num}`;
+    if (midi.type === 'bend') return 'BEND';
+    if (midi.type === 'note') return formatMidiNoteName(midi.num);
+    return '';
+}
+
+function formatMidiMsgSummary(bytes) {
+    if (!bytes || !bytes.length) return '';
+    const st = bytes[0];
+    if (st < 0x80) return '';
+    const ch = (st & 0x0F) + 1;
+    const hi = st & 0xF0;
+    const d1 = bytes.length > 1 ? (bytes[1] & 0x7F) : 0;
+    const d2 = bytes.length > 2 ? (bytes[2] & 0x7F) : 0;
+    if (hi === 0x90 && d2 > 0) return `Ch${ch} ${formatMidiNoteName(d1)} v${d2}`;
+    if (hi === 0x80 || (hi === 0x90 && d2 === 0)) return `Ch${ch} ${formatMidiNoteName(d1)} off`;
+    if (hi === 0xB0) return `Ch${ch} CC${d1}=${d2}`;
+    if (hi === 0xE0) {
+        const val = ((d2 << 7) | d1) - 8192;
+        const pct = Math.round((val / 8192) * 100);
+        return `Ch${ch} Bend ${pct >= 0 ? '+' : ''}${pct}%`;
+    }
+    if (hi === 0xC0) return `Ch${ch} Prog ${d1}`;
+    if (hi === 0xD0) return `Ch${ch} AT ${d1}`;
+    if (st === 0xF8) return ''; // don't flood monitor with clock
+    return `0x${st.toString(16).toUpperCase()}`;
+}
+
+function pulseMidiLed(summary) {
+    const led = document.getElementById('ctrl-midi-led');
+    if (led) {
+        led.classList.add('is-pulse');
+        if (_midiLedTimer) clearTimeout(_midiLedTimer);
+        _midiLedTimer = setTimeout(() => { led.classList.remove('is-pulse'); }, 130);
+    }
+    if (summary) {
+        const mon = document.getElementById('ctrl-midi-mon');
+        if (mon && !(typeof ctrlState !== 'undefined' && ctrlState.learning && ctrlState.learnTarget)) {
+            mon.textContent = summary;
+        }
+    }
+}
+
+function detachAllMidiInputs() {
+    for (const dev of activeMidiInputs) {
+        try { dev.onmidimessage = null; } catch (_) {}
+    }
+    activeMidiInputs = [];
+    if (activeMidiInput) {
+        try { activeMidiInput.onmidimessage = null; } catch (_) {}
+        activeMidiInput = null;
+    }
+    activeMidiInIdx = -1;
+}
+
+function syncMidiUiControls() {
+    const sel = document.getElementById('ctrl-midi-port');
+    const led = document.getElementById('ctrl-midi-led');
+    const mon = document.getElementById('ctrl-midi-mon');
+    const connectedCount = activeMidiInputs.length;
+    if (led) {
+        led.classList.toggle('is-connected', connectedCount > 0);
+        led.title = connectedCount > 0
+            ? `MIDI connected (${midiInputMode === 'all' ? connectedCount + ' input(s)' : (activeMidiInput ? activeMidiInput.name : 'active')})`
+            : 'MIDI input disconnected';
+    }
+    if (sel) {
+        const inputs = midiDevices.inputs || [];
+        sel.innerHTML = '';
+        const optOff = document.createElement('option');
+        optOff.value = 'off';
+        optOff.textContent = 'MIDI: Off';
+        sel.appendChild(optOff);
+
+        const optAll = document.createElement('option');
+        optAll.value = 'all';
+        optAll.textContent = inputs.length ? `All Inputs (${inputs.length})` : 'All Inputs (0)';
+        sel.appendChild(optAll);
+
+        inputs.forEach((dev, idx) => {
+            const opt = document.createElement('option');
+            opt.value = `idx:${idx}`;
+            opt.textContent = dev.name || `MIDI Input ${idx}`;
+            sel.appendChild(opt);
+        });
+
+        if (midiInputMode === 'all') {
+            sel.value = 'all';
+        } else if (midiInputMode === 'single' && activeMidiInIdx >= 0 && activeMidiInIdx < inputs.length) {
+            sel.value = `idx:${activeMidiInIdx}`;
+        } else {
+            sel.value = 'off';
+        }
+    }
+    if (mon && !(typeof ctrlState !== 'undefined' && ctrlState.learning)) {
+        if (connectedCount > 0) {
+            if (mon.textContent === 'No MIDI' || mon.textContent === 'WebMIDI unsupported') {
+                mon.textContent = 'Listening...';
+            }
+        } else if (!navigator.requestMIDIAccess) {
+            mon.textContent = 'WebMIDI unsupported';
+        } else {
+            mon.textContent = 'No MIDI';
+        }
+    }
+}
 
 function sendRawMidiToEngine(data) {
     if (!data || !data.length) return;
@@ -4067,24 +4625,196 @@ function sendRawMidiToEngine(data) {
     }
 }
 
+function handleIncomingMidiMessage(data) {
+    if (!data || !data.length) return;
+    const status = data[0];
+    if (status < 0x80) return;
+
+    // Ignore Active Sensing / Clock noise in UI LED & Learn
+    const isRealtime = (status >= 0xF8);
+    if (!isRealtime) {
+        pulseMidiLed(formatMidiMsgSummary(data));
+    }
+
+    const hi = status & 0xF0;
+    const ch = (status & 0x0F) + 1; // 1..16
+    const d1 = data.length > 1 ? (data[1] & 0x7F) : 0;
+    const d2 = data.length > 2 ? (data[2] & 0x7F) : 0;
+
+    // 1. Capture for MIDI Learn if armed
+    if (typeof ctrlState !== 'undefined' && ctrlState.learning && ctrlState.learnTarget && !isRealtime) {
+        const tgt = ctrlState.learnTarget;
+        if (tgt.kind === 'slider') {
+            const item = ctrlState.sliders[tgt.idx];
+            if (item && (hi === 0xB0 || hi === 0xE0)) {
+                item.midi = (hi === 0xE0)
+                    ? { type: 'bend', ch }
+                    : { type: 'cc', ch, cc: d1 };
+                ctrlState.learnTarget = null;
+                saveCtrlSliders();
+                renderCtrlPanel();
+                const mon = document.getElementById('ctrl-midi-mon');
+                const badge = formatMidiBindingBadge(item.midi);
+                if (mon) mon.textContent = `Bound ${item.label || 'Slider'} \u2190 Ch${ch} ${badge}`;
+                updateCtrlLearnBanner();
+                return;
+            }
+        } else if (tgt.kind === 'pad') {
+            const pad = ctrlState.pads[tgt.slot];
+            if (pad && ((hi === 0x90 && d2 > 0) || (hi === 0xB0 && d2 >= 64))) {
+                pad.midi = (hi === 0x90)
+                    ? { type: 'note', ch, num: d1 }
+                    : { type: 'cc', ch, num: d1 };
+                ctrlState.learnTarget = null;
+                saveCtrlPads();
+                renderCtrlPanel();
+                const mon = document.getElementById('ctrl-midi-mon');
+                const badge = formatMidiBindingBadge(pad.midi);
+                if (mon) mon.textContent = `Bound Pad ${pad.slot} \u2190 Ch${ch} ${badge}`;
+                updateCtrlLearnBanner();
+                return;
+            }
+        }
+    }
+
+    // 2. Apply learned Controls Sliders & Pads
+    let consumed = false;
+    if (typeof ctrlState !== 'undefined') {
+        if (hi === 0xB0 || hi === 0xE0) {
+            for (let idx = 0; idx < ctrlState.sliders.length; idx++) {
+                const item = ctrlState.sliders[idx];
+                const m = item && item.midi;
+                if (!m) continue;
+                const chOk = (!m.ch || m.ch === ch);
+                const matchCC = (hi === 0xB0 && m.type === 'cc' && m.cc === d1);
+                const matchBend = (hi === 0xE0 && m.type === 'bend');
+                if (chOk && (matchCC || matchBend)) {
+                    const norm = matchBend ? (((d2 << 7) | d1) / 16383) : (d2 / 127);
+                    item.value = sliderNormToVal(item, norm);
+                    updateSliderRowDomFromMidi(idx);
+                    queueSliderSend(idx);
+                    consumed = true;
+                }
+            }
+            if (consumed) {
+                if (_midiSaveTimer) clearTimeout(_midiSaveTimer);
+                _midiSaveTimer = setTimeout(() => { saveCtrlSliders(); }, 600);
+            }
+        }
+        if ((hi === 0x90 && d2 > 0) || (hi === 0xB0 && d2 >= 64)) {
+            for (const pad of ctrlState.pads) {
+                const m = pad && pad.midi;
+                if (!m) continue;
+                const chOk = (!m.ch || m.ch === ch);
+                const matchNote = (hi === 0x90 && d2 > 0 && m.type === 'note' && m.num === d1);
+                const matchBtn = (hi === 0xB0 && d2 >= 64 && m.type === 'cc' && m.num === d1);
+                if (chOk && (matchNote || matchBtn)) {
+                    const btnEl = document.querySelector(`#ctrl-tab-pads .pad-btn[data-pad-slot="${pad.slot}"]`);
+                    fireMacroPad(pad.slot, btnEl);
+                    consumed = true;
+                }
+            }
+        }
+    }
+
+    // 3. Pass everything not consumed by a UI control straight into sk3 engine
+    if (!consumed) {
+        sendRawMidiToEngine(data);
+    }
+}
+
+async function applyMidiInputSelection(modeOrTarget, quiet = false) {
+    if (modeOrTarget === 'off' || modeOrTarget === '-1') {
+        detachAllMidiInputs();
+        midiInputMode = 'off';
+        midiDesiredPort = 'off';
+        try { localStorage.setItem('skred_midi_port', 'off'); } catch (_) {}
+        syncMidiUiControls();
+        if (!quiet) printToTerminal("MIDI input closed.", "system");
+        return true;
+    }
+
+    const access = await initWebMidi(quiet);
+    if (!access) {
+        syncMidiUiControls();
+        return false;
+    }
+
+    if (modeOrTarget === 'all') {
+        detachAllMidiInputs();
+        midiInputMode = 'all';
+        midiDesiredPort = 'all';
+        try { localStorage.setItem('skred_midi_port', 'all'); } catch (_) {}
+        for (const dev of midiDevices.inputs) {
+            dev.onmidimessage = (msg) => handleIncomingMidiMessage(msg.data);
+            activeMidiInputs.push(dev);
+        }
+        activeMidiInput = activeMidiInputs[0] || null;
+        activeMidiInIdx = activeMidiInputs.length > 0 ? 0 : -1;
+        syncMidiUiControls();
+        if (!quiet) {
+            printToTerminal(`MIDI input listening on all ports (${activeMidiInputs.length} device${activeMidiInputs.length === 1 ? '' : 's'}).`, "system");
+        }
+        return true;
+    }
+
+    let idx = -1;
+    if (typeof modeOrTarget === 'string' && modeOrTarget.startsWith('idx:')) {
+        idx = Number(modeOrTarget.slice(4));
+    } else if (typeof modeOrTarget === 'number' || /^\d+$/.test(String(modeOrTarget))) {
+        idx = Number(modeOrTarget);
+    } else if (typeof modeOrTarget === 'string') {
+        idx = midiDevices.inputs.findIndex(d => d.name === modeOrTarget);
+    }
+
+    const dev = (Number.isInteger(idx) && idx >= 0) ? midiDevices.inputs[idx] : null;
+    if (!dev) {
+        syncMidiUiControls();
+        if (!quiet) printToTerminal(`Error: MIDI input port "${modeOrTarget}" not found. Run -mls to list ports.`, "error");
+        return false;
+    }
+    detachAllMidiInputs();
+    midiInputMode = 'single';
+    midiDesiredPort = dev.name || `idx:${idx}`;
+    try { localStorage.setItem('skred_midi_port', midiDesiredPort); } catch (_) {}
+    activeMidiInput = dev;
+    activeMidiInIdx = idx;
+    activeMidiInputs = [dev];
+    dev.onmidimessage = (msg) => handleIncomingMidiMessage(msg.data);
+    syncMidiUiControls();
+    if (!quiet) printToTerminal(`MIDI input connected to port ${idx} (${dev.name}).`, "system");
+    return true;
+}
+
 async function initWebMidi(quiet = false) {
     if (!navigator.requestMIDIAccess) {
         if (!quiet) printToTerminal("Notice: Web MIDI is not supported in this browser.", "error");
+        syncMidiUiControls();
         return null;
     }
     if (!midiAccessInstance) {
         try {
             midiAccessInstance = await navigator.requestMIDIAccess({ sysex: true }).catch(() => navigator.requestMIDIAccess());
             midiAccessInstance.onstatechange = () => {
-                refreshMidiDevices(true);
+                midiDevices.inputs = Array.from(midiAccessInstance.inputs.values());
+                midiDevices.outputs = Array.from(midiAccessInstance.outputs.values());
+                if (midiInputMode === 'all') {
+                    applyMidiInputSelection('all', true);
+                } else if (midiInputMode === 'single' && midiDesiredPort && midiDesiredPort !== 'off') {
+                    applyMidiInputSelection(midiDesiredPort, true);
+                } else {
+                    syncMidiUiControls();
+                }
             };
         } catch (err) {
             if (!quiet) printToTerminal(`MIDI Access denied or unavailable: ${err.message || err}`, "error");
+            syncMidiUiControls();
             return null;
         }
     }
     midiDevices.inputs = Array.from(midiAccessInstance.inputs.values());
     midiDevices.outputs = Array.from(midiAccessInstance.outputs.values());
+    syncMidiUiControls();
     return midiAccessInstance;
 }
 
@@ -4098,7 +4828,8 @@ async function refreshMidiDevices(quiet = false) {
             printToTerminal("  (no MIDI inputs found)", "system");
         } else {
             midiDevices.inputs.forEach((dev, idx) => {
-                const mark = idx === activeMidiInIdx ? " [*]" : "";
+                const isActive = (midiInputMode === 'all') || (idx === activeMidiInIdx);
+                const mark = isActive ? " [*]" : "";
                 printToTerminal(`  ${idx} = ${dev.name || "MIDI Input " + idx}${mark}`, "system");
             });
         }
@@ -4116,35 +4847,16 @@ async function refreshMidiDevices(quiet = false) {
 }
 
 async function selectMidiInput(target) {
-    if (target === "off" || target === "-1") {
-        if (activeMidiInput) {
-            activeMidiInput.onmidimessage = null;
-            activeMidiInput = null;
-        }
-        activeMidiInIdx = -1;
-        printToTerminal("MIDI input closed.", "system");
+    if (target === "off" || target === "-1" || target === "all") {
+        await applyMidiInputSelection(target, false);
         return;
     }
     const idx = Number(target);
     if (!Number.isInteger(idx) || idx < 0) {
-        printToTerminal("Usage: -min <port-index|off>", "error");
+        printToTerminal("Usage: -min <port-index|all|off>", "error");
         return;
     }
-    await initWebMidi(true);
-    const dev = midiDevices.inputs[idx];
-    if (!dev) {
-        printToTerminal(`Error: MIDI input port ${idx} not found. Run -mls to list ports.`, "error");
-        return;
-    }
-    if (activeMidiInput) {
-        activeMidiInput.onmidimessage = null;
-    }
-    activeMidiInput = dev;
-    activeMidiInIdx = idx;
-    activeMidiInput.onmidimessage = (msg) => {
-        sendRawMidiToEngine(msg.data);
-    };
-    printToTerminal(`MIDI input connected to port ${idx} (${dev.name}).`, "system");
+    await applyMidiInputSelection(idx, false);
 }
 
 async function selectMidiOutput(target) {
@@ -4171,7 +4883,9 @@ async function selectMidiOutput(target) {
 }
 
 function showMidiStatus() {
-    const inName = activeMidiInput ? activeMidiInput.name : "none";
+    const inName = midiInputMode === 'all'
+        ? `all (${activeMidiInputs.length})`
+        : (activeMidiInput ? activeMidiInput.name : "none");
     const outName = activeMidiOutput ? activeMidiOutput.name : "none";
     printToTerminal(`MIDI: In=${inName} [idx=${activeMidiInIdx}], Out=${outName} [idx=${activeMidiOutIdx}]`, "system");
 }
@@ -4842,10 +5556,31 @@ const DEFAULT_PAD_ITEMS = Array.from({ length: 10 }, (_, i) => ({ slot: i, label
 const ctrlState = {
     tab: 'sliders',
     editing: false,
+    learning: false,
+    learnTarget: null, // { kind: 'slider', idx } | { kind: 'pad', slot }
     sliders: DEFAULT_SLIDER_ITEMS.map(x => ({ ...x })),
     pads: DEFAULT_PAD_ITEMS.map(x => ({ ...x })),
     syncedPads: new Set()
 };
+
+function sanitizeSliderMidi(m) {
+    if (!m || typeof m !== 'object') return null;
+    const ch = Number.isInteger(m.ch) && m.ch >= 0 && m.ch <= 16 ? m.ch : 0;
+    if (m.type === 'bend') return { type: 'bend', ch };
+    if (m.type === 'cc' && Number.isInteger(m.cc) && m.cc >= 0 && m.cc <= 127) {
+        return { type: 'cc', ch, cc: m.cc };
+    }
+    return null;
+}
+
+function sanitizePadMidi(m) {
+    if (!m || typeof m !== 'object') return null;
+    const ch = Number.isInteger(m.ch) && m.ch >= 0 && m.ch <= 16 ? m.ch : 0;
+    if ((m.type === 'note' || m.type === 'cc') && Number.isInteger(m.num) && m.num >= 0 && m.num <= 127) {
+        return { type: m.type, ch, num: m.num };
+    }
+    return null;
+}
 
 function loadCtrlState() {
     try {
@@ -4859,7 +5594,8 @@ function loadCtrlState() {
                     min: Number.isFinite(Number(x.min)) ? Number(x.min) : 0,
                     max: Number.isFinite(Number(x.max)) ? Number(x.max) : 1,
                     log: !!x.log,
-                    value: Number.isFinite(Number(x.value)) ? Number(x.value) : 0
+                    value: Number.isFinite(Number(x.value)) ? Number(x.value) : 0,
+                    midi: sanitizeSliderMidi(x.midi)
                 }));
             }
         }
@@ -4875,7 +5611,8 @@ function loadCtrlState() {
                         ctrlState.pads[i] = {
                             slot: i,
                             label: typeof item.label === 'string' ? item.label : '',
-                            cmd: typeof item.cmd === 'string' ? item.cmd : ''
+                            cmd: typeof item.cmd === 'string' ? item.cmd : '',
+                            midi: sanitizePadMidi(item.midi)
                         };
                     }
                 }
@@ -4993,6 +5730,110 @@ function fireMacroPad(slot, btnEl) {
     centerSpan.innerText = (p && p.label) ? `pad ${slot}: ${p.label}` : `e!${slot}`;
 }
 
+function updateSliderRowDomFromMidi(idx) {
+    const item = ctrlState.sliders[idx];
+    if (!item) return;
+    const row = document.querySelector(`#ctrl-tab-sliders .slider-play-row[data-slider-idx="${idx}"]`);
+    if (!row) return;
+    const rng = row.querySelector('.cmd-slider');
+    const valEl = row.querySelector('.slider-play-val');
+    if (rng) rng.value = String(Math.round(sliderValToNorm(item, item.value) * 1000));
+    if (valEl) valEl.textContent = formatCtrlValDisplay(item.value);
+    row.classList.add('is-midi-hit');
+    if (row._midiHitTimer) clearTimeout(row._midiHitTimer);
+    row._midiHitTimer = setTimeout(() => row.classList.remove('is-midi-hit'), 140);
+}
+
+function updateCtrlLearnBanner() {
+    const banner = document.getElementById('ctrl-learn-banner');
+    const mon = document.getElementById('ctrl-midi-mon');
+    if (sliderBar) sliderBar.classList.toggle('is-midi-learning', !!ctrlState.learning);
+    const learnBtn = document.getElementById('ctrl-learn-btn');
+    if (learnBtn) {
+        learnBtn.classList.toggle('active', !!ctrlState.learning);
+        learnBtn.textContent = ctrlState.learning ? 'Done Learn' : 'Learn';
+    }
+    if (!banner) return;
+    if (!ctrlState.learning) {
+        if (mon) mon.classList.remove('is-learning');
+        return;
+    }
+    if (mon) mon.classList.add('is-learning');
+    const t = ctrlState.learnTarget;
+    if (!t) {
+        banner.textContent = 'MIDI Learn: click a slider or pad, then move a knob/key (Esc to exit)';
+    } else if (t.kind === 'slider') {
+        const s = ctrlState.sliders[t.idx];
+        banner.textContent = `Waiting for CC or Pitch Bend for [${(s && s.label) || ('Slider ' + (t.idx + 1))}]...`;
+    } else if (t.kind === 'pad') {
+        const p = ctrlState.pads[t.slot];
+        banner.textContent = `Waiting for Note or CC button for [Pad ${t.slot}${(p && p.label) ? ' · ' + p.label : ''}]...`;
+    }
+}
+
+function setCtrlMidiLearning(on) {
+    ctrlState.learning = !!on;
+    if (!ctrlState.learning) {
+        ctrlState.learnTarget = null;
+    } else {
+        ctrlState.editing = false;
+        unlockAudio();
+        if (midiInputMode === 'off') {
+            applyMidiInputSelection('all', true);
+        }
+    }
+    updateCtrlLearnBanner();
+    renderCtrlPanel();
+}
+
+function buildCtrlMidiBindingsSk() {
+    const lines = ['# sk3 Controls MIDI bindings'];
+    ctrlState.sliders.forEach((item, idx) => {
+        if (!item.midi) return;
+        const ch = item.midi.ch > 0 ? String(item.midi.ch - 1) : '.';
+        const tpl = (item.cmd || '').trim();
+        if (!tpl) return;
+        const lo = Number(item.min);
+        const hi = Number(item.max);
+        let cmd;
+        if (item.midi.type === 'bend') {
+            cmd = tpl.includes('{}') ? tpl.replaceAll('{}', '{bend}') : `${tpl} {bend}`;
+        } else if (/\b(?:cut|k)\s+\{\}$/i.test(tpl)) {
+            cmd = tpl.replace(/\b(?:cut|k)\s+\{\}$/i, 'K {unit}');
+        } else {
+            cmd = tpl.includes('{}') ? tpl.replaceAll('{}', '{unit}') : `${tpl} {unit}`;
+        }
+        if (item.midi.type === 'cc') {
+            lines.push(`[${cmd}] /mb 11 ${ch} ${item.midi.cc}  # ${item.label || ('Slider ' + (idx + 1))} (0..1; UI range ${lo}..${hi}${item.log ? ' log' : ''})`);
+        } else if (item.midi.type === 'bend') {
+            lines.push(`[${cmd}] /mb 14 ${ch} .  # ${item.label || ('Slider ' + (idx + 1))} (Pitch Bend)`);
+        }
+    });
+    ctrlState.pads.forEach((p) => {
+        if (!p.midi) return;
+        const ch = p.midi.ch > 0 ? String(p.midi.ch - 1) : '.';
+        const cmd = (p.cmd || '').trim() || `e!${p.slot}`;
+        const mType = p.midi.type === 'note' ? 9 : 11;
+        lines.push(`[${cmd}] /mb ${mType} ${ch} ${p.midi.num}  # Pad ${p.slot}${p.label ? ': ' + p.label : ''}`);
+    });
+    return lines.length > 1 ? lines.join('\n') : '';
+}
+
+function copyCtrlMidiBindingsSk() {
+    const text = buildCtrlMidiBindingsSk();
+    if (!text) {
+        printToTerminal('No MIDI bindings learned yet. Click Learn, pick a slider/pad, and move a knob or key.', 'info');
+        return;
+    }
+    const done = () => printToTerminal(`Copied ${text.split('\n').length - 1} MIDI binding(s) as .sk to clipboard:\n${text}`, 'system');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => { fallbackCopyText(text); done(); });
+    } else {
+        fallbackCopyText(text);
+        done();
+    }
+}
+
 function renderCtrlPanel() {
     const slidersEl = document.getElementById('ctrl-tab-sliders');
     const padsEl = document.getElementById('ctrl-tab-pads');
@@ -5010,18 +5851,48 @@ function renderCtrlPanel() {
         editBtn.classList.toggle('active', ctrlState.editing);
         editBtn.textContent = ctrlState.editing ? 'Done' : 'Edit';
     }
+    updateCtrlLearnBanner();
 
     // Render Sliders tab
     slidersEl.innerHTML = '';
     if (!ctrlState.editing) {
         ctrlState.sliders.forEach((item, idx) => {
+            const isArmed = !!(ctrlState.learning && ctrlState.learnTarget && ctrlState.learnTarget.kind === 'slider' && ctrlState.learnTarget.idx === idx);
             const row = document.createElement('div');
-            row.className = 'slider-play-row';
+            row.className = 'slider-play-row' + (isArmed ? ' is-learn-armed' : '');
+            row.dataset.sliderIdx = String(idx);
+
+            const head = document.createElement('div');
+            head.className = 'slider-play-head';
 
             const lbl = document.createElement('span');
             lbl.className = 'slider-play-label';
             lbl.textContent = item.label || item.cmd || `Slider ${idx + 1}`;
-            lbl.title = `${item.cmd} (${item.min}..${item.max}${item.log ? ' log' : ''})`;
+            const midiDesc = item.midi ? ` · MIDI Ch${item.midi.ch || '*'} ${formatMidiBindingBadge(item.midi)}` : '';
+            lbl.title = `${item.cmd} (${item.min}..${item.max}${item.log ? ' log' : ''})${midiDesc}`;
+            head.appendChild(lbl);
+
+            if (item.midi) {
+                const tag = document.createElement('span');
+                tag.className = 'ctrl-midi-tag';
+                tag.textContent = formatMidiBindingBadge(item.midi);
+                tag.title = `Bound to MIDI Ch${item.midi.ch || 'any'} ${formatMidiBindingBadge(item.midi)}`;
+                if (ctrlState.learning) {
+                    const clr = document.createElement('button');
+                    clr.type = 'button';
+                    clr.className = 'ctrl-midi-tag-clear';
+                    clr.textContent = '×';
+                    clr.title = 'Clear MIDI binding';
+                    clr.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        item.midi = null;
+                        saveCtrlSliders();
+                        renderCtrlPanel();
+                    });
+                    tag.appendChild(clr);
+                }
+                head.appendChild(tag);
+            }
 
             const rng = document.createElement('input');
             rng.type = 'range';
@@ -5036,14 +5907,23 @@ function renderCtrlPanel() {
             valEl.className = 'slider-play-val';
             valEl.textContent = formatCtrlValDisplay(item.value);
 
-            rng.addEventListener('input', () => {
-                item.value = sliderNormToVal(item, Number(rng.value) / 1000);
-                valEl.textContent = formatCtrlValDisplay(item.value);
-                queueSliderSend(idx);
-            });
-            rng.addEventListener('change', () => saveCtrlSliders());
+            if (ctrlState.learning) {
+                rng.disabled = true;
+                row.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    ctrlState.learnTarget = isArmed ? null : { kind: 'slider', idx };
+                    renderCtrlPanel();
+                });
+            } else {
+                rng.addEventListener('input', () => {
+                    item.value = sliderNormToVal(item, Number(rng.value) / 1000);
+                    valEl.textContent = formatCtrlValDisplay(item.value);
+                    queueSliderSend(idx);
+                });
+                rng.addEventListener('change', () => saveCtrlSliders());
+            }
 
-            row.appendChild(lbl);
+            row.appendChild(head);
             row.appendChild(rng);
             row.appendChild(valEl);
             slidersEl.appendChild(row);
@@ -5129,11 +6009,35 @@ function renderCtrlPanel() {
                 renderCtrlPanel();
             });
 
+            const midiBtn = document.createElement('button');
+            midiBtn.type = 'button';
+            midiBtn.className = 'editor-btn';
+            if (item.midi) {
+                midiBtn.textContent = `${formatMidiBindingBadge(item.midi)} ×`;
+                midiBtn.title = `Clear MIDI binding (Ch${item.midi.ch || 'any'} ${formatMidiBindingBadge(item.midi)})`;
+                midiBtn.style.borderColor = 'var(--color-system)';
+                midiBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    item.midi = null;
+                    saveCtrlSliders();
+                    renderCtrlPanel();
+                });
+            } else {
+                midiBtn.textContent = 'Learn';
+                midiBtn.title = 'Learn hardware MIDI CC or Pitch Bend for this slider';
+                midiBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    ctrlState.learnTarget = { kind: 'slider', idx };
+                    setCtrlMidiLearning(true);
+                });
+            }
+
             line2.appendChild(minLbl);
             line2.appendChild(minIn);
             line2.appendChild(maxLbl);
             line2.appendChild(maxIn);
             line2.appendChild(logBtn);
+            line2.appendChild(midiBtn);
 
             card.appendChild(line1);
             card.appendChild(line2);
@@ -5142,6 +6046,8 @@ function renderCtrlPanel() {
 
         const footer = document.createElement('div');
         footer.className = 'ctrl-footer-bar';
+        const leftBtns = document.createElement('div');
+        leftBtns.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;';
         const addBtn = document.createElement('button');
         addBtn.type = 'button';
         addBtn.className = 'editor-btn';
@@ -5149,21 +6055,33 @@ function renderCtrlPanel() {
         addBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             if (ctrlState.sliders.length >= 16) return;
-            ctrlState.sliders.push({ label: `Param ${ctrlState.sliders.length + 1}`, cmd: 'v0 f {}', min: 55, max: 880, log: true, value: 220 });
+            ctrlState.sliders.push({ label: `Param ${ctrlState.sliders.length + 1}`, cmd: 'v0 f {}', min: 55, max: 880, log: true, value: 220, midi: null });
             saveCtrlSliders();
             renderCtrlPanel();
         });
+        const copyMidiBtn = document.createElement('button');
+        copyMidiBtn.type = 'button';
+        copyMidiBtn.className = 'editor-btn';
+        copyMidiBtn.textContent = 'Copy MIDI .sk';
+        copyMidiBtn.title = 'Copy learned slider & pad MIDI bindings as native sk3 /mb commands';
+        copyMidiBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            copyCtrlMidiBindingsSk();
+        });
+        leftBtns.appendChild(addBtn);
+        leftBtns.appendChild(copyMidiBtn);
+
         const resetBtn = document.createElement('button');
         resetBtn.type = 'button';
         resetBtn.className = 'editor-btn';
         resetBtn.textContent = 'Reset Defaults';
         resetBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            ctrlState.sliders = DEFAULT_SLIDER_ITEMS.map(x => ({ ...x }));
+            ctrlState.sliders = DEFAULT_SLIDER_ITEMS.map(x => ({ ...x, midi: null }));
             saveCtrlSliders();
             renderCtrlPanel();
         });
-        footer.appendChild(addBtn);
+        footer.appendChild(leftBtns);
         footer.appendChild(resetBtn);
         slidersEl.appendChild(footer);
     }
@@ -5174,16 +6092,31 @@ function renderCtrlPanel() {
         const grid = document.createElement('div');
         grid.className = 'pads-grid';
         ctrlState.pads.forEach((p) => {
+            const isArmed = !!(ctrlState.learning && ctrlState.learnTarget && ctrlState.learnTarget.kind === 'pad' && ctrlState.learnTarget.slot === p.slot);
             const btn = document.createElement('button');
             btn.type = 'button';
+            btn.dataset.padSlot = String(p.slot);
             const bound = !!(p.cmd && p.cmd.trim());
-            btn.className = 'pad-btn' + (bound ? ' pad-bound' : '');
-            btn.title = bound ? `e!${p.slot}: ${p.cmd}` : `Trigger macro e!${p.slot} (use Edit or [cmd] e>${p.slot})`;
+            btn.className = 'pad-btn' + (bound ? ' pad-bound' : '') + (isArmed ? ' is-learn-armed' : '');
+            const midiTip = p.midi ? ` · MIDI Ch${p.midi.ch || '*'} ${formatMidiBindingBadge(p.midi)}` : '';
+            btn.title = (bound ? `e!${p.slot}: ${p.cmd}` : `Trigger macro e!${p.slot} (use Edit or [cmd] e>${p.slot})`) + midiTip;
             btn.innerHTML = `<span class="pad-num">${p.slot}</span><span class="pad-lbl"></span>`;
             btn.querySelector('.pad-lbl').textContent = (p.label || '').trim() || (bound ? p.cmd.trim() : `e!${p.slot}`);
+            if (p.midi) {
+                const badge = document.createElement('span');
+                badge.className = 'pad-midi-badge';
+                badge.textContent = formatMidiBindingBadge(p.midi);
+                btn.appendChild(badge);
+            }
             btn.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
-                fireMacroPad(p.slot, btn);
+                e.stopPropagation();
+                if (ctrlState.learning) {
+                    ctrlState.learnTarget = isArmed ? null : { kind: 'pad', slot: p.slot };
+                    renderCtrlPanel();
+                } else {
+                    fireMacroPad(p.slot, btn);
+                }
             });
             grid.appendChild(btn);
         });
@@ -5223,6 +6156,29 @@ function renderCtrlPanel() {
                 }
             });
 
+            const midiBtn = document.createElement('button');
+            midiBtn.type = 'button';
+            midiBtn.className = 'editor-btn';
+            if (p.midi) {
+                midiBtn.textContent = `${formatMidiBindingBadge(p.midi)} ×`;
+                midiBtn.title = `Clear MIDI binding on Pad ${p.slot}`;
+                midiBtn.style.borderColor = 'var(--color-system)';
+                midiBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    p.midi = null;
+                    saveCtrlPads();
+                    renderCtrlPanel();
+                });
+            } else {
+                midiBtn.textContent = 'Learn';
+                midiBtn.title = `Learn MIDI Note or CC button for Pad ${p.slot}`;
+                midiBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    ctrlState.learnTarget = { kind: 'pad', slot: p.slot };
+                    setCtrlMidiLearning(true);
+                });
+            }
+
             const testBtn = document.createElement('button');
             testBtn.type = 'button';
             testBtn.className = 'editor-btn';
@@ -5239,15 +6195,92 @@ function renderCtrlPanel() {
             row.appendChild(num);
             row.appendChild(lblIn);
             row.appendChild(cmdIn);
+            row.appendChild(midiBtn);
             row.appendChild(testBtn);
             list.appendChild(row);
         });
         padsEl.appendChild(list);
+
+        const padFooter = document.createElement('div');
+        padFooter.className = 'ctrl-footer-bar';
+        const copyMidiBtn = document.createElement('button');
+        copyMidiBtn.type = 'button';
+        copyMidiBtn.className = 'editor-btn';
+        copyMidiBtn.textContent = 'Copy MIDI .sk';
+        copyMidiBtn.title = 'Copy learned slider & pad MIDI bindings as native sk3 /mb commands';
+        copyMidiBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            copyCtrlMidiBindingsSk();
+        });
+        padFooter.appendChild(copyMidiBtn);
+        padsEl.appendChild(padFooter);
     }
 }
 
 loadCtrlState();
 renderCtrlPanel();
+syncMidiUiControls();
+
+const ctrlLearnBtn = document.getElementById('ctrl-learn-btn');
+if (ctrlLearnBtn) ctrlLearnBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setCtrlMidiLearning(!ctrlState.learning);
+});
+
+const ctrlMidiPortSel = document.getElementById('ctrl-midi-port');
+if (ctrlMidiPortSel) {
+    ctrlMidiPortSel.addEventListener('pointerdown', () => {
+        if (!midiAccessInstance && navigator.requestMIDIAccess) {
+            initWebMidi(true);
+        }
+    });
+    ctrlMidiPortSel.addEventListener('change', (e) => {
+        e.stopPropagation();
+        unlockAudio();
+        const val = ctrlMidiPortSel.value;
+        if (val !== 'off') ensureBooted();
+        applyMidiInputSelection(val, false);
+    });
+}
+
+const ctrlMidiKeysSel = document.getElementById('ctrl-midi-keys');
+if (ctrlMidiKeysSel) {
+    ctrlMidiKeysSel.addEventListener('change', (e) => {
+        e.stopPropagation();
+        const mode = ctrlMidiKeysSel.value;
+        if (mode === 'custom') return;
+        unlockAudio();
+        if (!ensureBooted()) return;
+        if (midiInputMode === 'off') applyMidiInputSelection('all', true);
+        if (mode === 'v0') {
+            sendSkredCommand('/mv . 0');
+            printToTerminal('MIDI Keys routed to voice 0 (/mv . 0)', 'system');
+        } else if (mode === 'poly0') {
+            sendSkredCommand('/mp . 0');
+            printToTerminal('MIDI Keys routed to poly pool 0 (/mp . 0)', 'system');
+        } else if (mode === 'setup_poly') {
+            sendSkredCommand('v0 w2 a-8 t.01,.2,.7,.3 j1 k2400 q.3\n/pg 0 0 1\n/pp 0 0 1 6\n/mp . 0');
+            printToTerminal('Setup 6-voice poly synth on v1..v6 (cloned from v0) and routed MIDI keys (/mp . 0)', 'system');
+            ctrlMidiKeysSel.value = 'poly0';
+        } else if (mode === 'clear') {
+            sendSkredCommand('/mR!');
+            printToTerminal('Cleared MIDI keyboard routes (/mR!)', 'system');
+            ctrlMidiKeysSel.value = 'custom';
+        }
+    });
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && ctrlState.learning) {
+        e.preventDefault();
+        setCtrlMidiLearning(false);
+    }
+});
+
+// Silently restore previously chosen MIDI input port (no unsolicited prompt for new users)
+if (midiDesiredPort && midiDesiredPort !== 'off' && navigator.requestMIDIAccess) {
+    applyMidiInputSelection(midiDesiredPort, true);
+}
 
 document.querySelectorAll('.ctrl-tab-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
@@ -5260,6 +6293,10 @@ document.querySelectorAll('.ctrl-tab-btn').forEach(btn => {
 const ctrlEditBtn = document.getElementById('ctrl-edit-btn');
 if (ctrlEditBtn) ctrlEditBtn.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (!ctrlState.editing && ctrlState.learning) {
+        ctrlState.learning = false;
+        ctrlState.learnTarget = null;
+    }
     ctrlState.editing = !ctrlState.editing;
     renderCtrlPanel();
 });
@@ -7034,37 +8071,52 @@ function getScopeThemeColors() {
     if (document.documentElement.dataset.theme === 'light') {
         return {
             bg: '#f8fafd',
+            bgRgb: '248, 250, 253',
             grid: 'rgba(13, 122, 111, 0.11)',
             axis: 'rgba(13, 122, 111, 0.28)',
             idle: 'rgba(13, 122, 111, 0.48)',
             trace: '#0d7a6f',
+            traceR: '#0284c7',
             glow: 'rgba(13, 122, 111, 0.18)',
             glowBlur: 2,
             fill: 'rgba(13, 122, 111, 0.20)',
             text: '#54657d',
-            loopFill: 'rgba(180, 83, 9, 0.11)',
-            loopLine: 'rgba(180, 83, 9, 0.85)'
+            trigLine: 'rgba(180, 83, 9, 0.45)',
+            loopFill: 'rgba(180, 83, 9, 0.12)',
+            loopLine: 'rgba(180, 83, 9, 0.88)',
+            cueLine: 'rgba(2, 132, 199, 0.90)',
+            cueFill: 'rgba(2, 132, 199, 0.12)'
         };
     }
     return {
         bg: '#091018',
+        bgRgb: '9, 16, 24',
         grid: 'rgba(52, 211, 153, 0.10)',
         axis: 'rgba(52, 211, 153, 0.24)',
         idle: 'rgba(52, 211, 153, 0.45)',
         trace: '#34d399',
+        traceR: '#38bdf8',
         glow: 'rgba(52, 211, 153, 0.50)',
         glowBlur: 4,
         fill: 'rgba(52, 211, 153, 0.22)',
         text: '#8a9bb5',
-        loopFill: 'rgba(245, 158, 11, 0.12)',
-        loopLine: 'rgba(245, 158, 11, 0.85)'
+        trigLine: 'rgba(245, 158, 11, 0.50)',
+        loopFill: 'rgba(245, 158, 11, 0.13)',
+        loopLine: 'rgba(245, 158, 11, 0.90)',
+        cueLine: 'rgba(56, 189, 248, 0.90)',
+        cueFill: 'rgba(56, 189, 248, 0.13)'
     };
 }
 
-function drawScopeGraticule(ctx2d, w, h) {
+function drawScopeGraticule(ctx2d, w, h, fadeAlpha) {
     const pal = getScopeThemeColors();
-    ctx2d.fillStyle = pal.bg;
-    ctx2d.fillRect(0, 0, w, h);
+    if (fadeAlpha && fadeAlpha < 1) {
+        ctx2d.fillStyle = `rgba(${pal.bgRgb}, ${fadeAlpha})`;
+        ctx2d.fillRect(0, 0, w, h);
+    } else {
+        ctx2d.fillStyle = pal.bg;
+        ctx2d.fillRect(0, 0, w, h);
+    }
 
     // 8x6 graticule grid
     ctx2d.lineWidth = 1;
@@ -7100,6 +8152,32 @@ function drawScopeGraticule(ctx2d, w, h) {
         const y = Math.round((h * ty) / 24) + 0.5;
         ctx2d.moveTo(midX - 2, y);
         ctx2d.lineTo(midX + 2, y);
+    }
+    ctx2d.stroke();
+}
+
+function repaintScopeNow() {
+    const canvas = document.getElementById('scope-canvas');
+    if (!canvas) return;
+    if (scopeViewMode === 'waves') {
+        const cached = wavePreviewCache.get(waveBrowserState.selectedId);
+        drawWavePreviewCanvas(cached || null);
+        return;
+    }
+    const ctx2d = canvas.getContext('2d');
+    if (!ctx2d) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    const pal = getScopeThemeColors();
+    drawScopeGraticule(ctx2d, w, h, 1);
+    ctx2d.strokeStyle = pal.idle;
+    ctx2d.lineWidth = 1.25;
+    ctx2d.beginPath();
+    if (scopeModeXY) {
+        ctx2d.arc(w * 0.5, h * 0.5, 2.5, 0, Math.PI * 2);
+    } else {
+        ctx2d.moveTo(0, h * 0.5);
+        ctx2d.lineTo(w, h * 0.5);
     }
     ctx2d.stroke();
 }
@@ -7142,7 +8220,7 @@ function drawScopeFrame(now) {
 
     const canvas = document.getElementById('scope-canvas');
     if (!canvas) return;
-    const ctx2d = canvas.getContext('2d', { alpha: false, desynchronized: true });
+    const ctx2d = canvas.getContext('2d');
     if (!ctx2d) return;
 
     const w = canvas.width;
@@ -7153,7 +8231,7 @@ function drawScopeFrame(now) {
     const pal = getScopeThemeColors();
     if (!scopeAnalyserL || !scopeAnalyserR) {
         if (!scopeWasSilent) {
-            drawScopeGraticule(ctx2d, w, h);
+            drawScopeGraticule(ctx2d, w, h, 1);
             ctx2d.strokeStyle = pal.idle;
             ctx2d.lineWidth = 1.25;
             ctx2d.beginPath();
@@ -7179,7 +8257,7 @@ function drawScopeFrame(now) {
     if (maxAbs < 1e-4) {
         if (scopeWasSilent) return;
         scopeWasSilent = true;
-        drawScopeGraticule(ctx2d, w, h);
+        drawScopeGraticule(ctx2d, w, h, 1);
         ctx2d.strokeStyle = pal.idle;
         ctx2d.lineWidth = 1.5;
         ctx2d.beginPath();
@@ -7194,18 +8272,18 @@ function drawScopeFrame(now) {
     }
     scopeWasSilent = false;
 
-    drawScopeGraticule(ctx2d, w, h);
-
-    ctx2d.save();
-    ctx2d.strokeStyle = pal.trace;
-    ctx2d.shadowColor = pal.glow;
-    ctx2d.shadowBlur = pal.glowBlur;
-    ctx2d.lineWidth = 1.75;
-    ctx2d.lineJoin = 'round';
-    ctx2d.beginPath();
+    const fadeAlpha = scopePersist > 0 ? (1 - scopePersist) : 1;
+    drawScopeGraticule(ctx2d, w, h, fadeAlpha);
 
     if (scopeModeXY) {
-        const scale = Math.min(w, h) * 0.44 * (1 + (scopeZoom - 1) * 0.35);
+        ctx2d.save();
+        ctx2d.strokeStyle = pal.trace;
+        ctx2d.shadowColor = pal.glow;
+        ctx2d.shadowBlur = pal.glowBlur;
+        ctx2d.lineWidth = 1.65;
+        ctx2d.lineJoin = 'round';
+        ctx2d.beginPath();
+        const scale = Math.min(w, h) * 0.44 * scopeGain * (1 + (scopeZoom - 1) * 0.25);
         const count = 512;
         for (let i = 0; i < count; i++) {
             const x = midX + scopeBufL[i] * scale;
@@ -7213,30 +8291,79 @@ function drawScopeFrame(now) {
             if (i === 0) ctx2d.moveTo(x, y);
             else ctx2d.lineTo(x, y);
         }
+        ctx2d.stroke();
+        ctx2d.restore();
     } else {
-        // Timebase zoom: 1x = 512 samples, 2x = 256, 4x = 128, 8x = 64
-        const spanSamples = Math.max(64, Math.floor(512 / scopeZoom));
+        const spanSamples = Math.max(64, Math.min(SCOPE_FFT_SIZE - 2, Math.floor(512 / scopeZoom)));
+        const trigSrc = (scopeChannel === 'R') ? scopeBufR : scopeBufL;
         let trig = 0;
-        const searchEnd = SCOPE_FFT_SIZE - spanSamples - 1;
-        for (let i = 1; i < searchEnd; i++) {
-            if (scopeBufL[i - 1] <= 0.0 && scopeBufL[i] > 0.0) {
-                trig = i;
-                break;
+        if (scopeTrigMode !== 'free') {
+            const lvl = scopeTrigLevel;
+            const searchEnd = SCOPE_FFT_SIZE - spanSamples - 1;
+            for (let i = 1; i < searchEnd; i++) {
+                if (scopeTrigMode === 'rise') {
+                    if (trigSrc[i - 1] <= lvl && trigSrc[i] > lvl) { trig = i; break; }
+                } else {
+                    if (trigSrc[i - 1] >= lvl && trigSrc[i] < lvl) { trig = i; break; }
+                }
             }
         }
-        const yScale = h * 0.44;
-        for (let px = 0; px < w; px++) {
-            const fIdx = trig + (px / (w - 1)) * (spanSamples - 1);
-            const i0 = Math.floor(fIdx);
-            const frac = fIdx - i0;
-            const s = scopeBufL[i0] * (1 - frac) + scopeBufL[i0 + 1] * frac;
-            const y = midY - s * yScale;
-            if (px === 0) ctx2d.moveTo(px, y);
-            else ctx2d.lineTo(px, y);
+        const yScale = h * 0.44 * scopeGain;
+
+        if (scopeTrigMode !== 'free' && Math.abs(scopeTrigLevel) > 0.005) {
+            const ty = Math.round(midY - scopeTrigLevel * yScale) + 0.5;
+            if (ty >= 2 && ty <= h - 2) {
+                ctx2d.save();
+                ctx2d.strokeStyle = pal.trigLine;
+                ctx2d.setLineDash([4, 4]);
+                ctx2d.lineWidth = 1;
+                ctx2d.beginPath();
+                ctx2d.moveTo(0, ty);
+                ctx2d.lineTo(w, ty);
+                ctx2d.stroke();
+                ctx2d.restore();
+            }
+        }
+
+        const drawTrace = (buf, color, lineW, useDiff) => {
+            ctx2d.save();
+            ctx2d.strokeStyle = color;
+            ctx2d.shadowColor = pal.glow;
+            ctx2d.shadowBlur = pal.glowBlur;
+            ctx2d.lineWidth = lineW;
+            ctx2d.lineJoin = 'round';
+            ctx2d.beginPath();
+            for (let px = 0; px < w; px++) {
+                const fIdx = trig + (px / Math.max(1, w - 1)) * (spanSamples - 1);
+                const i0 = Math.floor(fIdx);
+                const frac = fIdx - i0;
+                let s;
+                if (useDiff) {
+                    const sL = scopeBufL[i0] * (1 - frac) + scopeBufL[i0 + 1] * frac;
+                    const sR = scopeBufR[i0] * (1 - frac) + scopeBufR[i0 + 1] * frac;
+                    s = (sL - sR) * 0.5;
+                } else {
+                    s = buf[i0] * (1 - frac) + buf[i0 + 1] * frac;
+                }
+                const y = midY - s * yScale;
+                if (px === 0) ctx2d.moveTo(px, y);
+                else ctx2d.lineTo(px, y);
+            }
+            ctx2d.stroke();
+            ctx2d.restore();
+        };
+
+        if (scopeChannel === 'LR') {
+            drawTrace(scopeBufR, pal.traceR, 1.35, false);
+            drawTrace(scopeBufL, pal.trace, 1.75, false);
+        } else if (scopeChannel === 'R') {
+            drawTrace(scopeBufR, pal.traceR, 1.75, false);
+        } else if (scopeChannel === 'DIFF') {
+            drawTrace(scopeBufL, pal.trace, 1.75, true);
+        } else {
+            drawTrace(scopeBufL, pal.trace, 1.75, false);
         }
     }
-    ctx2d.stroke();
-    ctx2d.restore();
 }
 
 function setScopeOpen(open) {
@@ -7252,9 +8379,12 @@ function setScopeOpen(open) {
         } else if (!scopeRafId) {
             scopeRafId = requestAnimationFrame(drawScopeFrame);
         }
-    } else if (scopeRafId) {
-        cancelAnimationFrame(scopeRafId);
-        scopeRafId = 0;
+    } else {
+        if (typeof stopWaveAudition === 'function') stopWaveAudition();
+        if (scopeRafId) {
+            cancelAnimationFrame(scopeRafId);
+            scopeRafId = 0;
+        }
     }
 }
 
@@ -7264,7 +8394,10 @@ const waveBrowserState = {
     category: 'All',
     selectedId: 0,
     liveApply: true,
-    userWaves: []
+    userWaves: [],
+    auditioningVoice: null,
+    selectedCueIdx: -1,
+    cursorSample: -1
 };
 
 const WAVE_BROWSER_CATS = [
@@ -7365,15 +8498,26 @@ function readWavePreviewDirectFromModule(id, maxPts) {
     const loopEnabled = typeof Module._skred_wave_loop_enabled === 'function' ? (Module._skred_wave_loop_enabled(id) | 0) : 0;
     const loopStart = typeof Module._skred_wave_loop_start === 'function' ? (Module._skred_wave_loop_start(id) | 0) : 0;
     const loopEnd = typeof Module._skred_wave_loop_end === 'function' ? (Module._skred_wave_loop_end(id) | 0) : 0;
+    const readonly = typeof Module._skred_wave_readonly === 'function' ? (Module._skred_wave_readonly(id) | 0) : (id < 100 ? 1 : 0);
+    const cues = [];
+    if (typeof Module._skred_wave_cue_count === 'function') {
+        const nCues = Module._skred_wave_cue_count(id) | 0;
+        for (let c = 0; c < nCues; c++) {
+            const start = typeof Module._skred_wave_cue_start === 'function' ? (Module._skred_wave_cue_start(id, c) >>> 0) : 0;
+            const end = typeof Module._skred_wave_cue_end === 'function' ? (Module._skred_wave_cue_end(id, c) >>> 0) : start;
+            const lp = typeof Module._skred_wave_cue_label === 'function' ? Module._skred_wave_cue_label(id, c) : 0;
+            cues.push({ start, end, label: lp && Module.UTF8ToString ? Module.UTF8ToString(lp) : `cue${c}` });
+        }
+    }
     if (size <= 0 || !ptr) {
-        return { id, size, mode: 'empty', name, source, oneShot, loopEnabled, loopStart, loopEnd };
+        return { id, size, mode: 'empty', name, source, oneShot, loopEnabled, loopStart, loopEnd, readonly, cues };
     }
     const base = ptr >>> 2;
     const heap = Module.HEAPF32;
     if (size <= maxPts) {
         const samples = new Float32Array(size);
         for (let i = 0; i < size; i++) samples[i] = heap[base + i];
-        return { id, size, mode: 'line', samples, name, source, oneShot, loopEnabled, loopStart, loopEnd };
+        return { id, size, mode: 'line', samples, name, source, oneShot, loopEnabled, loopStart, loopEnd, readonly, cues };
     }
     const mins = new Float32Array(maxPts);
     const maxs = new Float32Array(maxPts);
@@ -7391,7 +8535,7 @@ function readWavePreviewDirectFromModule(id, maxPts) {
         mins[b] = lo;
         maxs[b] = hi;
     }
-    return { id, size, mode: 'minmax', mins, maxs, name, source, oneShot, loopEnabled, loopStart, loopEnd };
+    return { id, size, mode: 'minmax', mins, maxs, name, source, oneShot, loopEnabled, loopStart, loopEnd, readonly, cues };
 }
 
 function requestWaveUserList() {
@@ -7549,6 +8693,167 @@ function onWaveEngineReady() {
     }
 }
 
+function sendWaveSetLoop(id, enabled, start, end) {
+    wavePreviewCache.delete(id);
+    if (useWorklet && workletReady && workletNode) {
+        workletNode.port.postMessage({ type: 'wave_set_loop', id: id | 0, enabled: enabled ? 1 : 0, start: start | 0, end: end | 0, points: 320 });
+        return;
+    }
+    if (typeof Module !== 'undefined' && Module && typeof Module._skred_wave_set_loop === 'function') {
+        Module._skred_wave_set_loop(id | 0, enabled ? 1 : 0, start | 0, end | 0);
+        requestWavePreview(id, true);
+    }
+}
+
+function sendWaveSetOneShot(id, oneShot) {
+    wavePreviewCache.delete(id);
+    if (useWorklet && workletReady && workletNode) {
+        workletNode.port.postMessage({ type: 'wave_set_one_shot', id: id | 0, oneShot: oneShot ? 1 : 0, points: 320 });
+        return;
+    }
+    if (typeof Module !== 'undefined' && Module && typeof Module._skred_wave_set_one_shot === 'function') {
+        Module._skred_wave_set_one_shot(id | 0, oneShot ? 1 : 0);
+        requestWavePreview(id, true);
+    }
+}
+
+function sendWaveCueSet(id, cueIdx, start, end, label) {
+    wavePreviewCache.delete(id);
+    if (useWorklet && workletReady && workletNode) {
+        workletNode.port.postMessage({ type: 'wave_cue_set', id: id | 0, cueIdx: cueIdx | 0, start: start | 0, end: end | 0, label: label || '', points: 320 });
+        return;
+    }
+    if (typeof Module !== 'undefined' && Module && typeof Module._skred_wave_cue_set === 'function') {
+        const txt = label || '';
+        const cap = Math.max(16, txt.length * 4 + 4);
+        const ptr = Module._malloc(cap);
+        if (ptr) {
+            try {
+                Module.stringToUTF8(txt, ptr, cap);
+                Module._skred_wave_cue_set(id | 0, cueIdx | 0, start >>> 0, end >>> 0, ptr);
+            } finally {
+                Module._free(ptr);
+            }
+        }
+        requestWavePreview(id, true);
+    }
+}
+
+function sendWaveCueDelete(id, cueIdx) {
+    wavePreviewCache.delete(id);
+    if (useWorklet && workletReady && workletNode) {
+        workletNode.port.postMessage({ type: 'wave_cue_delete', id: id | 0, cueIdx: cueIdx | 0, points: 320 });
+        return;
+    }
+    if (typeof Module !== 'undefined' && Module && typeof Module._skred_wave_cue_delete === 'function') {
+        Module._skred_wave_cue_delete(id | 0, cueIdx | 0);
+        requestWavePreview(id, true);
+    }
+}
+
+function renderWaveLoopAndCueControls(preview) {
+    const loopBtn = document.getElementById('wave-loop-toggle');
+    const startIn = document.getElementById('wave-loop-start');
+    const endIn = document.getElementById('wave-loop-end');
+    const osBtn = document.getElementById('wave-oneshot-toggle');
+    const roHint = document.getElementById('wave-ro-hint');
+    const cuesBar = document.getElementById('scope-waves-cues-bar');
+
+    const id = preview ? preview.id : waveBrowserState.selectedId;
+    const size = (preview && preview.size > 0) ? preview.size : 0;
+    const ro = !preview || size <= 0 || !!preview.readonly;
+    const loopOn = !!(preview && preview.loopEnabled);
+    const loopStart = preview ? (preview.loopStart | 0) : 0;
+    const loopEnd = preview ? ((preview.loopEnd > 0 ? preview.loopEnd : size) | 0) : 0;
+    const oneShot = !!(preview && preview.oneShot);
+
+    if (loopBtn) {
+        loopBtn.textContent = loopOn ? 'Loop: On' : 'Loop: Off';
+        loopBtn.classList.toggle('active', loopOn);
+        loopBtn.disabled = ro;
+    }
+    if (startIn && document.activeElement !== startIn) {
+        startIn.max = String(Math.max(0, size - 1));
+        startIn.value = String(loopStart);
+        startIn.disabled = ro;
+    }
+    if (endIn && document.activeElement !== endIn) {
+        endIn.max = String(size);
+        endIn.value = String(loopEnd);
+        endIn.disabled = ro;
+    }
+    if (osBtn) {
+        osBtn.classList.toggle('active', oneShot);
+        osBtn.disabled = ro;
+    }
+    if (roHint) {
+        roHint.textContent = size <= 0 ? '' : (ro ? 'Built-in (read-only)' : 'Drag markers on wave');
+    }
+
+    if (cuesBar) {
+        cuesBar.innerHTML = '';
+        const lbl = document.createElement('span');
+        lbl.className = 'wave-ed-lbl';
+        const cues = (preview && Array.isArray(preview.cues)) ? preview.cues : [];
+        lbl.textContent = `Cues (${cues.length})`;
+        cuesBar.appendChild(lbl);
+
+        if (!ro) {
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'editor-btn';
+            addBtn.textContent = '+ Cue';
+            addBtn.title = 'Add cue at clicked waveform position (or midpoint)';
+            addBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (size <= 0) return;
+                const pos = (waveBrowserState.cursorSample >= 0 && waveBrowserState.cursorSample < size)
+                    ? waveBrowserState.cursorSample
+                    : Math.floor(size * ((cues.length + 1) / (cues.length + 2)));
+                sendWaveCueSet(id, -1, pos, pos, `c${cues.length}`);
+            });
+            cuesBar.appendChild(addBtn);
+        }
+
+        if (cues.length === 0) {
+            const none = document.createElement('span');
+            none.className = 'wave-ed-lbl';
+            none.style.opacity = '0.7';
+            none.textContent = ro ? 'No cues' : 'Click wave + "+ Cue" to drop markers';
+            cuesBar.appendChild(none);
+        } else {
+            cues.forEach((c, cIdx) => {
+                const chip = document.createElement('span');
+                chip.className = 'wave-cue-chip' + (cIdx === waveBrowserState.selectedCueIdx ? ' is-selected' : '');
+                chip.title = `Cue ${cIdx} (${c.label || 'c' + cIdx}) @ ${c.start}${c.end > c.start ? '..' + c.end : ''} — click to audition from cue`;
+                const txt = document.createElement('span');
+                txt.textContent = `${cIdx}:${c.label || ('c' + cIdx)} @${c.start}`;
+                chip.appendChild(txt);
+                chip.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    waveBrowserState.selectedCueIdx = cIdx;
+                    auditionWaveCue(id, cIdx);
+                    drawWavePreviewCanvas(preview);
+                });
+                if (!ro) {
+                    const del = document.createElement('button');
+                    del.type = 'button';
+                    del.className = 'wave-cue-del';
+                    del.textContent = '×';
+                    del.title = `Delete cue ${cIdx}`;
+                    del.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (waveBrowserState.selectedCueIdx === cIdx) waveBrowserState.selectedCueIdx = -1;
+                        sendWaveCueDelete(id, cIdx);
+                    });
+                    chip.appendChild(del);
+                }
+                cuesBar.appendChild(chip);
+            });
+        }
+    }
+}
+
 function drawWavePreviewCanvas(preview) {
     const canvas = document.getElementById('scope-canvas');
     const metaEl = document.getElementById('scope-waves-meta');
@@ -7558,36 +8863,44 @@ function drawWavePreviewCanvas(preview) {
     const waveType = (entry && entry.type) || (id >= 100 ? 'User' : 'Wave');
 
     if (metaEl) {
-        const bits = [`#${id} ${waveName}`, waveType];
+        const subBits = [waveType];
         if (preview && preview.size > 0) {
             if (preview.size >= 4000) {
                 const sr = (workletAudioContext && workletAudioContext.sampleRate) || 48000;
-                bits.push(`${(preview.size / sr).toFixed(2)}s`);
+                subBits.push(`${(preview.size / sr).toFixed(2)}s (${preview.size})`);
             } else {
-                bits.push(`${preview.size} smp`);
+                subBits.push(`${preview.size} smp`);
             }
         }
         if (preview && preview.loopEnabled && preview.loopEnd > preview.loopStart) {
-            bits.push(`loop ${preview.loopStart}..${preview.loopEnd}`);
+            subBits.push(`loop ${preview.loopStart}..${preview.loopEnd}`);
         } else if ((preview && preview.oneShot) || (entry && entry.one_shot)) {
-            bits.push('one-shot');
+            subBits.push('one-shot');
         }
         if (preview && preview.source) {
-            bits.push(preview.source.split('/').pop());
+            subBits.push(preview.source.split('/').pop());
         }
-        metaEl.textContent = bits.join(' · ');
-        metaEl.title = metaEl.textContent;
+        metaEl.innerHTML = '';
+        const primary = document.createElement('span');
+        primary.textContent = `#${id} ${waveName}`;
+        const sub = document.createElement('span');
+        sub.className = 'scope-waves-meta-sub';
+        sub.textContent = ' · ' + subBits.join(' · ');
+        metaEl.appendChild(primary);
+        metaEl.appendChild(sub);
+        metaEl.title = `#${id} ${waveName} · ${subBits.join(' · ')}`;
     }
+    renderWaveLoopAndCueControls(preview);
     updateScopeTitle();
 
     if (!canvas) return;
-    const ctx2d = canvas.getContext('2d', { alpha: false });
+    const ctx2d = canvas.getContext('2d');
     if (!ctx2d) return;
     const w = canvas.width;
     const h = canvas.height;
     const midY = h * 0.5;
     const pal = getScopeThemeColors();
-    drawScopeGraticule(ctx2d, w, h);
+    drawScopeGraticule(ctx2d, w, h, 1);
 
     if (!preview || preview.mode === 'empty') {
         ctx2d.strokeStyle = pal.idle;
@@ -7611,12 +8924,22 @@ function drawWavePreviewCanvas(preview) {
         ctx2d.fillRect(x0, 0, Math.max(1, x1 - x0), h);
         ctx2d.save();
         ctx2d.strokeStyle = pal.loopLine;
-        ctx2d.lineWidth = 1;
+        ctx2d.lineWidth = 1.25;
         ctx2d.setLineDash([3, 3]);
         ctx2d.beginPath();
         ctx2d.moveTo(x0 + 0.5, 0); ctx2d.lineTo(x0 + 0.5, h);
         ctx2d.moveTo(x1 + 0.5, 0); ctx2d.lineTo(x1 + 0.5, h);
         ctx2d.stroke();
+        ctx2d.setLineDash([]);
+        // Loop start/end handle tabs
+        ctx2d.fillStyle = pal.loopLine;
+        ctx2d.fillRect(Math.max(0, x0 - 1), 0, 12, 12);
+        ctx2d.fillRect(Math.max(0, Math.min(w - 12, x1 - 11)), 0, 12, 12);
+        ctx2d.fillStyle = pal.bg;
+        ctx2d.font = 'bold 9px ui-monospace, monospace';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText('L', Math.max(6, x0 + 5), 9);
+        ctx2d.fillText('R', Math.max(6, Math.min(w - 6, x1 - 5)), 9);
         ctx2d.restore();
     }
 
@@ -7687,6 +9010,50 @@ function drawWavePreviewCanvas(preview) {
         ctx2d.stroke();
     }
     ctx2d.restore();
+
+    // Draw Cue markers & slice spans
+    if (preview.size > 0 && Array.isArray(preview.cues) && preview.cues.length > 0) {
+        ctx2d.save();
+        ctx2d.font = 'bold 9px ui-monospace, monospace';
+        preview.cues.forEach((c, cIdx) => {
+            const cx = Math.max(0, Math.min(w - 1, (c.start / preview.size) * w));
+            if (c.end > c.start) {
+                const cx2 = Math.max(cx, Math.min(w, (c.end / preview.size) * w));
+                ctx2d.fillStyle = pal.cueFill;
+                ctx2d.fillRect(cx, 0, Math.max(1, cx2 - cx), h);
+            }
+            ctx2d.strokeStyle = pal.cueLine;
+            ctx2d.lineWidth = (cIdx === waveBrowserState.selectedCueIdx) ? 2 : 1.25;
+            ctx2d.beginPath();
+            ctx2d.moveTo(cx + 0.5, 0);
+            ctx2d.lineTo(cx + 0.5, h);
+            ctx2d.stroke();
+
+            const flagTxt = String(cIdx);
+            const fw = Math.max(12, flagTxt.length * 6 + 6);
+            const fx = Math.min(w - fw, cx);
+            ctx2d.fillStyle = pal.cueLine;
+            ctx2d.fillRect(fx, h - 13, fw, 13);
+            ctx2d.fillStyle = pal.bg;
+            ctx2d.textAlign = 'center';
+            ctx2d.fillText(flagTxt, fx + fw * 0.5, h - 3);
+        });
+        ctx2d.restore();
+    }
+
+    // Clicked cursor marker (for dropping a new cue)
+    if (preview.size > 0 && !preview.readonly && waveBrowserState.cursorSample >= 0 && waveBrowserState.cursorSample < preview.size) {
+        const curX = Math.round((waveBrowserState.cursorSample / preview.size) * w) + 0.5;
+        ctx2d.save();
+        ctx2d.strokeStyle = pal.text;
+        ctx2d.setLineDash([2, 3]);
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath();
+        ctx2d.moveTo(curX, 0);
+        ctx2d.lineTo(curX, h);
+        ctx2d.stroke();
+        ctx2d.restore();
+    }
 }
 
 function getWaveTargetVoice() {
@@ -7697,8 +9064,34 @@ function getWaveTargetVoice() {
     return v;
 }
 
+function updateWaveAuditionButton() {
+    const btn = document.getElementById('wave-audition-btn');
+    if (!btn) return;
+    const playing = !!waveBrowserState.auditioningVoice;
+    btn.classList.toggle('is-playing', playing);
+    btn.textContent = playing ? '\u25A0' : '\u25B6';
+    btn.title = playing
+        ? `Stop auditioning ${waveBrowserState.auditioningVoice} (${waveBrowserState.auditioningVoice} l0)`
+        : 'Audition wave on target voice (click again to stop cyclic/looped waves)';
+}
+
+function stopWaveAudition() {
+    if (!waveBrowserState.auditioningVoice) return;
+    const v = waveBrowserState.auditioningVoice;
+    waveBrowserState.auditioningVoice = null;
+    updateWaveAuditionButton();
+    if (running || workletReady) {
+        const cmd = `${v} l0`;
+        if (sendSkredCommand(cmd)) centerSpan.innerText = cmd;
+    }
+}
+
 function selectWaveInBrowser(id, options) {
     const opts = options || {};
+    if (waveBrowserState.selectedId !== id) {
+        waveBrowserState.selectedCueIdx = -1;
+        waveBrowserState.cursorSample = -1;
+    }
     waveBrowserState.selectedId = id;
     document.querySelectorAll('#scope-waves-grid .wave-chip').forEach(ch => {
         ch.classList.toggle('active', Number(ch.dataset.waveId) === id);
@@ -7720,9 +9113,29 @@ function auditionWave(id) {
     const v = getWaveTargetVoice();
     const entry = getWaveCatalogEntry(id);
     const cached = wavePreviewCache.get(id);
-    const isOneShot = (cached && cached.oneShot) || (entry && entry.one_shot);
+    const isOneShot = !!((cached && cached.oneShot) || (entry && entry.one_shot)) && !(cached && cached.loopEnabled);
     const cmd = isOneShot ? `${v} w ${id} l1` : `${v} w ${id} g.18 l1`;
     if (sendSkredCommand(cmd)) centerSpan.innerText = cmd;
+    if (!isOneShot) {
+        waveBrowserState.auditioningVoice = v;
+        updateWaveAuditionButton();
+    } else {
+        waveBrowserState.auditioningVoice = null;
+        updateWaveAuditionButton();
+    }
+}
+
+function auditionWaveCue(id, cueIdx) {
+    unlockAudio();
+    const v = getWaveTargetVoice();
+    const cmd = `${v} w ${id} vc ${cueIdx} l1`;
+    if (sendSkredCommand(cmd)) centerSpan.innerText = cmd;
+    const cached = wavePreviewCache.get(id);
+    const isLooped = !!(cached && cached.loopEnabled);
+    if (isLooped) {
+        waveBrowserState.auditioningVoice = v;
+        updateWaveAuditionButton();
+    }
 }
 
 function renderWaveBrowserCats() {
@@ -7754,7 +9167,7 @@ function renderWaveBrowserGrid() {
     grid.innerHTML = '';
     if (!list.length) {
         const empty = document.createElement('div');
-        empty.style.cssText = 'grid-column:1/-1;font-size:10px;color:#93b8a2;padding:12px 6px;text-align:center;';
+        empty.style.cssText = 'grid-column:1/-1;font-size:10px;color:var(--color-dim);padding:12px 6px;text-align:center;';
         empty.textContent = waveBrowserState.category === 'User'
             ? 'No user waves loaded yet (click + Load, drop .wav/.mp3/.flac here, or run [file.wav] wave/load 300).'
             : 'No waveforms in this category.';
@@ -7807,7 +9220,9 @@ function setScopeMode(mode) {
             if (scopeRafId) { cancelAnimationFrame(scopeRafId); scopeRafId = 0; }
             requestAnimationFrame(() => refreshWaveBrowserView(true));
         } else {
+            stopWaveAudition();
             connectScopeTap(true);
+            repaintScopeNow();
             if (!scopeRafId) scopeRafId = requestAnimationFrame(drawScopeFrame);
         }
     }
@@ -9121,8 +10536,12 @@ function updateStepEditorBrushLabel() {
 }
 
 function isStepRest(txt) {
+    return !(txt || '').trim();
+}
+
+function isStepCtrl(txt) {
     const s = (txt || '').trim();
-    return !s || s === '-';
+    return s.startsWith('-');
 }
 
 function readPatternStepsDirectFromModule(ctrId, pattern) {
@@ -9255,7 +10674,7 @@ function sendPatternDeleteStep(ctrId, pattern, step) {
 }
 
 function sendPatternInsertStep(ctrId, pattern, step, text) {
-    const txt = (typeof text === 'string' && text.trim()) ? text.trim() : '-';
+    const txt = (typeof text === 'string') ? text.trim() : '';
     if (typeof unlockAudio === 'function') unlockAudio();
     if (!ensureBooted()) return;
     if (useWorklet && workletReady && workletNode) {
@@ -9295,7 +10714,7 @@ function selectStepInEditor(stepIdx) {
     const badge = document.getElementById('step-ed-badge');
     const inp = document.getElementById('step-ed-input');
     if (badge) badge.textContent = `Step ${idx}`;
-    if (inp) inp.value = stepEditorState.steps[idx] || '-';
+    if (inp) inp.value = stepEditorState.steps[idx] || '';
     document.querySelectorAll('#step-ed-grid .step-cell').forEach(cell => {
         cell.classList.toggle('is-selected', Number(cell.dataset.step) === idx);
     });
@@ -9306,9 +10725,11 @@ function toggleStepHitRest(stepIdx) {
     let nextText;
     if (!isStepRest(cur)) {
         stepEditorState.savedStepText.set(stepIdx, cur);
-        stepEditorState.brush = cur;
-        updateStepEditorBrushLabel();
-        nextText = '-';
+        if (!isStepCtrl(cur)) {
+            stepEditorState.brush = cur;
+            updateStepEditorBrushLabel();
+        }
+        nextText = '';
     } else {
         nextText = stepEditorState.savedStepText.get(stepIdx) || stepEditorState.brush || 'v0 l1';
     }
@@ -9340,18 +10761,22 @@ function renderStepEditorGrid() {
     }
     for (let i = 0; i < steps.length; i++) {
         const txt = (steps[i] || '').trim();
-        const active = !isStepRest(txt);
+        const isRest = isStepRest(txt);
+        const isCtrl = isStepCtrl(txt);
+        const active = !isRest && !isCtrl;
         const cell = document.createElement('button');
         cell.type = 'button';
         cell.dataset.step = String(i);
         cell.className = 'step-cell' +
             (i % 4 === 0 ? ' is-beat' : '') +
             (active ? ' is-active' : '') +
+            (isCtrl ? ' is-ctrl' : '') +
             (i === stepEditorState.selectedStep ? ' is-selected' : '') +
             (i === stepEditorState.playhead ? ' is-playhead' : '');
-        cell.title = `Step ${i}: ${txt || '-'} (click to select, arrows to move, Shift+click or dbl-click to toggle)`;
+        const tipDesc = isRest ? '(empty rest)' : (txt === '-' ? '- (stop pattern)' : txt);
+        cell.title = `Step ${i}: ${tipDesc} (click to select, arrows to move, Shift+click or dbl-click to toggle)`;
         cell.innerHTML = `<span class="step-cell-num">${i}</span><span class="step-cell-txt"></span>`;
-        cell.querySelector('.step-cell-txt').textContent = active ? txt : '\u2014';
+        cell.querySelector('.step-cell-txt').textContent = isRest ? '\u00B7' : (txt === '-' ? 'STOP (-)' : txt);
         cell.addEventListener('click', (e) => {
             e.stopPropagation();
             if (e.shiftKey) {
@@ -9454,8 +10879,8 @@ function openStepEditor(ctrId, pattern, label, physId) {
 
     function applyCurrentInput() {
         if (!inp) return;
-        const text = inp.value.trim() || '-';
-        if (!isStepRest(text)) {
+        const text = inp.value.trim();
+        if (!isStepRest(text) && !isStepCtrl(text)) {
             stepEditorState.brush = text;
             updateStepEditorBrushLabel();
         }
@@ -9484,7 +10909,7 @@ function openStepEditor(ctrId, pattern, label, physId) {
     }
 
     function duplicateSelectedStep() {
-        const cur = (stepEditorState.steps[stepEditorState.selectedStep] || '').trim() || '-';
+        const cur = (stepEditorState.steps[stepEditorState.selectedStep] || '').trim();
         const insertAt = Math.min(stepEditorState.steps.length, stepEditorState.selectedStep + 1);
         stepEditorState.selectedStep = insertAt;
         sendPatternInsertStep(stepEditorState.ctrId, stepEditorState.pattern, insertAt, cur);
@@ -9492,7 +10917,7 @@ function openStepEditor(ctrId, pattern, label, physId) {
 
     function deleteSelectedStep() {
         if (stepEditorState.steps.length <= 1) {
-            sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, [{ step: 0, text: '-' }]);
+            sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, [{ step: 0, text: '' }]);
             return;
         }
         const s = stepEditorState.selectedStep;
@@ -9530,14 +10955,12 @@ function openStepEditor(ctrId, pattern, label, physId) {
         e.stopPropagation();
         const nextIdx = stepEditorState.steps.length;
         stepEditorState.selectedStep = nextIdx;
-        sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, [{ step: nextIdx, text: '-' }]);
+        sendPatternSetLength(stepEditorState.ctrId, stepEditorState.pattern, nextIdx + 1);
     });
     if (add4Btn) add4Btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const base = stepEditorState.steps.length;
-        const edits = [];
-        for (let i = 0; i < 4; i++) edits.push({ step: base + i, text: '-' });
-        sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, edits);
+        const nextLen = stepEditorState.steps.length + 4;
+        sendPatternSetLength(stepEditorState.ctrId, stepEditorState.pattern, nextLen);
     });
     if (applyBtn) applyBtn.addEventListener('click', (e) => { e.stopPropagation(); applyCurrentInput(); });
     if (inp) inp.addEventListener('keydown', (e) => {
@@ -9574,7 +10997,7 @@ function openStepEditor(ctrId, pattern, label, physId) {
         else if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); copySelectedToBrush(); }
         else if ((e.key === 'v' || e.key === 'V') && !e.ctrlKey && !e.metaKey) {
             e.preventDefault();
-            sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, [{ step: stepEditorState.selectedStep, text: stepEditorState.brush || '-' }]);
+            sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, [{ step: stepEditorState.selectedStep, text: stepEditorState.brush || '' }]);
         } else if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.metaKey) {
             e.preventDefault();
             duplicateSelectedStep();
@@ -9584,12 +11007,12 @@ function openStepEditor(ctrId, pattern, label, physId) {
         e.stopPropagation();
         const cur = (stepEditorState.steps[stepEditorState.selectedStep] || '').trim();
         if (!isStepRest(cur)) stepEditorState.savedStepText.set(stepEditorState.selectedStep, cur);
-        sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, [{ step: stepEditorState.selectedStep, text: '-' }]);
+        sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, [{ step: stepEditorState.selectedStep, text: '' }]);
     });
     if (copyBtn) copyBtn.addEventListener('click', (e) => { e.stopPropagation(); copySelectedToBrush(); });
     if (pasteBtn) pasteBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, [{ step: stepEditorState.selectedStep, text: stepEditorState.brush || '-' }]);
+        sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, [{ step: stepEditorState.selectedStep, text: stepEditorState.brush || '' }]);
     });
     if (dupBtn) dupBtn.addEventListener('click', (e) => { e.stopPropagation(); duplicateSelectedStep(); });
     if (delBtn) delBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteSelectedStep(); });
@@ -9668,13 +11091,141 @@ document.addEventListener('pointerdown', (e) => {
             canvas.width = cw;
             canvas.height = ch;
             scopeWasSilent = false;
-            if (scopeOpen && scopeViewMode === 'waves') {
-                const cached = wavePreviewCache.get(waveBrowserState.selectedId);
-                if (cached) drawWavePreviewCanvas(cached);
-            }
+            repaintScopeNow();
         }
     });
     ro.observe(canvas);
+})();
+
+(function initScopeKnobsAndWaveEditors() {
+    const chSel = document.getElementById('scope-ch-select');
+    const gainSel = document.getElementById('scope-gain-select');
+    const trigSel = document.getElementById('scope-trig-select');
+    const trigLvl = document.getElementById('scope-trig-level');
+    const trigVal = document.getElementById('scope-trig-val');
+    const persistSel = document.getElementById('scope-persist-select');
+
+    if (chSel) chSel.addEventListener('change', () => { scopeChannel = chSel.value || 'LR'; scopeWasSilent = false; });
+    if (gainSel) gainSel.addEventListener('change', () => { scopeGain = Number(gainSel.value) || 1; scopeWasSilent = false; });
+    if (trigSel) trigSel.addEventListener('change', () => { scopeTrigMode = trigSel.value || 'rise'; scopeWasSilent = false; });
+    if (trigLvl) trigLvl.addEventListener('input', () => {
+        scopeTrigLevel = Number(trigLvl.value) || 0;
+        if (trigVal) trigVal.textContent = scopeTrigLevel.toFixed(2);
+        scopeWasSilent = false;
+    });
+    if (persistSel) persistSel.addEventListener('change', () => { scopePersist = Number(persistSel.value) || 0; scopeWasSilent = false; });
+
+    // Wave loop/one-shot inputs
+    const loopBtn = document.getElementById('wave-loop-toggle');
+    const startIn = document.getElementById('wave-loop-start');
+    const endIn = document.getElementById('wave-loop-end');
+    const osBtn = document.getElementById('wave-oneshot-toggle');
+    if (loopBtn) loopBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cached = wavePreviewCache.get(waveBrowserState.selectedId);
+        if (!cached || cached.readonly || cached.size <= 0) return;
+        const nextEn = cached.loopEnabled ? 0 : 1;
+        const s = cached.loopStart | 0;
+        const en = (cached.loopEnd > s) ? cached.loopEnd : cached.size;
+        sendWaveSetLoop(cached.id, nextEn, s, en);
+    });
+    const commitLoopInputs = () => {
+        const cached = wavePreviewCache.get(waveBrowserState.selectedId);
+        if (!cached || cached.readonly || cached.size <= 0) return;
+        const s = Math.max(0, Math.min(cached.size - 1, parseInt(startIn ? startIn.value : '0', 10) || 0));
+        const en = Math.max(s + 1, Math.min(cached.size, parseInt(endIn ? endIn.value : String(cached.size), 10) || cached.size));
+        sendWaveSetLoop(cached.id, 1, s, en);
+    };
+    if (startIn) startIn.addEventListener('change', commitLoopInputs);
+    if (endIn) endIn.addEventListener('change', commitLoopInputs);
+    if (osBtn) osBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cached = wavePreviewCache.get(waveBrowserState.selectedId);
+        if (!cached || cached.readonly || cached.size <= 0) return;
+        sendWaveSetOneShot(cached.id, cached.oneShot ? 0 : 1);
+    });
+
+    // Direct drag editing of Loop Start / Loop End / Cue markers on #scope-canvas in WAVES mode
+    const canvas = document.getElementById('scope-canvas');
+    if (canvas) {
+        let dragKind = null; // 'loopStart' | 'loopEnd' | 'cue'
+        let dragCueIdx = -1;
+        const pxToSample = (clientX, size) => {
+            const rect = canvas.getBoundingClientRect();
+            const frac = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+            return Math.round(frac * Math.max(0, size - 1));
+        };
+        canvas.addEventListener('pointerdown', (e) => {
+            if (scopeViewMode !== 'waves') return;
+            const cached = wavePreviewCache.get(waveBrowserState.selectedId);
+            if (!cached || cached.size <= 0) return;
+            const rect = canvas.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+            const w = Math.max(1, rect.width);
+            const h = Math.max(1, rect.height);
+
+            if (!cached.readonly && cached.loopEnabled && cached.loopEnd > cached.loopStart) {
+                const lx0 = (cached.loopStart / cached.size) * w;
+                const lx1 = (cached.loopEnd / cached.size) * w;
+                if (Math.abs(px - lx0) <= 10 && py <= h * 0.5) { dragKind = 'loopStart'; }
+                else if (Math.abs(px - lx1) <= 10 && py <= h * 0.5) { dragKind = 'loopEnd'; }
+            }
+            if (!dragKind && !cached.readonly && Array.isArray(cached.cues) && cached.cues.length) {
+                for (let c = 0; c < cached.cues.length; c++) {
+                    const cx = (cached.cues[c].start / cached.size) * w;
+                    if (Math.abs(px - cx) <= 9) {
+                        dragKind = 'cue';
+                        dragCueIdx = c;
+                        waveBrowserState.selectedCueIdx = c;
+                        break;
+                    }
+                }
+            }
+            if (dragKind) {
+                canvas.setPointerCapture(e.pointerId);
+                e.preventDefault();
+            } else if (!cached.readonly) {
+                waveBrowserState.cursorSample = pxToSample(e.clientX, cached.size);
+                drawWavePreviewCanvas(cached);
+            }
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            if (!dragKind || scopeViewMode !== 'waves') return;
+            const cached = wavePreviewCache.get(waveBrowserState.selectedId);
+            if (!cached || cached.size <= 0) return;
+            const smp = pxToSample(e.clientX, cached.size);
+            if (dragKind === 'loopStart') {
+                cached.loopStart = Math.max(0, Math.min((cached.loopEnd || cached.size) - 1, smp));
+            } else if (dragKind === 'loopEnd') {
+                cached.loopEnd = Math.max(cached.loopStart + 1, Math.min(cached.size, smp));
+            } else if (dragKind === 'cue' && dragCueIdx >= 0 && cached.cues[dragCueIdx]) {
+                const c = cached.cues[dragCueIdx];
+                const span = Math.max(0, c.end - c.start);
+                c.start = smp;
+                c.end = Math.min(cached.size, smp + span);
+            }
+            drawWavePreviewCanvas(cached);
+        });
+        const finishDrag = (e) => {
+            if (!dragKind) return;
+            const kind = dragKind;
+            const cIdx = dragCueIdx;
+            dragKind = null;
+            dragCueIdx = -1;
+            try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+            const cached = wavePreviewCache.get(waveBrowserState.selectedId);
+            if (!cached || cached.readonly || cached.size <= 0) return;
+            if (kind === 'loopStart' || kind === 'loopEnd') {
+                sendWaveSetLoop(cached.id, 1, cached.loopStart, cached.loopEnd);
+            } else if (kind === 'cue' && cIdx >= 0 && cached.cues[cIdx]) {
+                const c = cached.cues[cIdx];
+                sendWaveCueSet(cached.id, cIdx, c.start, c.end, c.label);
+            }
+        };
+        canvas.addEventListener('pointerup', finishDrag);
+        canvas.addEventListener('pointercancel', finishDrag);
+    }
 })();
 
 const scopeToggleBtn = document.getElementById('scope-toggle');
@@ -9747,7 +11298,11 @@ if (waveLiveApplyBtn) waveLiveApplyBtn.addEventListener('click', (e) => {
 const waveAuditionBtn = document.getElementById('wave-audition-btn');
 if (waveAuditionBtn) waveAuditionBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    auditionWave(waveBrowserState.selectedId);
+    if (waveBrowserState.auditioningVoice) {
+        stopWaveAudition();
+    } else {
+        auditionWave(waveBrowserState.selectedId);
+    }
 });
 const waveInsertBtn = document.getElementById('wave-insert-btn');
 if (waveInsertBtn) waveInsertBtn.addEventListener('click', (e) => {
