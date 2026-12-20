@@ -2901,7 +2901,48 @@ body {
 }
 
 #seq-scenes-grid.seq-grid {
-    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}
+
+#seq-scenes-grid .seq-pad {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 6px;
+    row-gap: 3px;
+    padding: 5px 8px;
+}
+
+#seq-scenes-grid .seq-pad-dot {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+#seq-scenes-grid .seq-pad-id {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+#seq-scenes-grid .seq-pad-label {
+    grid-column: 3 / 5;
+    grid-row: 1;
+    font-weight: 500;
+}
+
+#seq-scenes-grid .seq-pad-meta {
+    grid-column: 1 / 4;
+    grid-row: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+#seq-scenes-grid .seq-pad-badge {
+    grid-column: 4;
+    grid-row: 2;
+    justify-self: end;
 }
 
 #seq-patterns-grid.seq-grid {
@@ -13237,7 +13278,7 @@ function renderSeqPanel() {
             const hasContent = pats.length > 0 || !!sc.title || loops > 0;
             const label = sc.title || `Scene ${id}`;
             const chainShort = loops > 0
-                ? (nextSc >= 0 ? `\u2192Sc${nextSc}\u00D7${loops}` : `\u2192STOP\u00D7${loops}`)
+                ? (nextSc >= 0 ? `\u2192 Sc ${nextSc} \u00D7${loops}` : `\u2192 STOP \u00D7${loops}`)
                 : '';
             let metaText = pats.length > 0
                 ? (chainShort
