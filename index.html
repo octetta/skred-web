@@ -915,6 +915,166 @@ body {
     color: var(--status-center);
     font-size: 11px;
 }
+#log-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--editor-btn-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 999px;
+    color: var(--color-dim);
+    font-family: var(--main-font);
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+#log-toggle:hover,
+#log-toggle.active {
+    border-color: var(--color-system);
+    color: var(--color-system);
+}
+
+#log-toggle.has-unread {
+    border-color: var(--color-info);
+    color: var(--color-info);
+    background: rgba(56, 189, 248, 0.12);
+}
+
+#log-toggle.has-error {
+    border-color: var(--color-error);
+    color: var(--color-error);
+    background: rgba(239, 68, 68, 0.14);
+}
+
+.log-unread-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-dim);
+    opacity: 0.45;
+    flex-shrink: 0;
+}
+
+#log-toggle.has-unread .log-unread-dot {
+    background: var(--color-info);
+    opacity: 1;
+    box-shadow: 0 0 6px var(--color-info);
+}
+
+#log-toggle.has-error .log-unread-dot {
+    background: var(--color-error);
+    opacity: 1;
+    box-shadow: 0 0 6px var(--color-error);
+}
+
+#log-panel {
+    display: none;
+    position: fixed;
+    left: 14px;
+    bottom: 52px;
+    width: 480px;
+    max-width: calc(100vw - 24px);
+    height: 300px;
+    min-width: 280px;
+    min-height: 170px;
+    max-height: calc(100vh - 76px);
+    background: var(--scope-bg);
+    border: 1px solid var(--scope-border);
+    border-radius: 8px;
+    box-shadow: var(--scope-shadow);
+    z-index: 1235;
+    padding: 8px;
+    flex-direction: column;
+    gap: 6px;
+    resize: both;
+    overflow: hidden;
+}
+
+#log-panel.log-open {
+    display: flex;
+}
+
+.log-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--scope-header-text);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+.log-header:active {
+    cursor: grabbing;
+}
+
+.log-filters {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.log-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 5px;
+    padding: 6px 8px;
+    font-family: var(--main-font);
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.log-entry {
+    display: flex;
+    gap: 6px;
+    padding: 2px 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+}
+
+.log-entry:last-child {
+    border-bottom: none;
+}
+
+.log-entry-ts {
+    color: var(--color-dim);
+    font-size: 9.5px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+}
+
+.log-entry-msg {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--term-text);
+}
+
+.log-entry.kind-system .log-entry-msg {
+    color: var(--color-system);
+}
+
+.log-entry.kind-info .log-entry-msg {
+    color: var(--color-info);
+}
+
+.log-entry.kind-error .log-entry-msg {
+    color: var(--color-error);
+}
+
 #engine-center {
     flex: 1 1 auto;
     font-size: 11px;
@@ -1213,7 +1373,167 @@ body {
         display: none;
     }
 
-    #engine-center {
+    #log-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--editor-btn-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 999px;
+    color: var(--color-dim);
+    font-family: var(--main-font);
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+#log-toggle:hover,
+#log-toggle.active {
+    border-color: var(--color-system);
+    color: var(--color-system);
+}
+
+#log-toggle.has-unread {
+    border-color: var(--color-info);
+    color: var(--color-info);
+    background: rgba(56, 189, 248, 0.12);
+}
+
+#log-toggle.has-error {
+    border-color: var(--color-error);
+    color: var(--color-error);
+    background: rgba(239, 68, 68, 0.14);
+}
+
+.log-unread-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-dim);
+    opacity: 0.45;
+    flex-shrink: 0;
+}
+
+#log-toggle.has-unread .log-unread-dot {
+    background: var(--color-info);
+    opacity: 1;
+    box-shadow: 0 0 6px var(--color-info);
+}
+
+#log-toggle.has-error .log-unread-dot {
+    background: var(--color-error);
+    opacity: 1;
+    box-shadow: 0 0 6px var(--color-error);
+}
+
+#log-panel {
+    display: none;
+    position: fixed;
+    left: 14px;
+    bottom: 52px;
+    width: 480px;
+    max-width: calc(100vw - 24px);
+    height: 300px;
+    min-width: 280px;
+    min-height: 170px;
+    max-height: calc(100vh - 76px);
+    background: var(--scope-bg);
+    border: 1px solid var(--scope-border);
+    border-radius: 8px;
+    box-shadow: var(--scope-shadow);
+    z-index: 1235;
+    padding: 8px;
+    flex-direction: column;
+    gap: 6px;
+    resize: both;
+    overflow: hidden;
+}
+
+#log-panel.log-open {
+    display: flex;
+}
+
+.log-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--scope-header-text);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+.log-header:active {
+    cursor: grabbing;
+}
+
+.log-filters {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.log-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 5px;
+    padding: 6px 8px;
+    font-family: var(--main-font);
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.log-entry {
+    display: flex;
+    gap: 6px;
+    padding: 2px 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+}
+
+.log-entry:last-child {
+    border-bottom: none;
+}
+
+.log-entry-ts {
+    color: var(--color-dim);
+    font-size: 9.5px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+}
+
+.log-entry-msg {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--term-text);
+}
+
+.log-entry.kind-system .log-entry-msg {
+    color: var(--color-system);
+}
+
+.log-entry.kind-info .log-entry-msg {
+    color: var(--color-info);
+}
+
+.log-entry.kind-error .log-entry-msg {
+    color: var(--color-error);
+}
+
+#engine-center {
         flex: 0 1 68px;
         font-size: 9px;
         text-align: left;
@@ -3531,6 +3851,25 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <div id="attached-files-list" class="attached-files-container"></div>
             </div>
 
+            <div id="log-panel" aria-label="Engine and System Log">
+                <div class="log-header">
+                    <span id="log-panel-title">LOG (0)</span>
+                    <div class="scope-actions">
+                        <button type="button" id="log-echo-btn" class="editor-btn" title="When off, background engine/UI logs stay in this Log window instead of cluttering the REPL">REPL: Quiet</button>
+                        <button type="button" id="log-copy-btn" class="editor-btn" title="Copy visible log entries">Copy</button>
+                        <button type="button" id="log-clear-btn" class="editor-btn" title="Clear log buffer">Clear</button>
+                        <button type="button" id="log-close-btn" class="editor-btn" title="Hide log window">&times;</button>
+                    </div>
+                </div>
+                <div id="log-filters" class="log-filters">
+                    <button type="button" class="wave-cat-btn active" data-log-filter="all">All</button>
+                    <button type="button" class="wave-cat-btn" data-log-filter="engine">Engine</button>
+                    <button type="button" class="wave-cat-btn" data-log-filter="system">System</button>
+                    <button type="button" class="wave-cat-btn" data-log-filter="error">Errors</button>
+                </div>
+                <div id="log-body" class="log-body"></div>
+            </div>
+
             <div id="help-panel" aria-label="sk3 Help and Reference">
                 <div class="help-header">
                     <span id="help-panel-title">HELP &amp; REFERENCE</span>
@@ -3678,6 +4017,19 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                             <option value="DIFF">L-R</option>
                         </select>
                     </span>
+                    <span class="scope-knob-grp" title="Horizontal timebase (zoom out to see more waveform)">
+                        <span class="scope-knob-lbl">Time</span>
+                        <select id="scope-time-select" class="scope-knob-select" aria-label="Scope timebase">
+                            <option value="0.0625">1/16x</option>
+                            <option value="0.125">1/8x</option>
+                            <option value="0.25">1/4x</option>
+                            <option value="0.5">0.5x</option>
+                            <option value="1" selected>1x</option>
+                            <option value="2">2x</option>
+                            <option value="4">4x</option>
+                            <option value="8">8x</option>
+                        </select>
+                    </span>
                     <span class="scope-knob-grp" title="Vertical amplitude gain">
                         <span class="scope-knob-lbl">Gain</span>
                         <select id="scope-gain-select" class="scope-knob-select" aria-label="Scope gain">
@@ -3785,6 +4137,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
             <div class="status-bar">
                 <span id="engine-left">sk3 <span class="app-hash">1f56cb6</span> (<span class="skred-version">6.1.9</span>)</span>
                 <span id="engine-center">log 0</span>
+                <button type="button" id="log-toggle" title="Open engine &amp; system log window" aria-label="Toggle Log window" aria-expanded="false"><span class="log-unread-dot" aria-hidden="true"></span><span id="log-toggle-label">Log</span></button>
                 <span id="engine-right">
                     <span id="engine-status" title="Audio off — click to start">OFF</span>
                     <button id="panic-toggle" title="Silence all voices immediately (-panic)" aria-label="Panic silence all">Panic</button>
@@ -3989,7 +4342,128 @@ function ansi256ToRGB(code) {
     return '';
 }
 
-function printToTerminal(text, className = '') {
+const logPanelState = {
+    open: false,
+    filter: 'all',
+    echoToRepl: false,
+    unread: 0,
+    unreadError: false,
+    entries: []
+};
+let lastUserReplActionAt = 0;
+
+function markUserReplAction() {
+    lastUserReplActionAt = performance.now();
+}
+
+function isRecentReplAction() {
+    return (performance.now() - lastUserReplActionAt) < 1200;
+}
+
+function formatLogClock() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+function stripAnsiCodes(str) {
+    return String(str || '').replace(/\x1b\[[0-9;]*m/g, '');
+}
+
+function updateLogToggleBadge() {
+    const btn = document.getElementById('log-toggle');
+    const lbl = document.getElementById('log-toggle-label');
+    const title = document.getElementById('log-panel-title');
+    if (title) title.textContent = `LOG (${logPanelState.entries.length})`;
+    if (btn) {
+        btn.classList.toggle('active', logPanelState.open);
+        btn.classList.toggle('has-unread', !logPanelState.open && logPanelState.unread > 0);
+        btn.classList.toggle('has-error', !logPanelState.open && logPanelState.unreadError);
+        btn.setAttribute('aria-expanded', logPanelState.open ? 'true' : 'false');
+        btn.title = logPanelState.unread > 0
+            ? `${logPanelState.unread} new log message(s) — click to view`
+            : 'Open engine & system log window';
+    }
+    if (lbl) {
+        lbl.textContent = (!logPanelState.open && logPanelState.unread > 0)
+            ? `Log ${logPanelState.unread > 99 ? '99+' : logPanelState.unread}`
+            : 'Log';
+    }
+}
+
+function renderLogPanel() {
+    const body = document.getElementById('log-body');
+    const echoBtn = document.getElementById('log-echo-btn');
+    if (echoBtn) {
+        echoBtn.textContent = logPanelState.echoToRepl ? 'REPL: Echo' : 'REPL: Quiet';
+        echoBtn.classList.toggle('active', logPanelState.echoToRepl);
+    }
+    updateLogToggleBadge();
+    if (!body || !logPanelState.open) return;
+
+    const nearBot = (body.scrollHeight - body.scrollTop - body.clientHeight) < 32;
+    body.innerHTML = '';
+    const filtered = logPanelState.entries.filter(e => logPanelState.filter === 'all' || e.kind === logPanelState.filter);
+    if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'color:var(--color-dim);font-size:10px;padding:12px 4px;text-align:center;';
+        empty.textContent = 'No log entries yet.';
+        body.appendChild(empty);
+        return;
+    }
+    const frag = document.createDocumentFragment();
+    for (const e of filtered) {
+        const row = document.createElement('div');
+        row.className = `log-entry kind-${e.kind}`;
+        const ts = document.createElement('span');
+        ts.className = 'log-entry-ts';
+        ts.textContent = e.ts;
+        const msg = document.createElement('span');
+        msg.className = 'log-entry-msg';
+        msg.textContent = e.text;
+        row.appendChild(ts);
+        row.appendChild(msg);
+        frag.appendChild(row);
+    }
+    body.appendChild(frag);
+    if (nearBot) body.scrollTop = body.scrollHeight;
+}
+
+function setLogPanelOpen(open) {
+    logPanelState.open = !!open;
+    const panel = document.getElementById('log-panel');
+    if (panel) panel.classList.toggle('log-open', logPanelState.open);
+    if (logPanelState.open) {
+        logPanelState.unread = 0;
+        logPanelState.unreadError = false;
+        renderLogPanel();
+        const body = document.getElementById('log-body');
+        if (body) body.scrollTop = body.scrollHeight;
+    } else {
+        updateLogToggleBadge();
+    }
+}
+
+function recordLogEntry(text, className, shownInRepl) {
+    const clean = stripAnsiCodes(text).replace(/\r\n/g, '\n').trimEnd();
+    if (!clean) return;
+    const kind = className === 'error' ? 'error' : (className === 'info' ? 'engine' : 'system');
+    logPanelState.entries.push({ ts: formatLogClock(), kind, text: clean });
+    if (logPanelState.entries.length > 500) {
+        logPanelState.entries.splice(0, logPanelState.entries.length - 500);
+    }
+    if (!logPanelState.open && !shownInRepl) {
+        logPanelState.unread++;
+        if (kind === 'error') logPanelState.unreadError = true;
+    }
+    if (logPanelState.open) {
+        renderLogPanel();
+    } else {
+        updateLogToggleBadge();
+    }
+}
+
+function printToTerminalDirect(text, className = '') {
     const shouldFollow = outputNearBottom();
     const line = document.createElement('div');
     if (className) line.className = className;
@@ -4038,6 +4512,16 @@ function printToTerminal(text, className = '') {
 
     output.appendChild(line);
     if (shouldFollow) output.scrollTop = output.scrollHeight;
+}
+
+function printToTerminal(text, className = '') {
+    const isLoggable = (className === 'info' || className === 'system' || className === 'error');
+    if (isLoggable) {
+        const showInRepl = logPanelState.echoToRepl || isRecentReplAction();
+        recordLogEntry(text, className, showInRepl);
+        if (!showInRepl) return;
+    }
+    printToTerminalDirect(text, className);
 }
 
 function printLogoToTerminal() {
@@ -4310,7 +4794,7 @@ let scopeViewMode = 'wave'; // 'wave' | 'xy' | 'waves'
 let scopeModeXY = false;
 let scopeFrozen = false;
 let scopeZoom = 1;
-const SCOPE_ZOOM_LEVELS = [0.5, 1, 2, 4, 8];
+const SCOPE_ZOOM_LEVELS = [0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8];
 let scopeGain = 1;
 let scopeChannel = 'LR';     // 'L' | 'R' | 'LR' | 'DIFF'
 let scopeTrigMode = 'rise';  // 'rise' | 'fall' | 'free'
@@ -4319,7 +4803,7 @@ let scopePersist = 0;        // 0 | 0.65 | 0.86
 let scopeRafId = 0;
 let scopeLastDraw = 0;
 let scopeWasSilent = false;
-const SCOPE_FFT_SIZE = 1024;
+const SCOPE_FFT_SIZE = 16384;
 const scopeBufL = new Float32Array(SCOPE_FFT_SIZE);
 const scopeBufR = new Float32Array(SCOPE_FFT_SIZE);
 
@@ -4503,6 +4987,7 @@ cmdInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
         const rawCmd = cmdInput.value.trim();
         if (!rawCmd) return;
+        markUserReplAction();
         if (commandHistory[commandHistory.length - 1] !== rawCmd) commandHistory.push(rawCmd);
         historyIndex = -1;
         printToTerminal(rawCmd, 'dim');
@@ -8668,6 +9153,7 @@ function toggleEditorSplit(forceOpen) {
 
 function executeEditorCode() {
     if (!ensureBooted()) return;
+    markUserReplAction();
     let text = "";
     if (editorTextarea.selectionStart !== editorTextarea.selectionEnd) {
         text = editorTextarea.value.substring(editorTextarea.selectionStart, editorTextarea.selectionEnd);
@@ -9104,17 +9590,32 @@ if (aiToggleBtn) aiToggleBtn.addEventListener('click', () => toggleAiDrawer());
 
 // --- Lightweight Oscilloscope / Stereo XY Scope (zero worklet overhead) ---
 
+function formatScopeZoomLabel(z) {
+    if (z === 0.0625) return '1/16x';
+    if (z === 0.125) return '1/8x';
+    if (z === 0.25) return '1/4x';
+    return `${z}x`;
+}
+
 function updateScopeTitle() {
     const title = document.getElementById('scope-title');
+    const timeSel = document.getElementById('scope-time-select');
+    if (timeSel && String(scopeZoom) !== timeSel.value) {
+        timeSel.value = String(scopeZoom);
+    }
     if (!title) return;
     if (scopeViewMode === 'waves') {
         const meta = getWaveCatalogEntry(waveBrowserState.selectedId);
         const label = meta ? meta.name : `w${waveBrowserState.selectedId}`;
         title.textContent = `WAVES [#${waveBrowserState.selectedId} ${label}]`;
     } else if (scopeModeXY) {
-        title.textContent = `SCOPE [XY ${scopeZoom}x]`;
+        title.textContent = `SCOPE [XY ${formatScopeZoomLabel(scopeZoom)}]`;
     } else {
-        title.textContent = `SCOPE [LIVE ${scopeZoom}x]`;
+        const sr = (workletAudioContext && workletAudioContext.sampleRate) || 48000;
+        const span = Math.max(64, Math.min(SCOPE_FFT_SIZE - 2, Math.floor(512 / scopeZoom)));
+        const ms = (span / sr) * 1000;
+        const msTxt = ms >= 100 ? `${Math.round(ms)}ms` : `${ms.toFixed(1)}ms`;
+        title.textContent = `SCOPE [LIVE ${formatScopeZoomLabel(scopeZoom)} · ${msTxt}]`;
     }
 }
 
@@ -9384,21 +9885,39 @@ function drawScopeFrame(now) {
             ctx2d.lineWidth = lineW;
             ctx2d.lineJoin = 'round';
             ctx2d.beginPath();
-            for (let px = 0; px < w; px++) {
-                const fIdx = trig + (px / Math.max(1, w - 1)) * (spanSamples - 1);
-                const i0 = Math.floor(fIdx);
-                const frac = fIdx - i0;
-                let s;
-                if (useDiff) {
-                    const sL = scopeBufL[i0] * (1 - frac) + scopeBufL[i0 + 1] * frac;
-                    const sR = scopeBufR[i0] * (1 - frac) + scopeBufR[i0 + 1] * frac;
-                    s = (sL - sR) * 0.5;
-                } else {
-                    s = buf[i0] * (1 - frac) + buf[i0 + 1] * frac;
+            if (spanSamples > w * 2) {
+                // Peak-detect min/max envelope per pixel column so wide timebases (< 0.5x) never alias
+                for (let px = 0; px < w; px++) {
+                    const s0 = trig + Math.floor((px / Math.max(1, w)) * spanSamples);
+                    const s1 = Math.min(SCOPE_FFT_SIZE - 1, Math.max(s0 + 1, trig + Math.floor(((px + 1) / Math.max(1, w)) * spanSamples)));
+                    let lo = 1e9, hi = -1e9;
+                    for (let i = s0; i < s1; i++) {
+                        const v = useDiff ? (scopeBufL[i] - scopeBufR[i]) * 0.5 : buf[i];
+                        if (v < lo) lo = v;
+                        if (v > hi) hi = v;
+                    }
+                    const yTop = midY - hi * yScale;
+                    const yBot = midY - lo * yScale;
+                    ctx2d.moveTo(px + 0.5, yTop);
+                    ctx2d.lineTo(px + 0.5, Math.max(yTop + 1, yBot));
                 }
-                const y = midY - s * yScale;
-                if (px === 0) ctx2d.moveTo(px, y);
-                else ctx2d.lineTo(px, y);
+            } else {
+                for (let px = 0; px < w; px++) {
+                    const fIdx = trig + (px / Math.max(1, w - 1)) * (spanSamples - 1);
+                    const i0 = Math.floor(fIdx);
+                    const frac = fIdx - i0;
+                    let s;
+                    if (useDiff) {
+                        const sL = scopeBufL[i0] * (1 - frac) + scopeBufL[i0 + 1] * frac;
+                        const sR = scopeBufR[i0] * (1 - frac) + scopeBufR[i0 + 1] * frac;
+                        s = (sL - sR) * 0.5;
+                    } else {
+                        s = buf[i0] * (1 - frac) + buf[i0 + 1] * frac;
+                    }
+                    const y = midY - s * yScale;
+                    if (px === 0) ctx2d.moveTo(px, y);
+                    else ctx2d.lineTo(px, y);
+                }
             }
             ctx2d.stroke();
             ctx2d.restore();
@@ -12570,7 +13089,7 @@ function openStepEditor(ctrId, pattern, label, physId) {
 
 // --- Global Click-to-Front Z-Order Manager for All Floating Panels ---
 let topPanelZ = 1230;
-const FLOATING_PANEL_SELECTOR = '#racks-panel, #seq-panel, #step-editor-panel, #scope-panel, #help-panel, #slider-bar.slider-floating, #attached-files-tray.tray-floating, #editor-pane.editor-floating, #ai-copilot-drawer';
+const FLOATING_PANEL_SELECTOR = '#racks-panel, #seq-panel, #step-editor-panel, #scope-panel, #help-panel, #log-panel, #slider-bar.slider-floating, #attached-files-tray.tray-floating, #editor-pane.editor-floating, #ai-copilot-drawer';
 
 function bringPanelToFront(el) {
     if (!el || !el.style) return;
@@ -12588,7 +13107,7 @@ document.addEventListener('pointerdown', (e) => {
 
 // Also bring any floating panel to front whenever it opens via class/style toggle
 (function initPanelOpenBringToFront() {
-    const ids = ['racks-panel', 'seq-panel', 'step-editor-panel', 'scope-panel', 'help-panel', 'slider-bar', 'attached-files-tray', 'editor-pane'];
+    const ids = ['racks-panel', 'seq-panel', 'step-editor-panel', 'scope-panel', 'help-panel', 'log-panel', 'slider-bar', 'attached-files-tray', 'editor-pane'];
     const obs = new MutationObserver((muts) => {
         for (const m of muts) {
             const el = m.target;
@@ -12599,6 +13118,7 @@ document.addEventListener('pointerdown', (e) => {
                 el.classList.contains('step-ed-open') ||
                 el.classList.contains('scope-open') ||
                 el.classList.contains('help-open') ||
+                el.classList.contains('log-open') ||
                 (el.id === 'slider-bar' && el.classList.contains('slider-floating') && !el.classList.contains('slider-hidden')) ||
                 (el.id === 'attached-files-tray' && el.classList.contains('tray-floating') && el.classList.contains('tray-visible')) ||
                 (el.id === 'editor-pane' && el.classList.contains('editor-floating'))
@@ -12850,6 +13370,15 @@ if (scopeCloseBtn) scopeCloseBtn.addEventListener('click', () => {
     setScopeOpen(false);
     if (scopeToggleBtn) scopeToggleBtn.classList.remove('active');
 });
+const scopeTimeSel = document.getElementById('scope-time-select');
+if (scopeTimeSel) scopeTimeSel.addEventListener('change', () => {
+    const z = Number(scopeTimeSel.value);
+    if (Number.isFinite(z) && z > 0) {
+        scopeZoom = z;
+        scopeWasSilent = false;
+        updateScopeTitle();
+    }
+});
 const scopeZinBtn = document.getElementById('scope-zin-btn');
 if (scopeZinBtn) scopeZinBtn.addEventListener('click', () => {
     const idx = SCOPE_ZOOM_LEVELS.indexOf(scopeZoom);
@@ -12864,6 +13393,95 @@ if (scopeZoutBtn) scopeZoutBtn.addEventListener('click', () => {
     scopeWasSilent = false;
     updateScopeTitle();
 });
+
+(function initLogPanelUi() {
+    const logToggle = document.getElementById('log-toggle');
+    const logClose = document.getElementById('log-close-btn');
+    const logClear = document.getElementById('log-clear-btn');
+    const logCopy = document.getElementById('log-copy-btn');
+    const logEcho = document.getElementById('log-echo-btn');
+    const logPanel = document.getElementById('log-panel');
+    const logHdr = logPanel ? logPanel.querySelector('.log-header') : null;
+
+    if (logToggle) logToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setLogPanelOpen(!logPanelState.open);
+    });
+    if (logClose) logClose.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setLogPanelOpen(false);
+    });
+    if (logClear) logClear.addEventListener('click', (e) => {
+        e.stopPropagation();
+        logPanelState.entries = [];
+        logPanelState.unread = 0;
+        logPanelState.unreadError = false;
+        renderLogPanel();
+    });
+    if (logEcho) logEcho.addEventListener('click', (e) => {
+        e.stopPropagation();
+        logPanelState.echoToRepl = !logPanelState.echoToRepl;
+        renderLogPanel();
+    });
+    if (logCopy) logCopy.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const txt = logPanelState.entries
+            .filter(en => logPanelState.filter === 'all' || en.kind === logPanelState.filter)
+            .map(en => `[${en.ts}] ${en.text}`)
+            .join('\n');
+        if (!txt) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).catch(() => fallbackCopyText(txt));
+        } else {
+            fallbackCopyText(txt);
+        }
+    });
+    document.querySelectorAll('#log-filters [data-log-filter]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            logPanelState.filter = btn.dataset.logFilter || 'all';
+            document.querySelectorAll('#log-filters [data-log-filter]').forEach(b => {
+                b.classList.toggle('active', b === btn);
+            });
+            renderLogPanel();
+        });
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && logPanelState.open) {
+            setLogPanelOpen(false);
+        }
+    });
+    if (logPanel && logHdr) {
+        let dragging = false, sx = 0, sy = 0, ol = 0, ot = 0;
+        logHdr.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('button')) return;
+            const r = logPanel.getBoundingClientRect();
+            dragging = true;
+            sx = e.clientX; sy = e.clientY;
+            ol = r.left; ot = r.top;
+            logPanel.style.left = ol + 'px';
+            logPanel.style.top = ot + 'px';
+            logPanel.style.right = 'auto';
+            logPanel.style.bottom = 'auto';
+            logHdr.setPointerCapture(e.pointerId);
+            e.preventDefault();
+        });
+        logHdr.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const maxL = Math.max(0, window.innerWidth - logPanel.offsetWidth);
+            const maxT = Math.max(0, window.innerHeight - logPanel.offsetHeight);
+            logPanel.style.left = Math.min(maxL, Math.max(0, ol + (e.clientX - sx))) + 'px';
+            logPanel.style.top = Math.min(maxT, Math.max(0, ot + (e.clientY - sy))) + 'px';
+        });
+        const endDrag = (e) => {
+            if (!dragging) return;
+            dragging = false;
+            try { logHdr.releasePointerCapture(e.pointerId); } catch (_) {}
+        };
+        logHdr.addEventListener('pointerup', endDrag);
+        logHdr.addEventListener('pointercancel', endDrag);
+    }
+})();
 document.querySelectorAll('.scope-mode-pill').forEach(btn => {
     btn.addEventListener('click', (e) => {
         e.stopPropagation();
