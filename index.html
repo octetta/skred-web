@@ -15026,29 +15026,42 @@ function setSceneEditorStatus(msg, isErr) {
     el.style.color = isErr ? 'var(--color-error)' : '';
 }
 
-function populateSceneEditorSelects() {
+function populateSceneEditorSelects(curScene) {
     const idSel = document.getElementById('scene-ed-id-select');
     const nextSel = document.getElementById('scene-ed-next-select');
     const laneEls = document.querySelectorAll('#scene-ed-lanes .scene-ed-lane-select');
+    const scObj = curScene || liveSeqState.scenes.get(sceneEditorState.sceneId) || null;
+    const definedScenes = Array.from(liveSeqState.scenes.keys()).sort((a, b) => a - b);
 
     if (idSel) {
-        const cur = String(sceneEditorState.sceneId);
+        const curId = sceneEditorState.sceneId | 0;
+        let nextFree = 0;
+        while (nextFree < 64 && (liveSeqState.scenes.has(nextFree) || nextFree === curId)) nextFree++;
+        const idSet = new Set(definedScenes);
+        idSet.add(curId);
+        const sortedIds = Array.from(idSet).sort((a, b) => a - b);
         idSel.innerHTML = '';
-        for (let s = 0; s < 64; s++) {
+        for (const s of sortedIds) {
             const sc = liveSeqState.scenes.get(s);
             const opt = document.createElement('option');
             opt.value = String(s);
-            const has = !!sc;
             const title = sc && sc.title ? ` \u00B7 ${sc.title}` : '';
             const count = sc && Array.isArray(sc.patterns) && sc.patterns.length > 0 ? ` (${sc.patterns.length}p)` : '';
-            opt.textContent = `Sc ${s}${title}${count}${has ? '' : ' (empty)'}`;
+            opt.textContent = `Sc ${s}${title}${count}${sc ? '' : ' (new)'}`;
             idSel.appendChild(opt);
         }
-        idSel.value = cur;
+        if (nextFree < 64) {
+            const optNew = document.createElement('option');
+            optNew.value = String(nextFree);
+            optNew.textContent = `+ New scene (Sc ${nextFree})`;
+            idSel.appendChild(optNew);
+        }
+        idSel.value = String(curId);
     }
 
     if (nextSel) {
         const prevVal = nextSel.value || 'loop';
+        const curNext = (scObj && typeof scObj.nextScene === 'number' && scObj.nextScene >= 0) ? (scObj.nextScene | 0) : -1;
         nextSel.innerHTML = '';
         const optLoop = document.createElement('option');
         optLoop.value = 'loop';
@@ -15060,57 +15073,46 @@ function populateSceneEditorSelects() {
         optStop.textContent = 'Stop / Outro (-1)';
         nextSel.appendChild(optStop);
 
-        const definedGroup = document.createElement('optgroup');
-        definedGroup.label = 'Defined Scenes';
-        const emptyGroup = document.createElement('optgroup');
-        emptyGroup.label = 'Other Scene Slots';
-        for (let s = 0; s < 64; s++) {
+        const nextIds = new Set(definedScenes);
+        if (curNext >= 0 && curNext < 64) nextIds.add(curNext);
+        const prevNum = parseInt(prevVal, 10);
+        if (Number.isFinite(prevNum) && prevNum >= 0 && prevNum < 64) nextIds.add(prevNum);
+
+        for (const s of Array.from(nextIds).sort((a, b) => a - b)) {
             const sc = liveSeqState.scenes.get(s);
             const opt = document.createElement('option');
             opt.value = String(s);
             opt.textContent = sc && sc.title ? `Sc ${s} \u00B7 ${sc.title}` : `Sc ${s}`;
-            if (sc) definedGroup.appendChild(opt);
-            else emptyGroup.appendChild(opt);
+            nextSel.appendChild(opt);
         }
-        if (definedGroup.children.length > 0) nextSel.appendChild(definedGroup);
-        if (emptyGroup.children.length > 0) nextSel.appendChild(emptyGroup);
         nextSel.value = prevVal;
     }
 
     const definedPats = Array.from(liveSeqState.patterns.keys()).sort((a, b) => a - b);
-    const definedSet = new Set(definedPats);
-    laneEls.forEach((sel) => {
+    const curPats = (scObj && Array.isArray(scObj.patterns)) ? scObj.patterns : [];
+    laneEls.forEach((sel, idx) => {
         const prevVal = sel.value !== '' ? sel.value : '-1';
+        const laneSet = new Set(definedPats);
+        const prevNum = parseInt(prevVal, 10);
+        if (Number.isFinite(prevNum) && prevNum >= 0 && prevNum < 64) laneSet.add(prevNum);
+        const assigned = idx < curPats.length ? curPats[idx] : -1;
+        if (typeof assigned === 'number' && assigned >= 0 && assigned < 64) laneSet.add(assigned);
+
         sel.innerHTML = '';
         const optNone = document.createElement('option');
         optNone.value = '-1';
         optNone.textContent = '\u2014 empty \u2014';
         sel.appendChild(optNone);
 
-        if (definedPats.length > 0) {
-            const grp = document.createElement('optgroup');
-            grp.label = 'Defined Patterns';
-            for (const p of definedPats) {
-                const pat = liveSeqState.patterns.get(p);
-                const opt = document.createElement('option');
-                opt.value = String(p);
-                const title = pat && pat.title ? ` \u00B7 ${pat.title}` : '';
-                const st = pat && pat.steps > 0 ? ` (${pat.steps}st)` : '';
-                opt.textContent = `y${p}${title}${st}`;
-                grp.appendChild(opt);
-            }
-            sel.appendChild(grp);
-        }
-        const otherGrp = document.createElement('optgroup');
-        otherGrp.label = 'All Pattern Slots';
-        for (let p = 0; p < 64; p++) {
-            if (definedSet.has(p)) continue;
+        for (const p of Array.from(laneSet).sort((a, b) => a - b)) {
+            const pat = liveSeqState.patterns.get(p);
             const opt = document.createElement('option');
             opt.value = String(p);
-            opt.textContent = `y${p}`;
-            otherGrp.appendChild(opt);
+            const title = pat && pat.title ? ` \u00B7 ${pat.title}` : '';
+            const st = pat && pat.steps > 0 ? ` (${pat.steps}st)` : '';
+            opt.textContent = `y${p}${title}${st}`;
+            sel.appendChild(opt);
         }
-        if (otherGrp.children.length > 0) sel.appendChild(otherGrp);
         sel.value = prevVal;
     });
     updateSceneEditorLaneButtons();
@@ -15296,8 +15298,9 @@ function openSceneEditor(sceneId) {
         if (nextSel) {
             if (n === 0) nextSel.value = 'loop';
             else if (nextSel.value === 'loop') {
-                const nextSlot = (sceneEditorState.sceneId + 1) < 64 ? String(sceneEditorState.sceneId + 1) : '-1';
-                nextSel.value = nextSlot;
+                const definedIds = Array.from(liveSeqState.scenes.keys()).sort((a, b) => a - b);
+                const nextDefined = definedIds.find(id => id > sceneEditorState.sceneId);
+                nextSel.value = (nextDefined !== undefined) ? String(nextDefined) : '-1';
             }
         }
     });
