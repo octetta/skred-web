@@ -1071,6 +1071,16 @@ body {
     color: var(--color-info);
 }
 
+.log-entry.kind-warn .log-entry-msg,
+.warn {
+    color: #d97706;
+}
+
+.log-entry.kind-debug .log-entry-msg {
+    color: var(--color-dim);
+    opacity: 0.85;
+}
+
 .log-entry.kind-error .log-entry-msg {
     color: var(--color-error);
 }
@@ -1527,6 +1537,16 @@ body {
 
 .log-entry.kind-info .log-entry-msg {
     color: var(--color-info);
+}
+
+.log-entry.kind-warn .log-entry-msg,
+.warn {
+    color: #d97706;
+}
+
+.log-entry.kind-debug .log-entry-msg {
+    color: var(--color-dim);
+    opacity: 0.85;
 }
 
 .log-entry.kind-error .log-entry-msg {
@@ -3913,9 +3933,11 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 </div>
                 <div id="log-filters" class="log-filters">
                     <button type="button" class="wave-cat-btn active" data-log-filter="all">All</button>
-                    <button type="button" class="wave-cat-btn" data-log-filter="engine">Engine</button>
-                    <button type="button" class="wave-cat-btn" data-log-filter="system">System</button>
+                    <button type="button" class="wave-cat-btn" data-log-filter="engine">Info</button>
+                    <button type="button" class="wave-cat-btn" data-log-filter="warn">Warn</button>
                     <button type="button" class="wave-cat-btn" data-log-filter="error">Errors</button>
+                    <button type="button" class="wave-cat-btn" data-log-filter="debug">Debug</button>
+                    <button type="button" class="wave-cat-btn" data-log-filter="system">UI</button>
                 </div>
                 <div id="log-body" class="log-body"></div>
             </div>
@@ -4514,7 +4536,11 @@ function setLogPanelOpen(open) {
 function recordLogEntry(text, className, shownInRepl) {
     const clean = stripAnsiCodes(text).replace(/\r\n/g, '\n').trimEnd();
     if (!clean) return;
-    const kind = className === 'error' ? 'error' : (className === 'info' ? 'engine' : 'system');
+    let kind = 'system';
+    if (className === 'error') kind = 'error';
+    else if (className === 'warn') kind = 'warn';
+    else if (className === 'debug') kind = 'debug';
+    else if (className === 'info') kind = 'engine';
     logPanelState.entries.push({ ts: formatLogClock(), kind, text: clean });
     if (logPanelState.entries.length > 500) {
         logPanelState.entries.splice(0, logPanelState.entries.length - 500);
@@ -4527,6 +4553,39 @@ function recordLogEntry(text, className, shownInRepl) {
         renderLogPanel();
     } else {
         updateLogToggleBadge();
+    }
+}
+
+// Route structured sk3 output lines (SKRED_OUT_RESULT/INFO/WARN/ERROR/DEBUG)
+function handleEngineLogLines(lines) {
+    if (!Array.isArray(lines)) return;
+    for (const item of lines) {
+        if (!item || typeof item.text !== 'string') continue;
+        const text = item.text;
+        const cls = item.cls | 0;
+        if (typeof aiCaptureLog === "function") aiCaptureLog(text);
+        if (cls === 0) {
+            // SKRED_OUT_RESULT: explicit user-requested query/help/print -> straight to REPL
+            printToTerminalDirect(text, 'info');
+        } else if (cls === 1) {
+            // SKRED_OUT_INFO: lifecycle/status -> Log window (and REPL if Echo is enabled)
+            const echo = !!logPanelState.echoToRepl;
+            recordLogEntry(text, 'info', echo);
+            if (echo) printToTerminalDirect(text, 'info');
+        } else if (cls === 2) {
+            // SKRED_OUT_WARN: warning -> both REPL and Log window
+            recordLogEntry(text, 'warn', true);
+            printToTerminalDirect(text, 'warn');
+        } else if (cls === 3) {
+            // SKRED_OUT_ERROR: error -> both REPL and Log window
+            recordLogEntry(text, 'error', true);
+            printToTerminalDirect(text, 'error');
+        } else if (cls === 4) {
+            // SKRED_OUT_DEBUG: trace/verbose -> Log window only
+            recordLogEntry(text, 'debug', false);
+        } else {
+            printToTerminalDirect(text, 'info');
+        }
     }
 }
 
@@ -4947,6 +5006,8 @@ async function initAudioWorklet() {
                 if (typeof resolvePendingWorkletRead === "function") {
                     resolvePendingWorkletRead(data);
                 }
+            } else if (data.type === "log_lines" && Array.isArray(data.lines)) {
+                handleEngineLogLines(data.lines);
             } else if (data.type === "log") {
                 if (data.text) {
                     printToTerminal(data.text, 'info');

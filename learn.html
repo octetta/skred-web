@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Learn sk3 &amp; Skode — Interactive Guide</title>
-  <link rel="icon" type="image/png" sizes="64x64" href="osko.png?v=6.1.18">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.1.18">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=6.1.18">
-  <link rel="shortcut icon" href="favicon.ico?v=6.1.18">
+  <link rel="icon" type="image/png" sizes="64x64" href="osko.png?v=6.1.19">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.1.19">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=6.1.19">
+  <link rel="shortcut icon" href="favicon.ico?v=6.1.19">
 
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -558,8 +558,8 @@
 
 <header class="top-bar">
   <span class="brand">
-    <img src="osko.png?v=6.1.18" alt="Osko">
-    <span>Learn sk3 &amp; Skode (<span class="skred-version">6.1.18</span>)</span>
+    <img src="osko.png?v=6.1.19" alt="Osko">
+    <span>Learn sk3 &amp; Skode (<span class="skred-version">6.1.19</span>)</span>
   </span>
   <div class="mini-scope-wrap" title="Live master output oscilloscope">
     <canvas id="mini-scope" width="296" height="56"></canvas>
@@ -620,11 +620,11 @@
 
     <!-- CHAPTER 2 -->
     <h2 id="sec-2">2. Waveforms &amp; Built-In Banks</h2>
-    <p><code>sk3</code> ships with PolyBLEP classic oscillators, vintage DW8000 (<code>w15..30</code>) and ESQ-1 (<code>w31..46</code>) wavetables, drum banks (<code>w50+</code>), live stereo audio inputs (<code>w7</code>/<code>w8</code>), and modular utility sources (<code>w9..w14</code>).</p>
+    <p><code>sk3</code> ships with PolyBLEP classic oscillators, vintage Korg DW-8000 (<code>w15..w46</code>) and Ensoniq ESQ-1 (<code>w50..w81</code>) wavetables, a built-in 808/percussion one-shot drum bank (<code>w82..w99</code>), live stereo audio inputs (<code>w7</code>/<code>w8</code>), and modular utility sources (<code>w9..w14</code>).</p>
 
     <table>
       <thead>
-        <tr><th>Constant / ID</th><th>Waveform</th><th>Character</th></tr>
+        <tr><th>Constant / ID</th><th>Waveform / Bank</th><th>Character</th></tr>
       </thead>
       <tbody>
         <tr><td><code>SIN</code> (<code>w0</code>)</td><td>Sine</td><td>Pure fundamental (sub bass, bells, FM)</td></tr>
@@ -633,26 +633,40 @@
         <tr><td><code>SAW_UP</code> (<code>w3</code>)</td><td>Sawtooth up</td><td>Bright inverted saw</td></tr>
         <tr><td><code>TRI</code> (<code>w4</code>)</td><td>Triangle</td><td>Soft, flute-like, warm sub</td></tr>
         <tr><td><code>NOISE</code> (<code>w5</code>/<code>w6</code>)</td><td>LFSR / White Noise</td><td>Percussion, hi-hats, wind</td></tr>
-        <tr><td><code>w15..w47</code></td><td>DW8000 / ESQ-1 / Cosine</td><td>Classic 80s digital single-cycle waves</td></tr>
         <tr><td><code>w7</code> / <code>w8</code></td><td>Live Audio In L / R</td><td>Process microphone or audio interface through voice filters &amp; FX</td></tr>
+        <tr><td><code>w9..w14</code></td><td>Utility Sources</td><td>Silence, unity, impulse, metro, delay-tap, control</td></tr>
+        <tr><td><code>w15..w49</code></td><td>DW-8000 / Cosine</td><td>Classic 80s Korg DW-8000 digital single-cycle waves (<code>w15..w46</code>) + cosine/centered</td></tr>
+        <tr><td><code>w50..w81</code></td><td>Ensoniq ESQ-1</td><td>32 vintage Ensoniq ESQ-1 single-cycle wavetables</td></tr>
+        <tr><td><code>w82..w99</code></td><td>Built-In Drum Bank</td><td>18 procedural 808/percussion one-shots: <code>w82</code> kick, <code>w83</code> snare, <code>w84</code> chh, <code>w85</code> ohh, <code>w86</code> clap, <code>w87</code> rim, <code>w88..93</code> toms, <code>w94</code> crash, <code>w95</code> cymbal, <code>w96</code> cowbell, <code>w97</code> clave, <code>w98</code> maracas, <code>w99</code> trigger</td></tr>
         <tr><td><code>w300+</code></td><td>User Slots</td><td>Loaded <code>.wav</code>/<code>.mp3</code>/<code>.flac</code> files or live RAM recordings</td></tr>
       </tbody>
     </table>
 
-    <p>Start a sustaining tone on <code>v0</code>, then drag the slider below and watch the waves morph on the top-bar oscilloscope:</p>
+    <p>Start a sustaining tone on <code>v0</code>, then drag the slider below across PolyBLEP, DW-8000, and ESQ-1 waves (<code>w0..w81</code>) and watch the waveform morph on the top-bar oscilloscope:</p>
 
     <div class="code-cell" data-label="Start sustaining tone on v0">
       <textarea spellcheck="false" rows="1">v0 w2 n48 a-10 env AMP 0.01 0.1 1 0.2 vel 1</textarea>
     </div>
 
     <div class="slider-card" data-fmt="v0 w${val}">
-      <strong>Waveform (w0..w47)</strong>
-      <input type="range" min="0" max="47" step="1" value="2">
+      <strong>Waveform (w0..w81)</strong>
+      <input type="range" min="0" max="81" step="1" value="2">
       <span class="slider-cmd">v0 w2</span>
     </div>
 
     <div class="code-cell" data-label="Release v0">
       <textarea spellcheck="false" rows="1">v0 vel 0</textarea>
+    </div>
+
+    <h3>Instant Built-In Drums (<code>w82..w99</code>)</h3>
+    <p>Slots <code>w82..w99</code> are ready-to-play one-shot percussion samples &mdash; no external WAV files needed. Trigger a quick 808 phrase using <code>w82</code> (kick), <code>w83</code> (snare), <code>w84</code> (closed hat), <code>w86</code> (clap), and <code>w96</code> (cowbell):</p>
+
+    <div class="code-cell" data-label="Audition built-in drum bank (w82..w99)">
+      <textarea spellcheck="false" rows="5">v1 w82 a-4 t 0 0 1 0 l1
+[v2 w84 a-8 t 0 0 1 0 l1] +0.18
+[v3 w83 a-4 t 0 0 1 0 l1] +0.36
+[v4 w86 a-5 t 0 0 1 0 l1] +0.54
+[v5 w96 a-7 t 0 0 1 0 l1] +0.72</textarea>
     </div>
 
     <!-- CHAPTER 3 -->
@@ -880,8 +894,8 @@ V=54272:POKE V+24,15:POKE V+5,8:POKE V+6,0:POKE V,214:POKE V+1,28:POKE V+4,17</c
 
 <script>
 (() => {
-  const WORKLET_URL = 'skred_worklet_processor.js?v=6.1.18';
-  const WASM_URL = 'skred_worklet_engine.wasm?v=6.1.18';
+  const WORKLET_URL = 'skred_worklet_processor.js?v=6.1.19';
+  const WASM_URL = 'skred_worklet_engine.wasm?v=6.1.19';
 
   function setSkredVersion(version) {
     if (!version) return;
@@ -1096,6 +1110,20 @@ V=54272:POKE V+24,15:POKE V+5,8:POKE V+6,0:POKE V,214:POKE V+1,28:POKE V+4,17</c
                 clearTimeout(timeout);
                 if (data.version) setSkredVersion(data.version);
                 resolve();
+              } else if (data.type === 'log_lines' && Array.isArray(data.lines)) {
+                if (activeOutputArea) {
+                  for (const item of data.lines) {
+                    if (!item || typeof item.text !== 'string') continue;
+                    const clean = item.text.trimEnd();
+                    if (!clean) continue;
+                    const prev = activeOutputArea.textContent;
+                    activeOutputArea.textContent = prev ? (prev + '\n' + clean) : clean;
+                    activeOutputArea.classList.add('active');
+                    if ((item.cls | 0) === 3 || /ERR|NO_MATCHING|not schedulable/i.test(clean)) {
+                      activeOutputArea.classList.add('has-error');
+                    }
+                  }
+                }
               } else if (data.type === 'log' && data.text) {
                 if (activeOutputArea) {
                   const clean = data.text.trimEnd();
