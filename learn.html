@@ -3,788 +3,792 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>skode learning playground</title>
-  <link rel="icon" type="image/png" sizes="64x64" href="osko.png?v=3.1.0">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.1.0">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3.1.0">
-  <link rel="shortcut icon" href="favicon.ico?v=3.1.0">
-  
-  <script src="coi-serviceworker.min.js"></script>
+  <title>Learn sk3 &amp; Skode — Interactive Guide</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="osko.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+  <link rel="shortcut icon" href="favicon.ico">
 
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
 
   <style>
-    /* This ensures the boxes don't grow larger than 100% width */
-    *, *:before, *:after { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     :root {
-      --bg: #ffffff;
-      --fg: #1a1a1a;
-      --border: #000000;
-      --gutter-bg: #f8f8f8;
-      --code-bg: #000000;
-      --code-fg: #f1f1f1;
-      --output-bg: #0a0a0a;
-      --output-fg: #00ff00;
-      --accent: #2563eb;
-      --radius: 2px;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --fg: #0f172a;
+      --dim: #475569;
+      --border: #cbd5e1;
+      --code-bg: #0b1120;
+      --code-fg: #e2e8f0;
+      --gutter-bg: #111827;
+      --output-bg: #020617;
+      --output-fg: #34d399;
+      --accent: #0d7a6f;
+      --accent-soft: rgba(13, 122, 111, 0.10);
+      --info: #0284c7;
+      --warn: #b45309;
+      --err: #dc2626;
+      --radius: 8px;
+      --mono: ui-monospace, "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body.dark-mode {
-      --bg: #0c0c0c;
-      --fg: #e4e4e7;
-      --border: #27272a;
-      --gutter-bg: #18181b;
-      --code-bg: #000000;
-      --code-fg: #f1f1f1;
-      --output-bg: #000000;
+      --bg: #090d16;
+      --surface: #111827;
+      --fg: #e5e7eb;
+      --dim: #94a3b8;
+      --border: #263244;
+      --code-bg: #050811;
+      --code-fg: #f1f5f9;
+      --gutter-bg: #0c1322;
+      --output-bg: #02040a;
       --output-fg: #4ade80;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.12);
+      --info: #38bdf8;
+      --warn: #f59e0b;
+      --err: #f87171;
     }
 
     body {
-      font-family: "SF Mono", "Fira Code", monospace;
-      background-color: var(--bg);
+      margin: 0;
+      background: var(--bg);
       color: var(--fg);
-      margin: 0; padding: 0; line-height: 1.4;
+      font-family: var(--sans);
+      line-height: 1.6;
     }
 
     .top-bar {
-      position: sticky; top: 0;
-      background: var(--bg);
-      border-bottom: 2px solid var(--border);
-      padding: 8px 20px;
-      display: flex; align-items: center; gap: 12px;
+      position: sticky;
+      top: 0;
       z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .top-bar h1 { margin: 0; font-size: 0.8rem; font-weight: 900; text-transform: uppercase; margin-right: auto; }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: auto;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand img {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #64748b;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .status-dot.active {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
 
     .nav-btn {
-      background: var(--bg); color: var(--fg);
+      background: var(--bg);
+      color: var(--fg);
       border: 1px solid var(--border);
-      padding: 4px 10px; border-radius: var(--radius);
-      font-size: 0.7rem; font-weight: 700; cursor: pointer;
-      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
 
-    .nav-btn:hover { background: var(--fg); color: var(--bg); }
-    #btn-start { background: var(--border); color: var(--bg); }
+    .nav-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
 
-    .notebook { max-width: 900px; margin: 20px auto; padding: 0 20px; }
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
 
-    .text-cell { padding: 15px 0; width: 100%; }
-    .text-cell h2 { font-size: 1.1rem; border-bottom: 2px solid var(--border); padding-bottom: 4px; margin-top: 2em; text-transform: uppercase; }
-    .text-cell p { font-family: system-ui, sans-serif; font-size: 1rem; color: var(--fg); opacity: 0.85; }
+    #btn-start {
+      background: var(--accent);
+      color: #031510;
+      border-color: var(--accent);
+    }
 
-    .mermaid-container {
-      margin: 20px 0; padding: 20px;
+    #btn-quiet {
+      border-color: var(--err);
+      color: var(--err);
+    }
+
+    .vol-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--dim);
+    }
+
+    .vol-wrap input[type="range"] {
+      width: 84px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .page-layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 64px;
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 62px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      background: #fff;
+      border-radius: var(--radius);
+      padding: 12px;
+      font-size: 0.82rem;
+    }
+
+    .toc-title {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--dim);
+      margin: 0 0 8px;
+    }
+
+    .toc a {
+      display: block;
+      padding: 4px 6px;
+      border-radius: 5px;
+      color: var(--dim);
+      text-decoration: none;
+      line-height: 1.35;
+    }
+
+    .toc a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .notebook {
+      min-width: 0;
+    }
+
+    .text-cell h1 {
+      font-size: 1.9rem;
+      line-height: 1.2;
+      margin: 0 0 12px;
+    }
+
+    .text-cell h2 {
+      font-size: 1.3rem;
+      margin: 2.2rem 0 0.75rem;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 64px;
+    }
+
+    .text-cell h3 {
+      font-size: 1.02rem;
+      margin: 1.4rem 0 0.45rem;
+      color: var(--accent);
+    }
+
+    .text-cell p, .text-cell li {
+      color: var(--fg);
+    }
+
+    .text-cell a {
+      color: var(--info);
+    }
+
+    .text-cell code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: var(--accent-soft);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .text-cell pre code {
+      display: block;
+      padding: 12px 14px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      overflow-x: auto;
       border-radius: var(--radius);
     }
-    body.dark-mode .mermaid-container { filter: invert(0.92) hue-rotate(180deg); }
+
+    .text-cell table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 0.9rem;
+    }
+
+    .text-cell th, .text-cell td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+    }
+
+    .text-cell th {
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      vertical-align: middle;
+    }
+
+    .badge-rt {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+    }
+
+    .badge-hyb {
+      color: var(--warn);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .badge-imm {
+      color: var(--dim);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
 
     .code-cell {
-      display: flex; width: 100%;
-      border: 2px solid var(--border);
-      border-radius: var(--radius); 
-      overflow: hidden; 
+      display: flex;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
       background: var(--code-bg);
-      margin: 10px 0 30px 0;
+      margin: 10px 0 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 
     .gutter {
-      flex-shrink: 0; width: 45px; background: var(--gutter-bg);
-      border-right: 2px solid var(--border);
-      display: flex; justify-content: center; padding-top: 10px;
+      flex: 0 0 46px;
+      background: var(--gutter-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 10px;
+      gap: 6px;
     }
 
-    .run-btn { background: transparent; border: none; color: var(--accent); cursor: pointer; }
-    .run-btn svg { width: 18px; height: 18px; fill: currentColor; }
+    .run-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-    .editor-area { flex-grow: 1; display: flex; flex-direction: column; min-width: 0; }
+    .run-btn:hover {
+      background: var(--accent);
+      color: #031510;
+    }
 
-    textarea {
-      width: 100%; min-height: 40px; background: transparent;
-      color: var(--code-fg); border: none; padding: 16px;
-      font-family: inherit; font-size: 14px; outline: none; resize: vertical;
+    .run-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    .editor-area {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .code-cell textarea {
+      width: 100%;
+      background: transparent;
+      color: var(--code-fg);
+      border: none;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.5;
+      outline: none;
+      resize: vertical;
       display: block;
     }
 
     .output-area {
-      background: var(--output-bg); color: var(--output-fg);
-      font-family: inherit; font-size: 12px; padding: 0 16px;
-      white-space: pre-wrap; border-top: 1px solid var(--border);
+      background: var(--output-bg);
+      color: var(--output-fg);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      border-top: 1px solid #1e293b;
       display: none;
     }
-    .output-area.active { padding: 12px 16px; display: block; }
 
-    .status-dot { width: 8px; height: 8px; border: 1px solid var(--border); background: #555; }
-    .status-dot.active { background: #00ff00; }
-
-    /* Custom Industrial Slider */
-    .skred-slider-container {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 0.7rem;
-        font-weight: 700;
+    .output-area.active {
+      padding: 10px 14px;
+      display: block;
     }
 
-    input[type="range"].skred-slider {
-        -webkit-appearance: none;
-        appearance: none;
-        background: transparent;
-        cursor: pointer;
-        width: var(--w, 120px);
+    .slider-card {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 14px;
+      margin: 8px 0 14px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
     }
 
-    /* The Track */
-    input[type="range"].skred-slider::-webkit-slider-runnable-track {
-        background: var(--border);
-        height: 2px;
+    .slider-card strong {
+      min-width: 130px;
     }
 
-    /* The Thumb (The "handle") */
-    input[type="range"].skred-slider::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        height: 12px;
-        width: 8px;
-        background: var(--bg);
-        border: 2px solid var(--border);
-        border-radius: var(--radius);
-        margin-top: -5px; /* Centers thumb on track */
+    .slider-card input[type="range"] {
+      flex: 1 1 200px;
+      accent-color: var(--accent);
+      cursor: pointer;
     }
 
-    /* Dark mode adjustment for the thumb */
-    body.dark-mode input[type="range"].skred-slider::-webkit-slider-thumb {
-        background: var(--fg);
+    .slider-val {
+      min-width: 56px;
+      text-align: right;
+      color: var(--accent);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
 
+    .adsr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 12px 0 18px;
+    }
+
+    .callout {
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 12px 0 18px;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 820px) {
+      .page-layout {
+        grid-template-columns: 1fr;
+      }
+      .toc {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .toc-title {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 
-<body>
+<body class="dark-mode">
 
 <div class="top-bar">
-  <h1>learn skode & skred (<span class="skred-version">...</span>)</h1>
-  <div id="status-indicator" class="status-dot"></div>
-  <button id="btn-start" class="nav-btn">Start</button>
+  <span class="brand">
+    <img src="osko.png" alt="Osko">
+    <span>Learn sk3 &amp; Skode (<span class="skred-version">6.1</span>)</span>
+  </span>
+  <div id="status-indicator" class="status-dot" title="Audio engine status"></div>
+  <button id="btn-start" class="nav-btn">Start Audio</button>
   <button id="btn-stop" class="nav-btn" disabled>Stop</button>
-  <button id="btn-quiet" class="nav-btn">Quiet</button>
-  <button id="theme-toggle" class="nav-btn">Theme</button>
-  <button id="btn-repl" class="nav-btn">REPL</button>
-  <button id="btn-ksynth" class="nav-btn">ksynth</button>
-  <div class="skred-slider-container">
-    <span>VOLUME</span>
-    <input type="range" class="skred-slider" min="-40" max="0" step=".25", value="-20"
-      oninput="handleSlider(this, 'V${val}')">
-  </div>
-  </div>
+  <button id="btn-quiet" class="nav-btn" title="Silence all voices and stop patterns">Quiet</button>
+  <button id="theme-toggle" class="nav-btn">Light / Dark</button>
+  <button id="btn-repl" class="nav-btn">Open Web Studio</button>
+  <span class="vol-wrap">
+    <span>VOL</span>
+    <input type="range" min="-36" max="0" step="0.5" value="-6" oninput="handleSlider(this, 'V${val}')">
+  </span>
+</div>
 
-<div id="notebook-container" class="notebook"></div>
+<div class="page-layout">
+  <nav id="toc" class="toc" aria-label="Chapters">
+    <div class="toc-title">Chapters</div>
+  </nav>
+  <main id="notebook-container" class="notebook"></main>
+</div>
 
-<!-- BELOW IS THE MARKDOWN CONTENT TO EDIT -->
+<!-- ==================== TUTORIAL CONTENT ==================== -->
 
 <template data-type="markdown">
+# Learn `sk3` &amp; Skode
 
-# &#129306; &#9995; + `skode` + `skred` = &#128153; &#128264;
+`sk3` is an open-source, MIT-licensed C99 polyphonic synthesizer, live sampler, and modular sequencer that runs on Linux, macOS, Windows, and right here in your browser via WebAssembly AudioWorklet ([github.com/octetta/sk3](https://github.com/octetta/sk3)).
 
-## What is this?
+**Skode** is the livecoding notation that drives `sk3`. Every code box on this page is **editable and live** — click **&#9654;** on any cell and audio boots automatically. If a sound gets too loud or hangs, click **Quiet** in the top bar anytime.
 
-`skred` is an open-source, MIT-licensed sound engine that works on Linux, macOS,
-MSWindows, and WASM. I'm in the middle of a refactor so it's living in-between
-two different repos at the moment. You've landed on the [latest repo](https://github.com/octetta/pulp).
+<div class="callout">
+<strong>Two styles, one language:</strong> You can write Skode in <strong>readable words + named constants</strong> (<code>voice 0 wave SAW note 60 cut 1200</code>) or <strong>terse livecoding shorthand</strong> (<code>v0 w2 n60 k1200</code>) — they compile to the exact same engine instructions and can be freely mixed.
+</div>
 
-`skode` is the short-hand notation that tells `skred` how to make sounds
-and how to change a sound's character over time.
-
-I showed off a little bit of this tooling in a lighting talk at the
-[skode talk](https://youtu.be/SnJ0osgiqWM?si=O9Uv9lHX0F8fOeFm)
-[2026 ElixirConf EU](https://www.elixirconf.eu/)
-in Malaga Spain... watch for Elixir and Nerves and AtomVM stuff related to this in
-the future.
-
-I'll be talking about both these pieces and a bit more at the
-[2026 ADC conference](https://audio.dev/adc-japan-26/)
-in Tokyo. I hope I don't embarrass myself.
-
-## Why am I doing it this way?
-
-For years, I've wanted a simple way to play with sounds, both musical, and experimental.
-
-I'm highly influenced by the PC sound hardware and analog/digital synthesizers I played
-with during 80's and that will show up throughout this document. After you play with
-this learning thing for a while, check out the silly Atari 800 / C64 theme inspired
-REPL for `skred` [here](https://octetta.github.io/pulp/doc).
-
-Anyway, to achieve this, I wanted a notation that is low-ceremony, meaning it's simple
-to type and doesn't require much thinking once you remember a few symbols that do what
-you want.
-
-Rationalizing my position, how do you think about these notations from different
-domains?
-
-- Music notation like &#x2669;, &#x266a;, and &#9839;
-
-- Math symbols, like &radic;, &sum;, and &int;
-
-- Chemical element symbols like, Hg, H<sub>2</sub>O, and, Pb
-
-- Abbreviations like `ls` or `cat` or `grep` used at a command prompt
-
-- LOL and WTF...
-
-These things look weird until they don't, and in my opinion their tersness
-frees up mental space so you think more about what you want to do rather
-than how to spell something or the finger gymnastics to enter it.
-
-From proclivity and laziness, I limit `skode` to ASCII and have simple rules
-to about how characters are used to easily classify things in my parsing code.
-
-Something we'll visit later is how to concisely to send `skode` from a variety of tools
-and languages, but it's worth mentioning that this HTML page uses the exact same notation
-internally.
-
-*A quick acknowledgement : `skode` and `skred` are HIGHLY influenced by the
-[AMY](https://github.com/shorepine/amy)
-project, but implemented independently over the past few years, reflecting my own
-(questionable!?) goals... thanks to Brian and dAN for the inpiration and openess and
-kindness. I also might not have done any of this without the
-[miniaudio](https://miniaud.io)
-project being available. Thanks mackron*
-
-I'll talk about the `skred` sound engine in some detail later in this document, but let's
-get you thinking about sound differently by trying a few simple things with `skode`.
-
+*Acknowledgements: `sk3` and Skode were inspired by [AMY](https://github.com/shorepine/amy) (thanks Brian &amp; dAN for the inspiration and openness) and rely on [miniaudio](https://miniaud.io) (thanks mackron).*
 </template>
 
 <template data-type="markdown">
+## 1. First Sound: Voice, Wave, Pitch &amp; Velocity
 
-## Let's make a sound!
+Think of `sk3` as a chorus of independent synthesizer voices (`v0`, `v1`, `v2`, ...). You point at a voice, shape it, and trigger it with velocity (`vel 1` / `l1`).
 
-Enough excuses, you've made it this far.. let's have fun.
-
-First off, press the START button on the top of the page to get `skred` running.
-
-This may ask your permission to record audio, which allows `skred` to record
-audio (under your control) for use in sound samples. If you stick around long enough,
-we'll learn about that later.
-
-*If at any point the sound is unpleasant or unwanted, you can stop it with the
-STOP button, which totally stops `skred` running, or by QUIET, which sends
-a `skode` command to return `skred` to its initial quiet state, essentially
-zero-ing out anything that was setup in making sound(s).*
-
-Assuming you see a green square next to the START button, click the play button next to
-the `skode` block below:
-
+Click **&#9654;** below to play a gentle sine chime, then try changing `note 60` (Middle C) to `note 67` (G4), or `wave SIN` to `wave SAW`:
 </template>
 
 <template data-type="code">
-v0 w0 a0 f440 t 0 1 0 0 l1
+voice 0 wave SIN note 60 amp -6 env 0.01 0.6 0 0.1 vel 1
 </template>
 
 <template data-type="markdown">
-Throughout this page, you can edit the `skode` text within a block, then press the
-play button to hear the change.
-
-Try these changes...
-
-- Change `f440` to `f880`... you'll hear the same kind of tone but one octave higher.
-
-- Try other numbers with `f`... my ears don't easily hear things below `f220` without amplification, but your ears may be better!
-
-- Try changing the number to the right of the `t` from `0` to `.1` ... I promise I'll explain what this is later...
-
-- Now let's use the `f220` and fix it so even I can hear it by changing the `a0` to `a20`...
-
-- Finally, change two things, `w0` to `w1` and `a20` to `a0`...
-
-How was that?
-
-- Does any of this make sense?
-
-- Was it easy?
-
-- Want to learn more?
-
-#### *Teaser*
-
-*Don't be overwhelmed by this... I'll eventually explain it all!*
-</template>
-<template data-type="code">
-S100
-=1,45
-v0 a0 n69 t.01 .4 0 0 N0,0 >1 p-.25 w16 G1 H1
-v1 w15 g.15 p.25
-[v0 ~0 n69l1 ~.25 n$1l2 ~.5 l2 ~.25 l3 ~.25 n60l2 ~.25 n$0l2] e>0
-=0,69
-=1,57
-[e!0] R2 2
-</template>
-
-<template data-type="markdown">
-## Explaining what we entered...
-
-I'll break down the original `skode` block **`v0 w0 a0 f440 l1`**
-
-### v means *voice*
-
-Think of this like a single voice among a chorus of people.
-
-`skred` can have many voices depending on how it's setup, but in this learning tool,
-it has a chorus of 16 voices, each awaiting your instructions.
-
-**`v0`** says make *voice 0* the one we are changing some characteristic of.
-
-### w means *waveform*
-
-Waveforms define the character of a voice depending on the sequence of numbers
-being played.
-
-**`w0`** says whatever voice we're pointed at, let it use waveform "0"
-
-What is waveform "0" you ask?
-
-**`w0`** is a sine wave. Is looks the letter S lying down on it's side.
-
-You heard it by playing with it above, and some describe a human whistling as
-a source of sine waves. `skred` uses the `sin()` function, instead of a person.
-
-Sine waves are considered to be a pure fundamental sound, "with no flavor", which sounds
-rude, so I say it's beautiful and peaceful.
-
-You may want to use it for the sustaining portion of bells, or organs, if that's your
-goal.
-
-You also heard **`w1`** which is a square wave.
-
-A square wave looks "binary", either all positive or all negative.
-
-Square waves are harsher in character than sine waves, perhaps sounding like a clarinet,
-or other reed-type instruments, no offence to reed instrument players, unless you like
-being harsh.
-
-Smart math people say if you add up all the odd frequency sine waves and adjust the
-intensities in a particular way, you wind up with a square wave. I trust them.
-
-I'll talk the other built-in waveforms later, but for now know that there
-are 26 available when you start `skred`.
-
-### a means *amplitude*
-
-Perhaps intuitively, amplitude is how loud a voice is. Maybe less intuitive is that
-in `skode` at least, the number used is expressed as decibels, or dB.
-
-Without explaining things I really only partly understand, 0dB as we used above via **`a0`**,
-means "normal" loudness, such that when there are more than one voice playing, we don't
-over-drive the speaker (it's still possible to over-drive the speaker though, which is
-dangerous and fun and edge-ey and artistic, right?).
-
-In `skode` 10dB via **`a10`** is twice as loud as **`a0`**, and **`a-10`** is half as loud as **`a0`**.
-
-### f means *frequency*
-
-Frequency is how we specify the pitch of a sound.
-
-Low numbers are like rumbles, and high numbers are like whistles.
-
-`skode` uses units of Hertz (Hz), which my old math books intuitively called
-"cycles-per-second", no disrespect to Mr. Hertz.
-
-So, **`f440`** means 440 cycles-per-second, which smart music people call "concert A".
-
-On an 88-key piano, 440 sits somewhere right of the middle of the keyboard (on the
-right of of middle-C, if you took piano lessons).
-
-While I still think of middle-C a lot due to those old piano lessons, its frequency
-is 261.626 Hz, which is a lot harder to type than 440.
-
-There's another way `skode` uses to specify frequency, but you'll have to wait for
-that in a later section (hint: MIDI).
-
-### t means *time based amplitude envelope*
-
-*WARNING, I'm rambling on here and need to come up with a more articulate way
-of describing this... suggestions are appreciated.*
-
-The things we've shown before are important and interesting of course, but sound
-and music instruments are even more interesting when they change over time.
-
-The word "envelope" is used, perhaps because it's something that wraps around a
-sound to change it. The kind of envelope used in `skred` is called an ADSR
-envelope, corresponding to the 4 numbers following the **`t`**...
-
-Those pieces are:
-
-- *ATTACK* - time in seconds when the envelope is started going from quiet to the amplitude specified in the voice
-
-- *DECAY* - time in seconds from the voice's amplitude (**`a`**) value to the SUSTAIN value
-
-- *SUSTAIN* - adjustment of the amplitude between DECAY and RELEASE... specified as a 1 or a fraction of voice's amplitude
-
-- *RELEASE* - time in seconds between when the envelope is told to stop going from SUSTAIN to quiet
-
-</template>
-
-<template data-type="markdown">
-**A prototypical ADSR envelope.**
-
-Notice the four distinct parts... upon *start*,
-the first slope up from quiet is the **ATTACK** time portion, then it slopes down for
-the **DECAY**
-time to the **SUSTAIN** level, then upon *stop*, it slopes down for the **RELEASE**
-time to quiet:
-</template>
-<template data-type="adsr" data-a="0.5" data-d="0.5" data-s="0.5" data-r="1.2"></template>
-
-<template data-type="markdown">
-If you leave ATTACK, SUSTAIN, and RELEASE at zero, the envelope starts instantly,
-and plays for DECAY seconds, fading to quiet:
-</template>
-<template data-type="adsr" data-a="0" data-d="0.5" data-s="0" data-r="0"></template>
-
-<template data-type="markdown">
-The default envelope (**`t 0 0 1 0`**) simply starts immediately upon start, has
-SUSTAIN of the full amplitude value, and plays until stopped".
-</template>
-<template data-type="adsr" data-a="0" data-d="0" data-s="1" data-r="0"></template>
-
-<template data-type="markdown">
-#### l (lower-case 'ell') means *start* or *stop* the amplitude envelope
-
-Non-intuitively, the *ell* means *veLocity*.
-
-If the value following the **`l`** is greater than 0, it starts the
-envelope. It uses the number following it with the voice's amplitude to enable
-emphasis or de-emphasis.
-
-This is useful when we connect `skode` up to a MIDI keyboard,
-which is a later topic.
-
-If the envelope has a SUSTAIN value, the voice will continue playing until **`l0`** is
-sent, which causes the envelope to use the RELEASE time.
-
-It's easier to play with this to learn it than it is to talk about, so change the values
-following **`t`** in these blocks to mess with things. The first block sets up the voice
-and ADSR, then starts the envelope. The second block stops the envelope.
+Here is the exact same command in terse livecoding shorthand (`v` voice, `w` wave, `n` MIDI note, `a` amplitude in dB, `t` ADSR envelope, `l` velocity/gate):
 </template>
 
 <template data-type="code">
-S100 v0 w1 a5 f110 w16 t.5 .25 .5 .75 l1
+v0 w0 n60 a-6 t .01 .6 0 .1 l1
+</template>
+
+<template data-type="markdown">
+- **Pitch:** Use **`note 60`** (`n60`) for MIDI notes (60 = C4, 69 = A4), or **`freq 440`** (`f440`) for exact frequency in Hz.
+- **Amplitude:** **`amp -6`** (`a-6`) is in decibels (0 dB = unity, -6 dB = half amplitude, -12 dB = quarter).
+- **Gate / Velocity:** **`vel 1`** (`l1`) triggers the voice; **`vel 0`** (`l0`) releases a sustaining voice.
+</template>
+
+<template data-type="markdown">
+## 2. Waveforms &amp; Built-In Banks
+
+`sk3` ships with PolyBLEP classic oscillators, vintage DW8000 (`w15..30`) and ESQ-1 (`w31..46`) wavetables, drum banks (`w50+`), live stereo audio inputs (`w7`/`w8`), and modular utility sources (`w9..w14`).
+
+| Constant / ID | Waveform | Character |
+| :--- | :--- | :--- |
+| `SIN` (`w0`) | Sine | Pure fundamental (sub bass, bells, FM) |
+| `SQR` (`w1`) | Square / Pulse | Hollow, woody, retro chiptune (supports PWM) |
+| `SAW` (`w2`) | Sawtooth down | Rich harmonics — classic analog bass &amp; leads |
+| `SAW_UP` (`w3`) | Sawtooth up | Bright inverted saw |
+| `TRI` (`w4`) | Triangle | Soft, flute-like, warm sub |
+| `NOISE` (`w5`/`w6`) | LFSR / White Noise | Percussion, hi-hats, wind |
+| `w15..w47` | DW8000 / ESQ-1 / Cosine | Classic 80s digital single-cycle waves |
+| `w7` / `w8` | Live Audio In L / R | Process microphone or audio interface through voice filters &amp; FX |
+| `w300+` | User Slots | Loaded `.wav`/`.mp3`/`.flac` files or live RAM recordings |
+
+Start a sustaining tone on `v0`, then sweep through waveforms `0..47` with the slider:
 </template>
 
 <template data-type="code">
-v0 l0
+v0 w2 n48 a-10 env 0.01 0.1 1 0.2 vel 1
+</template>
+
+<template data-type="slider" data-min="0" data-max="47" data-step="1" data-val="2" data-fmt="v0 w${val}">Waveform (w0..w47)</template>
+
+<template data-type="code">
+v0 vel 0
 </template>
 
 <template data-type="markdown">
+## 3. Envelopes (ADSR)
 
-## More about waveforms
-
-As promised, here's more about the rest of the built in waveforms.
-`skred` has 26 built in (not totally the truth, but I'll explain that later),
-and new waveforms can be added during runtime.
-
-Here are some more to try out...
-
+An **ADSR** envelope (`env A D S R` or `t A D S R`) shapes a voice over time:
+- **A** (Attack, sec): rise time from silence to peak
+- **D** (Decay, sec): fall time from peak to sustain level
+- **S** (Sustain, `0..1`): held level while gated (`vel 1`)
+- **R** (Release, sec): fade-out time after `vel 0`
 </template>
 
-<template data-type="markdown">
-**`w1`** is a square wave
-</template>
-<template data-type="code"> v0 w1 a0 f440 t0 2 0 0 l1</template>
+<template data-type="adsr-row"></template>
 
 <template data-type="markdown">
-**`w2`** is a sawtooth wave from low to high. It looks like a shark fin going to the left.
-</template>
-<template data-type="code"> v0 w2 a0 f440 t0 2 0 0 l1</template>
-
-<template data-type="markdown">
-**`w3`** is a sawtooth wave from high to low. Using the shark fin imagery, it's going the other direction.
-</template>
-<template data-type="code"> v0 w3 a0 f440 t0 2 0 0 l1</template>
-
-<template data-type="markdown">
-**`w47`** is a Cosine wave. It sounds identical to a Sine wave, but it is technically shifted. It is the best choice to use as the base waveform when applying Phase Distortion (`c` command) to mimic a classic Casio CZ synthesizer, as the math creates a kink at the peak of the wave rather than at the zero-crossing.
-</template>
-<template data-type="code"> v0 w47 a0 c1,0.5 f440 t0 2 0 0 l1</template>
-
-<template data-type="markdown">
-**`w4`** is a triangle wave, symmetric on the left and right
-</template>
-<template data-type="code"> v0 w4 a0 f440 t0 2 0 0 l1</template>
-
-<template data-type="markdown">
-**`w5`** is a short noise wave, similar to 80's sound chip white noise
-</template>
-<template data-type="code"> v0 w5 a0 f440 t0 2 0 0 l1</template>
-
-<template data-type="markdown"> **`w6`**  is a longer period white noise </template>
-<template data-type="code"> v0 w6 a0 f440 t0 2 0 0 l1</template>
-
-<template data-type="markdown">
-**`w7`** (Input Left / Stereo pass-through) and **`w8`** (Input Right) map the
-stereo audio-input stream for live sample capture and real-time processing.
-
-**`w9`** through **`w14`** provide procedural modular CV, timing, and utility sources:
-- `w9` (`silence`): DC 0.0 mute and zero reference
-- `w10` (`unity`): DC +1.0 constant (turns voice into an ADSR envelope generator / Eurorack CV source)
-- `w11` (`impulse`): Single-sample Dirac click at phase reset (filter pinging & physical modeling)
-- `w12` (`metro`): BPM clock pulse locked to sequencer tempo
-- `w13` (`delay-tap`): Delay line audio return tap for recursive filtering & dub feedback
-- `w14` (`control`): Live MIDI CC / control plane stream
-</template>
-
-<template data-type="markdown">
-This block will record 1 second after the beep from the microphone
+Play a slow swelling pad (`vel 1` holds at sustain `0.65`, then `~1.5` schedules `vel 0` 1.5 seconds later so you hear the 1.2s release tail):
 </template>
 
 <template data-type="code">
-v14 f440 w0 g0 m0 a10 l1 ~.25 v14 m1 a20 w7 l1 ^r1 ~1.25 v14 w0 m0 a10 l1 ~.25 v14 l0 /r999
+voice 0 wave SAW note 57 amp -8 filt LP cut 1400 res 1.5 env 0.6 0.4 0.65 1.2 vel 1
+~1.5 voice 0 vel 0
 </template>
 
 <template data-type="markdown">
-*peek at what was recorded*
+## 4. Filters, Drive &amp; Grit
+
+Every voice has a resonant state-variable filter with four modes (`LP`, `HP`, `BP`, `NOTCH`), wavefold saturation (`drive` / `jd`), and bit-crushing (`crush` / `bc`).
+
+Start this low saw drone and sweep the **Cutoff** and **Resonance** sliders live:
 </template>
+
 <template data-type="code">
-W999
+voice 0 wave SAW note 36 amp -8 filt LP cut 600 res 2.5 drive 1.5 env 0.02 0.1 1 0.2 vel 1
+</template>
+
+<template data-type="slider" data-min="80" data-max="6000" data-step="10" data-val="600" data-fmt="v0 cut ${val}">Filter Cutoff (Hz)</template>
+<template data-type="slider" data-min="0.5" data-max="10" data-step="0.1" data-val="2.5" data-fmt="v0 res ${val}">Filter Resonance</template>
+
+<template data-type="code">
+v0 vel 0
 </template>
 
 <template data-type="markdown">
-Play it...
+## 5. LFOs, Filter Envelopes &amp; Audio-Rate FM
+
+`sk3` lets you modulate named targets directly with **`lfo <TARGET> <rate_hz> <depth> [wave]`** (`AMP`, `FILT`, `PITCH`, `PWM`, `PAN`, `RES`, `CZ`, `NMIX`, `DELAY`).
+
+Try a rhythmic triangle LFO sweeping the lowpass filter cutoff:
 </template>
+
 <template data-type="code">
-v14 w999 B0 g0 n69 m0 a16 l1
+voice 0 wave SAW note 45 amp -8 filt LP cut 900 res 3.5 env 0.02 0.2 0.8 0.4 vel 1
+lfo FILT 3.0 650 TRI
+~3.0 voice 0 lfo FILT 0 vel 0
 </template>
 
 <template data-type="markdown">
-This plays the looped recording few times with different playback speeds.
+### Audio-Rate Cross-Modulation (FM &amp; Casio CZ Phase Distortion)
+
+Any voice can also modulate another voice at audio rate! Below, `v1` (muted from master with `m1`) frequency-modulates `v0` (`F1 180 0`). Start it and drag the modulator frequency slider:
 </template>
 
 <template data-type="code">
-v14 l0 g0 f440 m0 w999 a16 B1 l0 t 0 0 1 2 l1
-~2 v14 f880
-~4 v14 f220
-~6 v14 g5 f880
-~10 v14 l0 ~4 v14 w0 l0
+v0 w0 n57 a-8 env 0.01 0.1 1 0.2 F1 180 0 l1
+v1 w0 f110 a0 m1 l1
+</template>
+
+<template data-type="slider" data-min="1" data-max="660" data-step="1" data-val="110" data-fmt="v1 f${val}">FM Modulator v1 (Hz)</template>
+
+<template data-type="code">
+v0 F- l0; v1 l0
 </template>
 
 <template data-type="markdown">
-**`w15`** to **`w30`** are recreations of my favorite 80's synth wave
-tables created using my
-[k-synth](https://octetta.github.io/k-synth)
-tool (look at the patches under dw8000).
+## 6. Patterns, Tempo &amp; Live Variables
 
-Eventually `k-synth` notation will be introduced into `skred` so you can
-make your own periodic waveforms and even entire samples.
+`sk3` includes sample-accurate step patterns (`pat` / `y`, `pat/len` / `yl`, `step` / `x`, `pat/run` / `z`).
+Bracketed code `[...]` defines what runs on each step, and `$0..$N` variables (`=0 45`) can be changed live while the pattern grooves!
+
+Run the setup cell to start a 4-step acid bass + drums loop:
 </template>
-
-<template data-type="code"> v0 w15 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w16 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w17 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w18 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w19 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w20 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w21 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w22 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w23 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w24 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w25 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w26 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w27 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w28 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w29 a0 f440 t0 2 0 0 l1</template>
-<template data-type="code"> v0 w30 a0 f440 t0 2 0 0 l1</template>
-
-<template data-type="markdown">
-
-*Note: this learning page is a single HTML file... you can see how the WASM part
-works if you're curious and don't mind looking at HTML that a C-programmer created.*
-</template>
-
-<template data-type="markdown">
-## Modulators
-
-Just like envelopes change things over time to make things more interesting,
-modulators can do that too, but using waveforms as the force behind that.
-
-Things that can be modulated in `skred` are ampltude, frequency, panning,
-and phase.
-
-Since voices are waveforms, `skred` uses its own voices as modulators.
-
-Examples to contemplate... start each then drag the slider...
-
-### Amplitude Modulation
-
-Uses `v1` to modulate `v0` amplitude, the slider changes `v1`'s frequency.
-
-</template>
-
-<template data-type="slider"
-  data-min=".001" data-max="60" data-step=".001" data-val="1" data-fmt="v1 f${val}"
-  data-width="600px">v1 frequency</template>
 
 <template data-type="code">
-v0 w0 a0 f440 t0 0 1 0 l1 A1 2 0 F-
-v1 w0 a0 f1 m1 l1
+tempo 124
+=0 48
+=1 43
+# Voice 0: resonant acid bass
+v0 w2 a-7 filt LP cut 950 res 3.2 env .005 .22 0 .05
+# Voice 1: punchy synth kick (pitch-swept sine)
+v1 w0 n36 a-4 env .002 .18 0 .02 pe .001 .09 pd 24
+# Voice 2: crisp noise hi-hat
+v2 w5 a-14 filt HP cut 5500 res 1.2 env .001 .05 0 .02
+
+pat 0; pat/len 8
+[v1 l1 v0 n36 l1] step 0
+[v2 l1] step 1
+[v0 n$0 l1] step 2
+[v2 l1] step 3
+[v1 l1 v0 n36 l1] step 4
+[v2 l1] step 5
+[v0 n$1 l1] step 6
+[v2 l1 v0 n46 l1] step 7
+pat/run 1
 </template>
 
 <template data-type="markdown">
-### Frequency Modulation
-
-Uses `v3` to modulate `v1` frequency, the slider changes `v3`'s frequency.
+While it's playing, tweak the melody variables (`=0`, `=1`), filter cutoff, or tempo live:
 </template>
 
-<template data-type="slider"
-  data-min=".001" data-max="55" data-step=".001" data-val="1" data-fmt="v3 f${val}"
-  data-width="600px">v3 frequency</template>
+<template data-type="code">
+=0 51
+=1 41
+v0 cut 1800
+tempo 132
+</template>
 
 <template data-type="code">
-v2 w0 a0 f440 t0 0 1 0 l1 F3 20 0 A-
-v3 w0 a0 f1 m1 l1
+# Stop all patterns and silence voices:
+Z0 O
 </template>
 
 <template data-type="markdown">
-## `skred` voice structure
-This deserves more conversation... overview of a `skred` voice
-</template>
+## 7. Realtime (`[RT]`) vs. Immediate (`[IMM]`)
 
-<template data-type="mermaid">
-graph TB
-  voiceam("voice<sub>x</sub>") -.-> am
-  am(AM) --> amp
-  
-  wave(wave<br>table) --> voice
-  
-  voicefm("voice<sub>y</sub>") -.-> fm
-  fm(FM) --> freq(frequency)
-  glide --> freq
-  freq --> wave
-  
-  voicepdm("voice<sub>z</sub>") -.-> pdm
-  pdm(phase<br>modulation) --> pd
-  pd(phase<br>distortion) --> wave
-  
-  crush(bit<br>crush) --> wave
-  sah(sample<br>and hold) --> wave
-  
-  amp -.-> xout("voice<sub>mod</sub>")
-  smoother --> amp
+Every command in `sk3`'s built-in `help` and the Web Studio `?` Help panel shows an execution badge:
 
-  voice(processed<br>sample) --> filter --> envelope --> amp(amplitude) --> panner(pan)
-  fadsr(adsr) --> filter
-  ffm(filter<br>modulation) --> filter
-  
-  voicepanmod("voice<sub>w</sub>") -.-> panmod
-  panmod(pan<br>modulation) --> panner
-  panner --> left
-  panner --> right
+- <span class="badge badge-rt">RT</span> **Realtime**: Compiles to a lock-free 16-bit audio-thread opcode — zero allocations, sample-accurate inside pattern steps (`step`), scheduled offsets (`~`), and event responders. Examples: `voice`, `note`, `freq`, `cut`, `res`, `vel`, `lfo`, `env`, `vc`, `pn`, `pr`.
+- <span class="badge badge-imm">IMM</span> **Immediate**: Runs on the control plane for setup, file/wave loading, routing, and inspection (`pat/len`, `rack!`, `wave/load`, `midi/in`, `voice?`, `help`).
+- <span class="badge badge-hyb">RT+</span> **Hybrid**: Has both realtime and immediate clauses depending on arguments.
+
+Type `help filter` or open `?` in the [Web Studio](./index.html) (and search `rt` or `imm`) to see these badges live.
 </template>
 
 <template data-type="markdown">
-## Half-baked pattern example
+## 8. Polyphony &amp; WebMIDI
 
-I'm getting tired, so while I rest up, here's a lightly annotated example of
-chained voices, filtering, variables, and patterns to contemplate.
-</template>
-
-<template data-type="markdown">### Clear voices, set tempo, set variables</template>
-
-<template data-type="code">
-S100
-Y0
-Y1
-M120
-=0 32
-=1 30
-</template>
-
-<template data-type="markdown">### Setup voices</template>
-<template data-type="code">
-v0 w16 a0 G1 H1 t 0 .5 0 0 p-1 g.2
-v1 w15 a0 N0 25 t .1 .4 0 0 p1
-v2 w6 a0 t 0 1 0 0
-v3 w5 a10 t 0 .5 0 0 q2 f440 J1 K500 Q10 P4 1
-v4 m1 a0 w0 f5 l1
-</template>
-
-<template data-type="markdown">### Setup patterns</template>
-<template data-type="code">
-y0
-[v0 n35 l1]x0
-[v0 n$0 l1]x1
-[v0 n40 l1]x2
-[v0 n$1 l1]x3
-y1
-[v2 l1]x0
-[#]x1
-[v3 l1]x2
-[#]x3
-</template>
-
-<template data-type="markdown">### START the patterns </template>
-<template data-type="code">Z1</template>
-
-<template data-type="markdown">### Change $0 - note of second step</template>
-<template data-type="code">
-=0,41
-</template>
-
-<template data-type="markdown">### Change $1 - note of fourth step</template>
-<template data-type="code">
-=1,38
-</template>
-
-<template data-type="markdown">### Change the tempo </template>
-<template data-type="code">
-M160
-</template>
-
-<template data-type="markdown">### STOP the patterns and voices</template>
-<template data-type="code">Z0</template>
-
-<template data-type="markdown">
-## Inspecting things
-See `skred` state and such
+Turn any voice (`v0`) into a polyphonic synth by defining a template group (`poly/group`) and a voice pool (`poly/pool`), then triggering chords with `pn` (`poly/note`) and releasing with `pr` (`poly/release`):
 </template>
 
 <template data-type="code">
-e?
-=
-??
-Z
-/s2
-/s5
-W
+voice 0 wave SAW amp -11 filt LP cut 1900 res 1.6 env 0.03 0.25 0.65 0.8
+poly/group 0 0 1
+poly/pool 0 0 1 4
+pn 0,60,0.85 pn 0,64,0.85 pn 0,67,0.85 pn 0,71,0.85
+~1.1 pr 0,60 pr 0,64 pr 0,67 pr 0,71
+~1.3 pn 0,57,0.85 pn 0,60,0.85 pn 0,64,0.85 pn 0,69,0.85
+~2.5 pr 0,57 pr 0,60 pr 0,64 pr 0,69
 </template>
 
 <template data-type="markdown">
+In the [Web Studio](./index.html), open **Controls → Keys** to play chords on a 2-octave touch/QWERTY keyboard (or plug in a USB MIDI controller, click **Setup 6v Poly**, and use one-click **Learn** to bind knobs and pads!).
+</template>
+
+<template data-type="markdown">
+## 9. Modular Racks &amp; Quantized Scenes (`v6.1`)
+
+**Racks** (`rack!` / `ctr!`) are isolated containers with their own private voice and pattern budgets — so you can load, mix, mute, and swap independent instruments without voice-number collisions:
+</template>
+
+<template data-type="code">
+# Create Rack 0 with 4 private voices and 2 private patterns
+[arp] rack! 0 4 2
+rack 0
+v0 w16 a-9 filt LP cut 1400 res 2.0 env .005 .18 0 .05
+pat 0; pat/len 4
+[v0 n60 l1] step 0
+[v0 n64 l1] step 1
+[v0 n67 l1] step 2
+[v0 n72 l1] step 3
+(0) scene/def 0
+scene/now 0
+rack -1
+rack?
+</template>
+
+<template data-type="code">
+# Stop and free Rack 0:
+rack/free 0
+</template>
+
+<template data-type="markdown">
+## 10. Live RAM Sampling, Inspection &amp; The Full Studio
+
+`sk3` includes a lock-free RAM sampler (`<r seconds,source[,voice]>` where `0=dry`, `1=voice`, `2=master`, `3=input`), zero-crossing silence trim (`w<>` + `w!`), and wave-slot install (`/r slot,mode`).
+
+Capture a 0.8s synth hit from `master` (`source=2`):
+</template>
+
+<template data-type="code">
+v0 w16 a-4 n69 env .005 .45 0 .05 l1
+<r 0.8,2
+</template>
+
+<template data-type="markdown">
+After ~1 second, auto-trim silence, install into User slot `300`, inspect it, and play it back pitched down an octave:
+</template>
+
+<template data-type="code">
+w<>
+w!
+/r 300,1
+W300
+v4 w300 n57 a-4 l1
+</template>
+
+<template data-type="markdown">
+### Useful Inspection Commands
+Run this block to inspect your current engine state, named constants, and Starter 20 cheat sheet:
+</template>
+
+<template data-type="code">
+voice?
+voices?
+const?
+help 0
+</template>
+
+<template data-type="markdown">
+### Explore the Full `sk3` Web Studio
+
+When you're ready to go beyond this notebook, click **Open Web Studio** (or visit [index.html](./index.html)) for the complete browser environment:
+
+- **Racks &amp; Song Conductor (`Racks`)**: Load 4-rack plug-and-play jams, mix gains/mutes/rates, and cue quantized song parts.
+- **Grid &amp; Visual Step Editor (`Grid`)**: Trigger scenes/patterns and edit step programs visually with keyboard arrows.
+- **Oscilloscope (`Scope` → `LIVE` / `XY`)**: Tap **Master**, any single **Voice**, **Delay Bus `0..3`**, **Track `1..4`**, or **Audio In** with `1/16x..8x` timebase, trigger, gain, and trails.
+- **Waves, Cue Slicer &amp; Live Sampler (`Scope` → `WAVES`)**: Drag `.wav`/`.mp3`/`.flac` files in, drag loop &amp; cue handles directly on the waveform, click **`Slice 4/8/16`** + **`→ Pads`**, record live mic/interface input with **`● Rec`**, and export `.wav`.
+- **Controls &amp; WebMIDI (`Controls`)**: Performance Sliders, Macro Pads, 2-octave playable **`Keys`**, and one-click MIDI Learn.
+- **Save &amp; Load (`...` menu)**: Export full `.zip` sessions (`GS>`) and reload `.zip` or `.sk` files anytime.
+
+---
+
 # &#128406;
-
-More to come later...
 
 *...I support the principle of maximum astonishment...*
 
-```
+```basic
 REM POKEY
 POKE 53768,80:POKE 53760,156:POKE 53762,7:POKE 53761,168:POKE 53763,0
 REM SID
 V=54272:POKE V+24,15:POKE V+5,8:POKE V+6,0:POKE V,214:POKE V+1,28:POKE V+4,17
 ```
-
 </template>
 
-<!-- PROBABLY don't want to edit the stuff below here, at least for CONTENT -->
-
-<script src="skred_api.js?v=1.3.16.2"></script>
+<!-- ==================== RUNTIME ==================== -->
 
 <script>
-  mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
   const container = document.getElementById('notebook-container');
+  const tocEl = document.getElementById('toc');
   const templates = document.querySelectorAll('template');
 
   function setSkredVersion(version) {
@@ -795,39 +799,46 @@ V=54272:POKE V+24,15:POKE V+5,8:POKE V+6,0:POKE V,214:POKE V+1,28:POKE V+4,17
 
   async function setSkredVersionFallback() {
     try {
-      const response = await fetch('../VERSION', { cache: 'no-store' });
+      const response = await fetch('WASM_VERSION.txt', { cache: 'no-store' });
       if (response.ok) setSkredVersion((await response.text()).trim());
     } catch (_) {}
   }
-
-  function setSkredVersionFromWasm() {
-    if (typeof Module === 'undefined' || !Module._skred_version ||
-        !Module.UTF8ToString) return false;
-    const ptr = Module._skred_version();
-    if (!ptr) return false;
-    setSkredVersion(Module.UTF8ToString(ptr));
-    return true;
-  }
-
   setSkredVersionFallback();
-  if (typeof Module !== 'undefined') {
-    const previousRuntimeInitialized = Module.onRuntimeInitialized;
-    Module.onRuntimeInitialized = function() {
-      if (typeof previousRuntimeInitialized === 'function')
-        previousRuntimeInitialized();
-      if (Module.ready && typeof Module.ready.then === 'function') {
-      Module.ready.then(setSkredVersionFromWasm);
-    }
-    setSkredVersionFromWasm();
-    };
-    if (Module.ready && typeof Module.ready.then === 'function') {
-      Module.ready.then(setSkredVersionFromWasm);
-    }
-    setSkredVersionFromWasm();
-  }
 
-  // Render Templates
-  templates.forEach(async (template) => {
+  class ADSREnvelope extends HTMLElement {
+    connectedCallback() {
+      const a = parseFloat(this.getAttribute('a')) || 0;
+      const d = parseFloat(this.getAttribute('d')) || 0;
+      const s = parseFloat(this.getAttribute('s')) || 0;
+      const r = parseFloat(this.getAttribute('r')) || 0;
+      const title = this.getAttribute('title') || '';
+      const w = 320, h = 110, pad = 20;
+      const gW = w - pad * 2, gH = h - pad * 2;
+      const sustainW = 0.6;
+      const total = Math.max(0.01, a + d + sustainW + r);
+      const sc = gW / total;
+      const x0 = pad, y0 = h - pad;
+      const x1 = x0 + a * sc, y1 = pad;
+      const x2 = x1 + d * sc, y2 = y0 - s * gH;
+      const x3 = x2 + sustainW * sc, y3 = y2;
+      const x4 = x3 + r * sc, y4 = y0;
+      const pathD = `M ${x0},${y0} L ${x1},${y1} L ${x2},${y2} L ${x3},${y3} L ${x4},${y4}`;
+      this.innerHTML = `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--surface);">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--dim);margin-bottom:4px;">${title}</div>
+          <svg viewBox="0 0 ${w} ${h}" style="display:block;width:100%;height:auto;">
+            <line x1="${pad}" y1="${y0}" x2="${w - pad}" y2="${y0}" stroke="var(--border)" stroke-width="1" />
+            <path d="${pathD}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" />
+          </svg>
+        </div>
+      `;
+    }
+  }
+  customElements.define('adsr-envelope', ADSREnvelope);
+
+  // Render notebook cells and build chapter TOC
+  let headingIdx = 0;
+  templates.forEach((template) => {
     const type = template.dataset.type;
     const content = template.innerHTML.trim();
 
@@ -835,183 +846,199 @@ V=54272:POKE V+24,15:POKE V+5,8:POKE V+6,0:POKE V,214:POKE V+1,28:POKE V+4,17
       const div = document.createElement('div');
       div.className = 'text-cell';
       div.innerHTML = marked.parse(content);
+      div.querySelectorAll('h2').forEach(h2 => {
+        const id = `sec-${++headingIdx}`;
+        h2.id = id;
+        const a = document.createElement('a');
+        a.href = `#${id}`;
+        a.textContent = h2.textContent;
+        tocEl.appendChild(a);
+      });
       container.appendChild(div);
-    } 
-    else if (type === 'mermaid') {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'mermaid-container';
-      wrapper.innerHTML = `<pre class="mermaid">${content}</pre>`;
-      container.appendChild(wrapper);
-      await mermaid.run();
-    }
-    else if (type === 'code') {
+    } else if (type === 'code') {
       const cell = document.createElement('div');
       cell.className = 'code-cell';
+      const rows = Math.max(1, content.split('\n').length);
       cell.innerHTML = `
-        <div class="gutter"><button class="run-btn"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></button></div>
+        <div class="gutter">
+          <button class="run-btn" title="Run block (Ctrl+Enter)"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></button>
+        </div>
         <div class="editor-area">
-          <textarea spellcheck="false" rows="${content.split('\n').length}">${content}</textarea>
+          <textarea spellcheck="false" rows="${rows}">${content}</textarea>
           <div class="output-area"></div>
         </div>
       `;
       container.appendChild(cell);
-    }
-    else if (type === 'slider') {
-      const { min, max, step, val, fmt, width } = template.dataset;
-      const div = document.createElement('div');
-      div.className = 'text-cell'; // Reuse text-cell for alignment
-      const styleAttr = width ? `style="--w: ${width};"` : '';
-      div.innerHTML = `
-          <div class="skred-slider-container">
-              <strong>${content}</strong>
-              <input type="range" class="skred-slider" ${styleAttr}
-                     min="${min}" max="${max}" step="${step}" value="${val}" 
-                     oninput="handleSlider(this, '${fmt}')">
-              <span class="slider-val">${val}</span>
-          </div>
+    } else if (type === 'slider') {
+      const { min, max, step, val, fmt } = template.dataset;
+      const card = document.createElement('div');
+      card.className = 'slider-card';
+      card.innerHTML = `
+        <strong>${content}</strong>
+        <input type="range" min="${min}" max="${max}" step="${step}" value="${val}" oninput="handleSlider(this, '${fmt}')">
+        <span class="slider-val">${val}</span>
       `;
-      container.appendChild(div);
-    }
-    else if (type === 'adsr') {
-        const { a, d, s, r, title } = template.dataset;
-        const el = document.createElement('adsr-envelope');
-        el.setAttribute('a', a); el.setAttribute('d', d);
-        el.setAttribute('s', s); el.setAttribute('r', r);
-        if (title) el.setAttribute('title', title);
-        container.appendChild(el);
+      container.appendChild(card);
+    } else if (type === 'adsr-row') {
+      const grid = document.createElement('div');
+      grid.className = 'adsr-grid';
+      grid.innerHTML = `
+        <adsr-envelope a="0.01" d="0.5" s="0" r="0.05" title="Pluck: env .01 .5 0 .05"></adsr-envelope>
+        <adsr-envelope a="0.5" d="0.4" s="0.65" r="0.9" title="Pad: env .5 .4 .65 .9"></adsr-envelope>
+        <adsr-envelope a="0" d="0" s="1" r="0.05" title="Organ: env 0 0 1 .05"></adsr-envelope>
+      `;
+      container.appendChild(grid);
     }
   });
 
-  // UI Logic
+  // AudioWorklet Engine
   document.getElementById('theme-toggle').onclick = () => document.body.classList.toggle('dark-mode');
 
   const btnStart = document.getElementById('btn-start');
   const btnStop = document.getElementById('btn-stop');
   const statusDot = document.getElementById('status-indicator');
+  let audioCtx = null;
+  let workletNode = null;
   let isRunning = false;
+  let bootPromise = null;
+  let activeOutputArea = null;
 
-  btnStart.onclick = () => {
-    if (typeof Module !== 'undefined' && Module._skred_start) {
-      Module._skred_set_audio_device(0, 0); // hack... force standard in/out devices?!?
-      Module._skred_start(128, 256, 0);
-      isRunning = true;
-      btnStart.disabled = true; btnStop.disabled = false;
-      statusDot.classList.add('active');
-      Module.ccall('skred_command', null, ['string'], ['log 1']);
+  async function ensureEngineStarted() {
+    if (isRunning && audioCtx && workletNode) {
+      if (audioCtx.state === 'suspended') {
+        try { await audioCtx.resume(); } catch (_) {}
+      }
+      return true;
     }
-  };
+    if (bootPromise) return bootPromise;
+    bootPromise = (async () => {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioCtx({ latencyHint: 'interactive' });
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        if (!workletNode) {
+          await audioCtx.audioWorklet.addModule('skred_worklet_processor.js');
+          const resp = await fetch('skred_worklet_engine.wasm');
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const wasmBinary = await resp.arrayBuffer();
+          workletNode = new AudioWorkletNode(audioCtx, 'skred-worklet-processor', {
+            numberOfInputs: 1,
+            numberOfOutputs: 2,
+            outputChannelCount: [2, 2],
+            processorOptions: {
+              wasmBinary: wasmBinary.slice ? wasmBinary.slice(0) : wasmBinary,
+              sampleRate: audioCtx.sampleRate
+            }
+          });
+          await new Promise((resolve, reject) => {
+            const timeout = setTimeout(() => reject(new Error('Worklet boot timeout')), 8000);
+            workletNode.port.onmessage = (ev) => {
+              const data = ev.data;
+              if (!data) return;
+              if (data.type === 'ready') {
+                clearTimeout(timeout);
+                if (data.version) setSkredVersion(data.version);
+                resolve();
+              } else if (data.type === 'log' && data.text) {
+                if (activeOutputArea) {
+                  const prev = activeOutputArea.textContent;
+                  activeOutputArea.textContent = prev ? (prev + '\n' + data.text.trimEnd()) : data.text.trimEnd();
+                  activeOutputArea.classList.add('active');
+                }
+              } else if (data.type === 'error') {
+                clearTimeout(timeout);
+                reject(new Error(data.error || 'Worklet error'));
+              }
+            };
+            workletNode.port.postMessage({
+              type: 'init',
+              wasmBinary: wasmBinary.slice ? wasmBinary.slice(0) : wasmBinary,
+              sampleRate: audioCtx.sampleRate
+            });
+          });
+          workletNode.connect(audioCtx.destination, 0, 0);
+          workletNode.port.postMessage({ type: 'cmd', text: 'limit 1 -1\nV-6' });
+        }
+        isRunning = true;
+        btnStart.disabled = true;
+        btnStop.disabled = false;
+        statusDot.classList.add('active');
+        return true;
+      } catch (err) {
+        console.error('Failed to start sk3 AudioWorklet:', err);
+        if (activeOutputArea) {
+          activeOutputArea.textContent = `Audio start error: ${err.message || err}`;
+          activeOutputArea.classList.add('active');
+        }
+        return false;
+      } finally {
+        bootPromise = null;
+      }
+    })();
+    return bootPromise;
+  }
 
-  btnStop.onclick = () => {
-    Module._skred_stop();
+  function sendSkode(cmd) {
+    if (!workletNode || !isRunning) return;
+    workletNode.port.postMessage({ type: 'cmd', text: cmd });
+  }
+
+  async function runCodeCell(cell) {
+    if (!cell) return;
+    const textarea = cell.querySelector('textarea');
+    const outputArea = cell.querySelector('.output-area');
+    outputArea.textContent = '';
+    outputArea.classList.remove('active');
+    activeOutputArea = outputArea;
+    const ok = await ensureEngineStarted();
+    if (!ok) return;
+    const text = textarea.value.trim();
+    if (text) sendSkode(text);
+  }
+
+  btnStart.onclick = () => { ensureEngineStarted(); };
+
+  btnStop.onclick = async () => {
+    if (workletNode) sendSkode('Z0 O');
+    if (audioCtx && audioCtx.state === 'running') {
+      try { await audioCtx.suspend(); } catch (_) {}
+    }
     isRunning = false;
-    btnStart.disabled = false; btnStop.disabled = true;
+    btnStart.disabled = false;
+    btnStop.disabled = true;
     statusDot.classList.remove('active');
   };
 
   document.getElementById('btn-quiet').onclick = () => {
-    if(isRunning) Module.ccall('skred_command', null, ['string'], ['S100 Z0 Y0 Y1 Y2 Y3 Y4 Y5']);
+    if (isRunning) sendSkode('Z0 O\nR!!\nY0 Y1 Y2 Y3 Y4 Y5');
   };
 
   document.getElementById('btn-repl').onclick = () => {
-    window.open('https://octetta.github.io/pulp/doc', "_blank");
+    window.open('./index.html', '_blank');
   };
 
-  document.getElementById('btn-ksynth').onclick = () => {
-    window.open('https://octetta.github.io/k-synth', "_blank");
-  };
-
-  // Execution logic
   document.addEventListener('click', (e) => {
     const runBtn = e.target.closest('.run-btn');
-    if (!runBtn || !isRunning) return;
+    if (runBtn) runCodeCell(runBtn.closest('.code-cell'));
+  });
 
-    const cell = runBtn.closest('.code-cell');
-    const textarea = cell.querySelector('textarea');
-    const outputArea = cell.querySelector('.output-area');
-    const lines = textarea.value.split('\n');
-    let combinedLog = "";
-
-    lines.forEach(line => {
-      const cmd = line.trim();
-      if (cmd) {
-        Module.ccall('skred_command', null, ['string'], [cmd]);
-        const ptr = Module._skred_log();
-        const log = Module.UTF8ToString(ptr);
-        if (log && log.trim()) combinedLog += log + "\n";
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      const cell = e.target && e.target.closest ? e.target.closest('.code-cell') : null;
+      if (cell) {
+        e.preventDefault();
+        runCodeCell(cell);
       }
-    });
-
-    if (combinedLog.trim()) {
-      outputArea.textContent = combinedLog.trim();
-      outputArea.classList.add('active');
-    } else {
-      outputArea.classList.remove('active');
     }
   });
 
-  /**
-   * Executes a command based on a slider value.
-   * @param {HTMLInputElement} el - The slider element.
-   * @param {string} format - The interpolation string (e.g., "f ${val}")
-   */
   function handleSlider(el, format) {
-      if (typeof isRunning !== 'undefined' && !isRunning) return;
-      
-      const val = el.value;
-      // Replace ${val} in the format string with the actual value
-      const cmd = format.replace('${val}', val);
-      
-      if (typeof Module !== 'undefined' && Module.ccall) {
-          Module.ccall('skred_command', null, ['string'], [cmd]);
-      }
-      
-      // Update the visual label if it exists
-      const label = el.parentElement.querySelector('.slider-val');
-      if (label) label.textContent = val;
+    const val = el.value;
+    const label = el.parentElement.querySelector('.slider-val');
+    if (label) label.textContent = val;
+    if (!isRunning || !workletNode) return;
+    sendSkode(format.replace('${val}', val));
   }
-
-class ADSREnvelope extends HTMLElement {
-  connectedCallback() {
-    // 1. Get raw values
-    const a = parseFloat(this.getAttribute('a')) || 0;
-    const d = parseFloat(this.getAttribute('d')) || 0;
-    const s = parseFloat(this.getAttribute('s')) || 0; // 0.0 to 1.0 multiplier
-    const r = parseFloat(this.getAttribute('r')) || 0;
-
-    // 2. Constants for rendering
-    const w = 400, h = 150, pad = 30;
-    const gW = w - (pad * 2), gH = h - (pad * 2);
-    
-    // We add a 1s 'dummy' duration for the Sustain level so the horizontal line is visible
-    const sustainVisualWidth = 1.0; 
-    const totalTime = a + d + sustainVisualWidth + r;
-    const scale = (totalTime > 0) ? (gW / totalTime) : 0;
-
-    // 3. Coordinate Mapping (Cumulative X positions)
-    const x0 = pad;                          const y0 = h - pad;        // Start
-    const x1 = x0 + (a * scale);             const y1 = pad;            // Peak (End of Attack)
-    const x2 = x1 + (d * scale);             const y2 = y0 - (s * gH);  // Sustain Level (End of Decay)
-    const x3 = x2 + (sustainVisualWidth * scale); const y3 = y2;             // Still Sustain Level (End of Hold)
-    const x4 = x3 + (r * scale);             const y4 = y0;             // End (End of Release)
-
-    // Construct the SVG path
-    const pathD = `M ${x0},${y0} L ${x1},${y1} L ${x2},${y2} L ${x3},${y3} L ${x4},${y4}`;
-
-    this.innerHTML = `
-      <div class="adsr-wrapper" style="border: 1px solid var(--border); padding: 15px; margin: 15px 0; background: var(--bg); border-radius: var(--radius);">
-        <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" style="display: block; width: 100%; height: auto;">
-          <!-- Baseline and Peak Lines -->
-          <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="var(--border)" stroke-width="1" opacity="0.2" />
-          
-          <!-- ADSR Envelope Shape -->
-          <path d="${pathD}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" />
-        </svg>
-      </div>
-    `;
-  }
-}
-customElements.define('adsr-envelope', ADSREnvelope);
-
 </script>
 </body>
 </html>
