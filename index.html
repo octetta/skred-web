@@ -5092,18 +5092,46 @@ cmdInput.addEventListener('keydown', (e) => {
         const textBefore = text.slice(0, cursor);
         const textAfter = text.slice(cursor);
 
-        const match = textBefore.match(/([^\s]+)$/);
+        const match = textBefore.match(/([^\s\[\]\(\);,]+)$/);
         if (!match) {
-            printToTerminal("Type a command prefix (e.g. pw, f, w, v, -restart) and press Tab", "dim");
+            printToTerminalDirect("Type a command prefix (e.g. rack, cut, delay, v, -restart) and press Tab", "dim");
             return;
         }
 
         const prefix = match[1];
         const tokenStart = match.index;
 
-        const matches = typeof skodeComplete === "function" ? skodeComplete(prefix) : [];
-        if (matches.length === 0) {
+        let rawMatches = typeof skodeComplete === "function" ? skodeComplete(prefix) : [];
+        if (rawMatches.length === 0) {
             return;
+        }
+
+        // Deduplicate alias pairs sharing the same canonical opcode (e.g. song/cue vs song_cue)
+        // unless the user explicitly typed an underscore prefix.
+        let matches = rawMatches;
+        if (!prefix.includes('_') && typeof skodeGetInfo === "function") {
+            const rankCand = (cmd) => {
+                let s = 0;
+                if (cmd === prefix) s += 1000;
+                if (cmd.includes('/')) s += 40;
+                if (!cmd.includes('_')) s += 30;
+                if (cmd.endsWith('_alt')) s -= 25;
+                s -= cmd.length;
+                return s;
+            };
+            const byCanon = new Map();
+            const order = [];
+            for (const cmd of rawMatches) {
+                const info = skodeGetInfo(cmd);
+                const key = (info && info.canon) ? `c:${info.canon}` : `n:${cmd}`;
+                if (!byCanon.has(key)) {
+                    byCanon.set(key, cmd);
+                    order.push(key);
+                } else if (rankCand(cmd) > rankCand(byCanon.get(key))) {
+                    byCanon.set(key, cmd);
+                }
+            }
+            matches = order.map(k => byCanon.get(k));
         }
 
         if (matches.length === 1) {
@@ -5120,24 +5148,24 @@ cmdInput.addEventListener('keydown', (e) => {
             const newCursor = tokenStart + common.length;
             cmdInput.setSelectionRange(newCursor, newCursor);
         } else {
-            if (matches.length <= 12) {
-                printToTerminal(`Matching commands (${matches.length}):`, 'dim');
+            printToTerminalDirect(`Matching commands (${matches.length}):`, 'dim');
+            if (matches.length <= 16) {
+                const colW = Math.min(24, Math.max(10, ...matches.map(m => m.length))) + 2;
                 for (let i = 0; i < matches.length; i++) {
                     const info = typeof skodeGetInfo === "function" ? skodeGetInfo(matches[i]) : null;
-                    const altStr = (info && info.alt) ? `[${info.alt}]` : "";
-                    const descStr = (info && info.summary) ? ` - ${info.summary}` : "";
-                    const padCmd = matches[i].padEnd(10, ' ');
-                    const padAlt = altStr ? altStr.padEnd(24, ' ') : "".padEnd(24, ' ');
-                    printToTerminal(`  ${padCmd} ${padAlt}${descStr}`, 'system');
+                    const execTag = (info && info.exec) ? `[${info.exec === 'rt' ? 'RT' : (info.exec === 'hyb' ? 'RT+' : 'IMM')}] ` : "";
+                    const descStr = (info && info.summary) ? ` - ${execTag}${info.summary}` : "";
+                    printToTerminalDirect(`  ${matches[i].padEnd(colW, ' ')}${descStr}`, 'system');
                 }
             } else {
-                printToTerminal(`Matching commands (${matches.length}):`, 'dim');
-                let line = " ";
+                const colW = Math.min(22, Math.max(12, ...matches.map(m => m.length))) + 2;
+                const perRow = Math.max(2, Math.floor(72 / colW));
+                let line = "  ";
                 for (let i = 0; i < matches.length; i++) {
-                    line += " " + matches[i].padEnd(12, ' ');
-                    if ((i + 1) % 4 === 0 || i === matches.length - 1) {
-                        printToTerminal(line, 'system');
-                        line = " ";
+                    line += matches[i].padEnd(colW, ' ');
+                    if ((i + 1) % perRow === 0 || i === matches.length - 1) {
+                        printToTerminalDirect(line.trimEnd(), 'system');
+                        line = "  ";
                     }
                 }
             }
@@ -6235,7 +6263,11 @@ function processCommand(cmd) {
             break;
         case '-ai':
         case '.ai':
-            if (typeof toggleAiDrawer === "function") toggleAiDrawer();
+            if (typeof AI_COPILOT_ENABLED !== "undefined" && AI_COPILOT_ENABLED && typeof toggleAiDrawer === "function") {
+                toggleAiDrawer();
+            } else {
+                printToTerminal(`Unknown host command: ${cmd}. Type -help for host commands.`, 'error');
+            }
             break;
         case '-add':
         case '.add': {
@@ -9391,7 +9423,8 @@ function checkPendingGitDemo() {
     setTimeout(runPayload, 350);
 }
 
-// --- AI COPILOT DRAWER (BYOK / Local Ollama) ---
+// --- AI COPILOT DRAWER (hidden/disabled for now) ---
+const AI_COPILOT_ENABLED = false;
 let aiLogBuffer = [];
 let aiLogCapturing = false;
 function aiCaptureLog(text) {
@@ -9518,6 +9551,7 @@ function ensureAiDrawer() {
 }
 
 function toggleAiDrawer(force) {
+    if (!AI_COPILOT_ENABLED) return;
     const drawer = ensureAiDrawer();
     const btn = document.getElementById('ai-toggle');
     const show = typeof force === 'boolean' ? force : (drawer.style.display === 'none');

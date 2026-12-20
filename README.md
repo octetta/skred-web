@@ -37,13 +37,6 @@ cd skred-web
 ./serve-wasm.sh   # Serve on http://localhost:8080 with COOP/COEP headers
 ```
 
-## AI Copilot (`-ai`)
-
-`skred-web` includes an optional **AI Copilot** drawer (type **`-ai`**) that can run Skode commands and inspect engine output live.
-
-- **Never commit API keys** or paste paid keys on shared machines (`Cfg` stores settings locally in `localStorage` under `skred_ai_cfg`).
-- Prefer **local Ollama** (`OLLAMA_ORIGINS="https://octetta.github.io,http://localhost:8080" ollama serve`) or a zero-billing free tier, and use **Panic** (`-panic`) anytime to silence all voices.
-
 ## Deployment
 
 GitHub Actions (`.github/workflows/deploy.yml`) fetches the pinned WASM release from `octetta/sk3` using `WASM_VERSION.txt` and deploys to GitHub Pages.
