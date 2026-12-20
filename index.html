@@ -665,6 +665,110 @@ body {
     gap: 6px;
 }
 
+.ctrl-keys-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 6px;
+    font-size: 9.5px;
+}
+
+.ctrl-keys-bar .editor-btn.active {
+    color: var(--color-system);
+    border-color: var(--color-system);
+    background: var(--accent-soft);
+}
+
+.ctrl-keys-oct {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--input-text);
+    min-width: 52px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.ctrl-piano-wrap {
+    position: relative;
+    width: 100%;
+    height: 86px;
+    user-select: none;
+    touch-action: none;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid var(--editor-btn-border);
+    background: var(--bar-bg);
+}
+
+.ctrl-piano-whites {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+.ctrl-key-white {
+    flex: 1 1 0;
+    height: 100%;
+    background: #f5f7fa;
+    border-right: 1px solid #cbd5e1;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 4px;
+    color: #475569;
+    font-size: 8.5px;
+    font-weight: 600;
+    font-family: var(--main-font);
+    transition: background 45ms;
+}
+
+.ctrl-key-white:last-child {
+    border-right: none;
+}
+
+.ctrl-key-white.is-down {
+    background: var(--color-system);
+    color: #04130a;
+}
+
+.ctrl-key-black {
+    position: absolute;
+    top: 0;
+    width: 5.2%;
+    height: 58%;
+    background: #181c24;
+    border: 1px solid #090b10;
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    z-index: 2;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 3px;
+    color: #94a3b8;
+    font-size: 7.5px;
+    font-family: var(--main-font);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    transition: background 45ms;
+}
+
+.ctrl-key-black.is-down {
+    background: var(--color-info);
+    color: #02101a;
+}
+
+.ctrl-key-kbd {
+    font-size: 7.5px;
+    opacity: 0.65;
+    line-height: 1;
+    margin-bottom: 2px;
+}
+
 .pad-btn {
     position: relative;
     display: flex;
@@ -1574,6 +1678,28 @@ body {
 .tray-add-btn:hover {
     background: var(--color-system);
     color: #000000;
+}
+
+.file-act-btn {
+    background: transparent;
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 3px;
+    color: var(--color-system);
+    cursor: pointer;
+    font-family: var(--main-font);
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1.1;
+    padding: 1px 5px;
+    margin-left: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.file-act-btn:hover {
+    background: var(--accent-soft);
+    border-color: var(--color-system);
 }
 
 .file-remove-btn {
@@ -3089,7 +3215,68 @@ body {
 .scope-waves-cats {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 4px;
+}
+
+#wave-search-input {
+    margin-left: auto;
+    width: 108px;
+    min-width: 72px;
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 10px;
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 9.5px;
+    padding: 2px 7px;
+    outline: none;
+}
+
+#wave-search-input:focus {
+    border-color: var(--color-system);
+}
+
+.scope-waves-cue-edit {
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: var(--bar-bg);
+    border: 1px solid var(--color-info);
+    font-size: 9.5px;
+}
+
+.scope-waves-cue-edit.is-open {
+    display: flex;
+}
+
+.scope-waves-cue-edit input[type="text"] {
+    width: 68px;
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 4px;
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 9.5px;
+    padding: 2px 4px;
+    outline: none;
+}
+
+.scope-waves-cue-edit input[type="number"] {
+    width: 62px;
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 4px;
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 9.5px;
+    padding: 2px 4px;
+    text-align: right;
+    outline: none;
+    font-variant-numeric: tabular-nums;
 }
 
 .wave-cat-btn {
@@ -3257,6 +3444,8 @@ body {
                 <span class="editor-hint">Ctrl+E switch &middot; Ctrl+Enter run</span>
                 <div class="editor-actions">
                     <button id="editor-float-btn" class="editor-btn" title="Float / Dock editor window">FLOAT</button>
+                    <button id="editor-load-btn" class="editor-btn" title="Load local .sk script or .zip session">LOAD</button>
+                    <button id="editor-save-btn" class="editor-btn" title="Download editor content as .sk file">SAVE .SK</button>
                     <button id="editor-run-btn" class="editor-btn" title="Run code in skred (Ctrl+Enter)">RUN</button>
                     <button id="editor-copy-btn" class="editor-btn" title="Copy editor content">COPY</button>
                     <button id="editor-clear-btn" class="editor-btn" title="Clear editor content">CLEAR</button>
@@ -3299,6 +3488,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                     <div class="ctrl-tabs" role="tablist" aria-label="Controls view">
                         <button type="button" class="ctrl-tab-btn active" data-ctrl-tab="sliders" role="tab" aria-selected="true">Sliders</button>
                         <button type="button" class="ctrl-tab-btn" data-ctrl-tab="pads" role="tab" aria-selected="false">Pads</button>
+                        <button type="button" class="ctrl-tab-btn" data-ctrl-tab="keys" role="tab" aria-selected="false">Keys</button>
                     </div>
                     <div class="slider-rack-actions">
                         <button type="button" id="ctrl-learn-btn" class="editor-btn" title="MIDI Learn: bind hardware knobs/pads to Sliders &amp; Pads">Learn</button>
@@ -3315,15 +3505,18 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                     <select id="ctrl-midi-keys" class="ctrl-midi-select" aria-label="MIDI keyboard quick route" title="Quick route MIDI keyboard notes into sk3">
                         <option value="custom">Keys: Custom</option>
                         <option value="v0">Keys &rarr; v0</option>
+                        <option value="v1">Keys &rarr; v1</option>
                         <option value="poly0">Keys &rarr; Poly 0</option>
                         <option value="setup_poly">Setup 6v Poly</option>
-                        <option value="clear">Clear Routes</option>
+                        <option value="show_routes">Show Routes (/mR)</option>
+                        <option value="clear">Clear Routes (/mC)</option>
                     </select>
                     <span id="ctrl-midi-mon" class="ctrl-midi-mon">No MIDI</span>
                 </div>
                 <div id="ctrl-learn-banner" class="ctrl-learn-banner">MIDI Learn: click a slider or pad, then move a knob/key (Esc to exit)</div>
                 <div id="ctrl-tab-sliders" class="ctrl-body" role="tabpanel"></div>
                 <div id="ctrl-tab-pads" class="ctrl-body ctrl-pane-hidden" role="tabpanel"></div>
+                <div id="ctrl-tab-keys" class="ctrl-body ctrl-pane-hidden" role="tabpanel"></div>
             </div>
 
             <div id="attached-files-tray" class="tray-floating">
@@ -3359,6 +3552,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <div class="more-menu-header">sk3 <span class="app-hash">1f56cb6</span> (<span class="skred-version">6.1.9</span>)</div>
                 <button id="macros-toggle-btn" class="more-menu-item" role="menuitem" title="Show or hide mobile terminal cursor/history strip">Nav Strip: Off</button>
                 <button id="files-toggle" class="more-menu-item" role="menuitem" title="Attached files (click to toggle)">Files:0</button>
+                <button id="load-setup-btn" class="more-menu-item" role="menuitem" title="Load a saved session (.zip), script (.sk), or audio file (.wav/.mp3/.flac)">Load Session / File...</button>
                 <button id="save-setup-btn" class="more-menu-item" role="menuitem" title="Save full session via GS> and download .zip">Save Session (.zip)</button>
                 <button id="demos-menu-btn" class="more-menu-item" role="menuitem" title="Browse and load demos from GitHub">Load Demo...</button>
                 <div class="more-menu-sep"></div>
@@ -3513,7 +3707,10 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                     </span>
                 </div>
                 <div id="scope-waves-browser">
-                    <div id="scope-waves-cats" class="scope-waves-cats"></div>
+                    <div class="scope-waves-cats">
+                        <div id="scope-waves-cats" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+                        <input type="search" id="wave-search-input" placeholder="Filter..." aria-label="Filter waveforms" title="Filter waves by name or ID" spellcheck="false" autocomplete="off">
+                    </div>
                     <input type="file" id="wave-file-input" accept=".wav,.mp3,.flac,.ogg,.aif,.aiff,audio/*" multiple style="display:none">
                     <div class="scope-waves-bar">
                         <span id="scope-waves-meta" class="scope-waves-meta">Select a waveform or drop .wav/.mp3/.flac here</span>
@@ -3576,9 +3773,11 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         <span class="wave-ed-lbl">End</span>
                         <input type="number" id="wave-loop-end" min="0" step="1" value="0" aria-label="Loop end sample">
                         <button type="button" id="wave-oneshot-toggle" class="editor-btn" title="Toggle one-shot mode on writable wave">1-Shot</button>
+                        <button type="button" id="wave-export-btn" class="editor-btn" title="Download this waveform as .wav (w>w)">.wav &darr;</button>
                         <span id="wave-ro-hint" class="wave-ed-lbl" style="margin-left:auto;"></span>
                     </div>
                     <div id="scope-waves-cues-bar" class="scope-waves-cues-row" aria-label="Wave cue markers"></div>
+                    <div id="scope-waves-cue-editor" class="scope-waves-cue-edit" aria-label="Selected cue editor"></div>
                     <div id="scope-waves-grid" class="scope-waves-grid" tabindex="0" aria-label="Waveforms list"></div>
                 </div>
             </div>
@@ -4961,6 +5160,17 @@ function handleIncomingMidiMessage(data) {
     const d1 = data.length > 1 ? (data[1] & 0x7F) : 0;
     const d2 = data.length > 2 ? (data[2] & 0x7F) : 0;
 
+    // 0. Wake audio engine on first real MIDI interaction & mirror note LEDs on virtual Keys
+    if (!isRealtime) {
+        if (!running && !workletReady && typeof ensureBooted === 'function') {
+            unlockAudio();
+            ensureBooted();
+        }
+        if ((hi === 0x90 || hi === 0x80) && typeof setVirtualMidiKeyHighlight === 'function') {
+            setVirtualMidiKeyHighlight(d1, hi === 0x90 && d2 > 0);
+        }
+    }
+
     // 1. Capture for MIDI Learn if armed
     if (typeof ctrlState !== 'undefined' && ctrlState.learning && ctrlState.learnTarget && !isRealtime) {
         const tgt = ctrlState.learnTarget;
@@ -5032,6 +5242,15 @@ function handleIncomingMidiMessage(data) {
                     const btnEl = document.querySelector(`#ctrl-tab-pads .pad-btn[data-pad-slot="${pad.slot}"]`);
                     fireMacroPad(pad.slot, btnEl);
                     consumed = true;
+                }
+            }
+        } else if (hi === 0x80 || (hi === 0x90 && d2 === 0)) {
+            // Suppress Note Off for notes bound to Controls Pads so they don't leak to sk3
+            for (const pad of ctrlState.pads) {
+                const m = pad && pad.midi;
+                if (m && m.type === 'note' && m.num === d1 && (!m.ch || m.ch === ch)) {
+                    consumed = true;
+                    break;
                 }
             }
         }
@@ -5243,6 +5462,11 @@ function processCommand(cmd) {
             saveSetupZipViaGS(arg.slice(1).join(' '));
             break;
 
+        case '-load':
+        case '.load':
+            openLoadSessionDialog();
+            break;
+
         case '-restart':
         case '.restart':
             if (running) {
@@ -5274,6 +5498,7 @@ function processCommand(cmd) {
 
         case '-panic':
         case '.panic':
+            if (typeof releaseAllVirtualMidiNotes === 'function') releaseAllVirtualMidiNotes();
             if (typeof waveBrowserState !== 'undefined') {
                 waveBrowserState.auditioningVoice = null;
                 waveBrowserState.monitoringVoice = null;
@@ -6160,9 +6385,278 @@ function copyCtrlMidiBindingsSk() {
     }
 }
 
+const ctrlKeysState = {
+    octave: 4,      // base octave (C4 = 60)
+    velocity: 100,
+    hold: false,
+    pcKeys: false,
+    routeReady: false,
+    activeNotes: new Set(),
+    latchedNotes: new Set()
+};
+
+const PC_KEY_SEMITONES = {
+    a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11,
+    k: 12, o: 13, l: 14, p: 15, ';': 16, "'": 17
+};
+const SEMITONE_PC_LABELS = {
+    0: 'A', 1: 'W', 2: 'S', 3: 'E', 4: 'D', 5: 'F', 6: 'T', 7: 'G', 8: 'Y',
+    9: 'H', 10: 'U', 11: 'J', 12: 'K', 13: 'O', 14: 'L', 15: 'P', 16: ';', 17: "'"
+};
+
+function setVirtualMidiKeyHighlight(note, isDown) {
+    const el = document.querySelector(`#ctrl-tab-keys [data-midi-note="${note}"]`);
+    if (el) el.classList.toggle('is-down', !!isDown);
+}
+
+function ensureVirtualKeysRouted() {
+    unlockAudio();
+    if (!ensureBooted()) return false;
+    if (!ctrlKeysState.routeReady) {
+        const sel = document.getElementById('ctrl-midi-keys');
+        if (!sel || sel.value === 'custom') {
+            sendSkredCommand('/mv . 0');
+            if (sel) sel.value = 'v0';
+            printToTerminal('MIDI Keys auto-routed to voice 0 (/mv . 0) — pick Setup 6v Poly for chords.', 'system');
+        }
+        ctrlKeysState.routeReady = true;
+    }
+    return true;
+}
+
+function triggerVirtualMidiNoteOn(note) {
+    const n = Math.max(0, Math.min(127, note | 0));
+    if (!ensureVirtualKeysRouted()) return;
+    if (ctrlKeysState.hold && ctrlKeysState.latchedNotes.has(n)) {
+        ctrlKeysState.latchedNotes.delete(n);
+        ctrlKeysState.activeNotes.delete(n);
+        handleIncomingMidiMessage([0x80, n, 0]);
+        return;
+    }
+    if (ctrlKeysState.activeNotes.has(n)) return;
+    ctrlKeysState.activeNotes.add(n);
+    if (ctrlKeysState.hold) ctrlKeysState.latchedNotes.add(n);
+    handleIncomingMidiMessage([0x90, n, ctrlKeysState.velocity]);
+}
+
+function triggerVirtualMidiNoteOff(note, force) {
+    const n = Math.max(0, Math.min(127, note | 0));
+    if (!force && ctrlKeysState.hold && ctrlKeysState.latchedNotes.has(n)) return;
+    if (!ctrlKeysState.activeNotes.has(n) && !ctrlKeysState.latchedNotes.has(n)) return;
+    ctrlKeysState.activeNotes.delete(n);
+    ctrlKeysState.latchedNotes.delete(n);
+    handleIncomingMidiMessage([0x80, n, 0]);
+}
+
+function releaseAllVirtualMidiNotes() {
+    const notes = new Set([...ctrlKeysState.activeNotes, ...ctrlKeysState.latchedNotes]);
+    ctrlKeysState.activeNotes.clear();
+    ctrlKeysState.latchedNotes.clear();
+    for (const n of notes) {
+        handleIncomingMidiMessage([0x80, n, 0]);
+    }
+}
+
+function clearAllCtrlMidiBindings() {
+    ctrlState.sliders.forEach(s => { s.midi = null; });
+    ctrlState.pads.forEach(p => { p.midi = null; });
+    saveCtrlSliders();
+    saveCtrlPads();
+    renderCtrlPanel();
+    printToTerminal('Cleared all learned Controls MIDI bindings.', 'system');
+}
+
+function renderCtrlKeysTab(keysEl) {
+    if (!keysEl) return;
+    keysEl.innerHTML = '';
+
+    const bar = document.createElement('div');
+    bar.className = 'ctrl-keys-bar';
+
+    const octDown = document.createElement('button');
+    octDown.type = 'button';
+    octDown.className = 'editor-btn';
+    octDown.textContent = 'Oct -';
+    octDown.disabled = ctrlKeysState.octave <= 1;
+    octDown.addEventListener('click', (e) => {
+        e.stopPropagation();
+        releaseAllVirtualMidiNotes();
+        ctrlKeysState.octave = Math.max(1, ctrlKeysState.octave - 1);
+        renderCtrlKeysTab(keysEl);
+    });
+
+    const octLbl = document.createElement('span');
+    octLbl.className = 'ctrl-keys-oct';
+    octLbl.textContent = `C${ctrlKeysState.octave}..B${ctrlKeysState.octave + 1}`;
+
+    const octUp = document.createElement('button');
+    octUp.type = 'button';
+    octUp.className = 'editor-btn';
+    octUp.textContent = 'Oct +';
+    octUp.disabled = ctrlKeysState.octave >= 6;
+    octUp.addEventListener('click', (e) => {
+        e.stopPropagation();
+        releaseAllVirtualMidiNotes();
+        ctrlKeysState.octave = Math.min(6, ctrlKeysState.octave + 1);
+        renderCtrlKeysTab(keysEl);
+    });
+
+    const velSel = document.createElement('select');
+    velSel.className = 'ctrl-midi-select';
+    velSel.setAttribute('aria-label', 'Virtual keyboard velocity');
+    velSel.title = 'Note velocity';
+    [64, 100, 127].forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = String(v);
+        opt.textContent = `Vel ${v}`;
+        if (v === ctrlKeysState.velocity) opt.selected = true;
+        velSel.appendChild(opt);
+    });
+    velSel.addEventListener('change', () => {
+        ctrlKeysState.velocity = parseInt(velSel.value, 10) || 100;
+    });
+
+    const holdBtn = document.createElement('button');
+    holdBtn.type = 'button';
+    holdBtn.className = 'editor-btn' + (ctrlKeysState.hold ? ' active' : '');
+    holdBtn.textContent = 'Hold';
+    holdBtn.title = 'Latch/sustain notes until clicked again';
+    holdBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        ctrlKeysState.hold = !ctrlKeysState.hold;
+        if (!ctrlKeysState.hold) releaseAllVirtualMidiNotes();
+        renderCtrlKeysTab(keysEl);
+    });
+
+    const pcBtn = document.createElement('button');
+    pcBtn.type = 'button';
+    pcBtn.className = 'editor-btn' + (ctrlKeysState.pcKeys ? ' active' : '');
+    pcBtn.textContent = 'PC Keys';
+    pcBtn.title = 'Play notes with computer keyboard (A W S E D F T G Y H U J K) when terminal is unfocused';
+    pcBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        ctrlKeysState.pcKeys = !ctrlKeysState.pcKeys;
+        if (!ctrlKeysState.pcKeys) releaseAllVirtualMidiNotes();
+        renderCtrlKeysTab(keysEl);
+    });
+
+    const polyBtn = document.createElement('button');
+    polyBtn.type = 'button';
+    polyBtn.className = 'editor-btn';
+    polyBtn.textContent = '6v Poly';
+    polyBtn.title = 'Quick-setup 6-voice poly synth on v1..v6 and route MIDI keys';
+    polyBtn.style.marginLeft = 'auto';
+    polyBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sel = document.getElementById('ctrl-midi-keys');
+        if (sel) {
+            sel.value = 'setup_poly';
+            sel.dispatchEvent(new Event('change'));
+        }
+    });
+
+    bar.appendChild(octDown);
+    bar.appendChild(octLbl);
+    bar.appendChild(octUp);
+    bar.appendChild(velSel);
+    bar.appendChild(holdBtn);
+    bar.appendChild(pcBtn);
+    bar.appendChild(polyBtn);
+    keysEl.appendChild(bar);
+
+    // 2-octave keyboard (C..B x 2)
+    const wrap = document.createElement('div');
+    wrap.className = 'ctrl-piano-wrap';
+    const whites = document.createElement('div');
+    whites.className = 'ctrl-piano-whites';
+    wrap.appendChild(whites);
+
+    const baseNote = (ctrlKeysState.octave + 1) * 12;
+    const WHITE_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
+    const BLACK_MAP = [
+        { semi: 1, pos: 0.72 }, { semi: 3, pos: 1.78 },
+        { semi: 6, pos: 3.70 }, { semi: 8, pos: 4.75 }, { semi: 10, pos: 5.80 }
+    ];
+
+    for (let oct = 0; oct < 2; oct++) {
+        WHITE_SEMITONES.forEach((semi) => {
+            const rel = oct * 12 + semi;
+            const note = baseNote + rel;
+            const k = document.createElement('div');
+            k.className = 'ctrl-key-white' + (ctrlKeysState.activeNotes.has(note) ? ' is-down' : '');
+            k.dataset.midiNote = String(note);
+            const kbd = ctrlKeysState.pcKeys && SEMITONE_PC_LABELS[rel]
+                ? `<span class="ctrl-key-kbd">${SEMITONE_PC_LABELS[rel]}</span>`
+                : '';
+            const lbl = semi === 0 ? `C${ctrlKeysState.octave + oct}` : '';
+            k.innerHTML = `${kbd}<span>${lbl}</span>`;
+            whites.appendChild(k);
+        });
+    }
+    for (let oct = 0; oct < 2; oct++) {
+        BLACK_MAP.forEach(({ semi, pos }) => {
+            const rel = oct * 12 + semi;
+            const note = baseNote + rel;
+            const k = document.createElement('div');
+            k.className = 'ctrl-key-black' + (ctrlKeysState.activeNotes.has(note) ? ' is-down' : '');
+            k.dataset.midiNote = String(note);
+            const leftPct = (((oct * 7) + pos) / 14) * 100;
+            k.style.left = `${leftPct.toFixed(2)}%`;
+            if (ctrlKeysState.pcKeys && SEMITONE_PC_LABELS[rel]) {
+                k.textContent = SEMITONE_PC_LABELS[rel];
+            }
+            wrap.appendChild(k);
+        });
+    }
+
+    const pointerNotes = new Map();
+    const noteAtPoint = (x, y) => {
+        const el = document.elementFromPoint(x, y);
+        const keyEl = el ? el.closest('[data-midi-note]') : null;
+        return keyEl && wrap.contains(keyEl) ? parseInt(keyEl.dataset.midiNote, 10) : -1;
+    };
+
+    wrap.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const note = noteAtPoint(e.clientX, e.clientY);
+        if (note >= 0) {
+            wrap.setPointerCapture(e.pointerId);
+            pointerNotes.set(e.pointerId, note);
+            triggerVirtualMidiNoteOn(note);
+        }
+    });
+    wrap.addEventListener('pointermove', (e) => {
+        if (!pointerNotes.has(e.pointerId)) return;
+        const prev = pointerNotes.get(e.pointerId);
+        const next = noteAtPoint(e.clientX, e.clientY);
+        if (next !== prev) {
+            if (prev >= 0) triggerVirtualMidiNoteOff(prev, false);
+            if (next >= 0) {
+                pointerNotes.set(e.pointerId, next);
+                triggerVirtualMidiNoteOn(next);
+            } else {
+                pointerNotes.set(e.pointerId, -1);
+            }
+        }
+    });
+    const endPointer = (e) => {
+        if (!pointerNotes.has(e.pointerId)) return;
+        const prev = pointerNotes.get(e.pointerId);
+        pointerNotes.delete(e.pointerId);
+        if (prev >= 0) triggerVirtualMidiNoteOff(prev, false);
+        try { wrap.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    wrap.addEventListener('pointerup', endPointer);
+    wrap.addEventListener('pointercancel', endPointer);
+
+    keysEl.appendChild(wrap);
+}
+
 function renderCtrlPanel() {
     const slidersEl = document.getElementById('ctrl-tab-sliders');
     const padsEl = document.getElementById('ctrl-tab-pads');
+    const keysEl = document.getElementById('ctrl-tab-keys');
     const editBtn = document.getElementById('ctrl-edit-btn');
     if (!slidersEl || !padsEl) return;
 
@@ -6173,11 +6667,16 @@ function renderCtrlPanel() {
     });
     slidersEl.classList.toggle('ctrl-pane-hidden', ctrlState.tab !== 'sliders');
     padsEl.classList.toggle('ctrl-pane-hidden', ctrlState.tab !== 'pads');
+    if (keysEl) keysEl.classList.toggle('ctrl-pane-hidden', ctrlState.tab !== 'keys');
     if (editBtn) {
         editBtn.classList.toggle('active', ctrlState.editing);
         editBtn.textContent = ctrlState.editing ? 'Done' : 'Edit';
+        editBtn.style.display = ctrlState.tab === 'keys' ? 'none' : '';
     }
     updateCtrlLearnBanner();
+    if (keysEl && ctrlState.tab === 'keys') {
+        renderCtrlKeysTab(keysEl);
+    }
 
     // Render Sliders tab
     slidersEl.innerHTML = '';
@@ -6396,6 +6895,16 @@ function renderCtrlPanel() {
         });
         leftBtns.appendChild(addBtn);
         leftBtns.appendChild(copyMidiBtn);
+        const clearMidiBtn = document.createElement('button');
+        clearMidiBtn.type = 'button';
+        clearMidiBtn.className = 'editor-btn';
+        clearMidiBtn.textContent = 'Clear MIDI';
+        clearMidiBtn.title = 'Clear all learned MIDI bindings on sliders & pads';
+        clearMidiBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            clearAllCtrlMidiBindings();
+        });
+        leftBtns.appendChild(clearMidiBtn);
 
         const resetBtn = document.createElement('button');
         resetBtn.type = 'button';
@@ -6539,6 +7048,16 @@ function renderCtrlPanel() {
             copyCtrlMidiBindingsSk();
         });
         padFooter.appendChild(copyMidiBtn);
+        const clearPadMidiBtn = document.createElement('button');
+        clearPadMidiBtn.type = 'button';
+        clearPadMidiBtn.className = 'editor-btn';
+        clearPadMidiBtn.textContent = 'Clear MIDI';
+        clearPadMidiBtn.title = 'Clear all learned MIDI bindings on sliders & pads';
+        clearPadMidiBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            clearAllCtrlMidiBindings();
+        });
+        padFooter.appendChild(clearPadMidiBtn);
         padsEl.appendChild(padFooter);
     }
 }
@@ -6580,17 +7099,28 @@ if (ctrlMidiKeysSel) {
         if (midiInputMode === 'off') applyMidiInputSelection('all', true);
         if (mode === 'v0') {
             sendSkredCommand('/mv . 0');
+            ctrlKeysState.routeReady = true;
             printToTerminal('MIDI Keys routed to voice 0 (/mv . 0)', 'system');
+        } else if (mode === 'v1') {
+            sendSkredCommand('/mv . 1');
+            ctrlKeysState.routeReady = true;
+            printToTerminal('MIDI Keys routed to voice 1 (/mv . 1)', 'system');
         } else if (mode === 'poly0') {
             sendSkredCommand('/mp . 0');
+            ctrlKeysState.routeReady = true;
             printToTerminal('MIDI Keys routed to poly pool 0 (/mp . 0)', 'system');
         } else if (mode === 'setup_poly') {
             sendSkredCommand('v0 w2 a-8 t.01,.2,.7,.3 j1 k2400 q.3\n/pg 0 0 1\n/pp 0 0 1 6\n/mp . 0');
+            ctrlKeysState.routeReady = true;
             printToTerminal('Setup 6-voice poly synth on v1..v6 (cloned from v0) and routed MIDI keys (/mp . 0)', 'system');
             ctrlMidiKeysSel.value = 'poly0';
+        } else if (mode === 'show_routes') {
+            sendSkredCommand('/mR');
+            ctrlMidiKeysSel.value = 'custom';
         } else if (mode === 'clear') {
-            sendSkredCommand('/mR!');
-            printToTerminal('Cleared MIDI keyboard routes (/mR!)', 'system');
+            sendSkredCommand('/mC');
+            ctrlKeysState.routeReady = false;
+            printToTerminal('Cleared MIDI keyboard routes (/mC)', 'system');
             ctrlMidiKeysSel.value = 'custom';
         }
     });
@@ -6600,6 +7130,25 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && ctrlState.learning) {
         e.preventDefault();
         setCtrlMidiLearning(false);
+        return;
+    }
+    if (!ctrlKeysState.pcKeys || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const semi = PC_KEY_SEMITONES[(e.key || '').toLowerCase()];
+    if (semi !== undefined) {
+        e.preventDefault();
+        const note = (ctrlKeysState.octave + 1) * 12 + semi;
+        triggerVirtualMidiNoteOn(note);
+    }
+});
+
+document.addEventListener('keyup', (e) => {
+    if (!ctrlKeysState.pcKeys) return;
+    const semi = PC_KEY_SEMITONES[(e.key || '').toLowerCase()];
+    if (semi !== undefined) {
+        const note = (ctrlKeysState.octave + 1) * 12 + semi;
+        triggerVirtualMidiNoteOff(note, false);
     }
 });
 
@@ -6776,10 +7325,47 @@ if (panicToggleBtn) panicToggleBtn.addEventListener('click', (e) => {
     if (typeof processCommand === 'function') processCommand('-panic');
 });
 
+const loadSetupBtn = document.getElementById('load-setup-btn');
+if (loadSetupBtn) loadSetupBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openLoadSessionDialog();
+});
+
 const saveSetupBtn = document.getElementById('save-setup-btn');
 if (saveSetupBtn) saveSetupBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     saveSetupZipViaGS();
+});
+
+const editorLoadBtn = document.getElementById('editor-load-btn');
+if (editorLoadBtn) editorLoadBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openLoadSessionDialog();
+});
+
+const editorSaveBtn = document.getElementById('editor-save-btn');
+if (editorSaveBtn) editorSaveBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const ed = document.getElementById('editor-textarea');
+    const text = ed ? ed.value : '';
+    if (!text.trim()) {
+        printToTerminal("Editor is empty — nothing to save.", "error");
+        return;
+    }
+    const entered = prompt("Save script filename (.sk):", "scratchpad.sk");
+    if (!entered) return;
+    let name = entered.trim();
+    if (!name.toLowerCase().endsWith('.sk')) name += '.sk';
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    printToTerminal(`Saved editor script as [${name}] (${text.length} chars).`, "system");
 });
 
 const themeToggleBtn = document.getElementById('theme-toggle');
@@ -7118,9 +7704,10 @@ async function saveSetupZipViaGS(customName) {
     }
     if (!name.toLowerCase().endsWith(".zip")) name += ".zip";
 
+    if (typeof syncBoundPadsToEngine === 'function') syncBoundPadsToEngine();
     sendSkredCommand(`[${name}] GS>`);
     // Wait briefly for worklet command queue to write the archive
-    await new Promise(r => setTimeout(r, 220));
+    await new Promise(r => setTimeout(r, 260));
     try {
         const bytes = await readVirtualFileAsync(name);
         if (!bytes || bytes.length === 0) throw new Error("Empty session archive");
@@ -7251,6 +7838,153 @@ function checkAutoLoadSnippet() {
 }
 checkAutoLoadSnippet();
 
+async function loadLocalFilesSmart(fileList, opts) {
+    const options = opts || {};
+    const files = Array.from(fileList || []).filter(Boolean);
+    if (!files.length) return;
+    const audioFiles = files.filter(f => /\.(wav|mp3|flac|ogg|aif|aiff)$/i.test(f.name || ''));
+    const otherFiles = files.filter(f => !/\.(wav|mp3|flac|ogg|aif|aiff)$/i.test(f.name || ''));
+
+    if (audioFiles.length && options.loadAudioToWaves !== false && typeof loadLocalAudioFilesIntoWaves === 'function') {
+        await loadLocalAudioFilesIntoWaves(audioFiles);
+    }
+
+    for (const file of otherFiles) {
+        try {
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            const lower = (file.name || '').toLowerCase();
+            const safeName = (file.name || 'file').replace(/[\[\]\r\n]/g, '_');
+
+            if (lower.endsWith('.zip')) {
+                unlockAudio();
+                ensureBooted();
+                if (workletAudioContext && workletAudioContext.state === 'suspended') {
+                    try { await workletAudioContext.resume(); } catch (_) {}
+                }
+                const zipCmd = zipContainsMainSk(bytes) ? 'GS<' : '%z';
+                const runCmd = `[${safeName}] ${zipCmd}`;
+                const posted = writeVirtualFile(safeName, bytes, runCmd);
+                if (!posted) sendSkredCommand(runCmd);
+                printToTerminal(`Loaded [${safeName}] (${bytes.length} bytes) -> ${runCmd}`, 'system');
+                if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = `[${safeName}] ${zipCmd}`;
+                if (typeof scheduleSeqSnapshot === 'function') scheduleSeqSnapshot(350);
+                if (typeof scheduleWaveBrowserRefresh === 'function') scheduleWaveBrowserRefresh(420, true);
+            } else if (lower.endsWith('.sk')) {
+                const text = new TextDecoder().decode(bytes);
+                const ed = document.getElementById('editor-textarea');
+                if (ed) {
+                    ed.value = text;
+                    try { localStorage.setItem('skred_editor_content', text); } catch (_) {}
+                }
+                unlockAudio();
+                ensureBooted();
+                if (workletAudioContext && workletAudioContext.state === 'suspended') {
+                    try { await workletAudioContext.resume(); } catch (_) {}
+                }
+                const runCmd = `[${safeName}] /ls`;
+                const posted = writeVirtualFile(safeName, bytes, runCmd);
+                if (!posted) sendSkredCommand(runCmd);
+                printToTerminal(`Loaded & ran [${safeName}] (${bytes.length} bytes) -> ${runCmd}`, 'system');
+                if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = `[${safeName}]`;
+                if (typeof scheduleSeqSnapshot === 'function') scheduleSeqSnapshot(300);
+                if (typeof scheduleWaveBrowserRefresh === 'function') scheduleWaveBrowserRefresh(350, false);
+            } else {
+                writeVirtualFile(safeName, bytes);
+                printToTerminal(`Attached [${safeName}] (${bytes.length} bytes)`, 'system');
+                if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = `[${safeName}]`;
+            }
+        } catch (err) {
+            console.error(`Failed to load ${file.name}:`, err);
+            printToTerminal(`Error loading ${file.name}: ${err.message || err}`, 'error');
+        }
+    }
+    if (options.showTray && typeof toggleFilesTray === 'function') {
+        toggleFilesTray(true);
+    }
+}
+
+function openLoadSessionDialog() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.zip,.sk,.wav,.mp3,.flac,.ogg,.aif,.aiff';
+    input.multiple = true;
+    input.onchange = async (e) => {
+        if (e.target.files && e.target.files.length) {
+            await loadLocalFilesSmart(e.target.files, { loadAudioToWaves: true, showTray: false });
+        }
+        cmdInput.focus();
+    };
+    input.click();
+}
+
+async function runAttachedFileAction(file) {
+    if (!file || !file.name) return;
+    const name = file.name;
+    const lower = name.toLowerCase();
+    unlockAudio();
+    if (!ensureBooted()) return;
+    if (workletAudioContext && workletAudioContext.state === 'suspended') {
+        try { await workletAudioContext.resume(); } catch (_) {}
+    }
+    if (lower.endsWith('.zip')) {
+        let zipCmd = 'GS<';
+        try {
+            const bytes = await readVirtualFileAsync(name);
+            if (bytes && bytes.length) zipCmd = zipContainsMainSk(bytes) ? 'GS<' : '%z';
+        } catch (_) {}
+        const cmd = `[${name}] ${zipCmd}`;
+        sendSkredCommand(cmd);
+        printToTerminal(`Running ${cmd}`, 'system');
+        if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = cmd;
+        if (typeof scheduleSeqSnapshot === 'function') scheduleSeqSnapshot(350);
+        if (typeof scheduleWaveBrowserRefresh === 'function') scheduleWaveBrowserRefresh(420, true);
+    } else if (lower.endsWith('.sk')) {
+        try {
+            const bytes = await readVirtualFileAsync(name);
+            if (bytes && bytes.length) {
+                const text = new TextDecoder().decode(bytes);
+                const ed = document.getElementById('editor-textarea');
+                if (ed) {
+                    ed.value = text;
+                    try { localStorage.setItem('skred_editor_content', text); } catch (_) {}
+                }
+            }
+        } catch (_) {}
+        const cmd = `[${name}] /ls`;
+        sendSkredCommand(cmd);
+        printToTerminal(`Running ${cmd}`, 'system');
+        if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = `[${name}]`;
+        if (typeof scheduleSeqSnapshot === 'function') scheduleSeqSnapshot(300);
+    } else if (/\.(wav|mp3|flac|ogg|aif|aiff)$/i.test(lower)) {
+        const slot = typeof nextFreeUserWaveSlot === 'function' ? nextFreeUserWaveSlot(300) : 300;
+        const cmd = `[${name}] wave/load ${slot}`;
+        sendSkredCommand(cmd);
+        printToTerminal(`Loading [${name}] into wave ${slot} (${cmd})`, 'system');
+        if (typeof scheduleWaveBrowserRefresh === 'function') scheduleWaveBrowserRefresh(260, false);
+    } else {
+        copyFileNameToClipboard(name, null);
+    }
+}
+
+async function downloadAttachedVirtualFile(name) {
+    try {
+        const bytes = await readVirtualFileAsync(name);
+        if (!bytes || !bytes.length) throw new Error('File is empty or unavailable');
+        const blob = new Blob([bytes], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        printToTerminal(`Downloaded [${name}] (${bytes.length} bytes).`, 'system');
+    } catch (err) {
+        printToTerminal(`Download failed for [${name}]: ${err.message || err}`, 'error');
+    }
+}
+
 async function addFileViaDialog() {
     const input = document.createElement('input');
     input.type = 'file';
@@ -7259,21 +7993,7 @@ async function addFileViaDialog() {
     input.onchange = async (e) => {
         const files = e.target.files;
         if (!files || !files.length) return;
-
-        for (const file of files) {
-            try {
-                const bytes = new Uint8Array(await file.arrayBuffer());
-                writeVirtualFile(file.name, bytes);
-                printToTerminal(`Attached [${file.name}] (${bytes.length} bytes)`, 'system');
-                centerSpan.innerText = `[${file.name}]`;
-            } catch (err) {
-                console.error(`Failed to attach ${file.name}:`, err);
-                printToTerminal(`Error adding ${file.name}: ${err.message || err}`, 'error');
-            }
-        }
-        if (typeof toggleFilesTray === "function") {
-            toggleFilesTray(true);
-        }
+        await loadLocalFilesSmart(files, { loadAudioToWaves: true, showTray: true });
         cmdInput.focus();
     };
     input.click();
@@ -7654,19 +8374,41 @@ function updateAttachedFilesUI() {
     attachedFiles.forEach(file => {
         const item = document.createElement('div');
         item.className = 'attached-file-item';
-        item.title = `Click to copy [${file.name}] to clipboard`;
+        item.title = `Click filename to copy [${file.name}] to clipboard`;
         const icon = file.type === 'wav' ? '🔊' : (file.type === 'zip' ? '📦' : '📄');
+        const lower = (file.name || '').toLowerCase();
+        const canLoad = lower.endsWith('.zip') || lower.endsWith('.sk') || /\.(wav|mp3|flac|ogg|aif|aiff)$/i.test(lower);
+        const loadLbl = lower.endsWith('.zip') ? 'Load' : (lower.endsWith('.sk') ? 'Run' : '→Wave');
         item.innerHTML = `
             <span class="file-chip-icon">${icon}</span>
             <span class="file-chip-name">[${escapeHtml(file.name)}]</span>
             <span class="file-chip-size">(${formatFileSize(file.size)})</span>
+            ${canLoad ? `<button class="file-act-btn file-load-btn" title="Load / execute ${escapeHtml(file.name)}">${loadLbl}</button>` : ''}
+            <button class="file-act-btn file-dl-btn" title="Download ${escapeHtml(file.name)}">&darr;</button>
             <button class="file-remove-btn" title="Remove ${escapeHtml(file.name)}">&times;</button>
         `;
 
         item.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
             e.stopPropagation();
             copyFileNameToClipboard(file.name, item);
         });
+
+        const loadBtn = item.querySelector('.file-load-btn');
+        if (loadBtn) {
+            loadBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                runAttachedFileAction(file);
+            });
+        }
+
+        const dlBtn = item.querySelector('.file-dl-btn');
+        if (dlBtn) {
+            dlBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                downloadAttachedVirtualFile(file.name);
+            });
+        }
 
         const removeBtn = item.querySelector('.file-remove-btn');
         if (removeBtn) {
@@ -7737,24 +8479,7 @@ window.addEventListener('dragover', (e) => {
 window.addEventListener('drop', async (e) => {
     e.preventDefault();
     if (!e.dataTransfer.files || !e.dataTransfer.files.length) return;
-    for (const file of e.dataTransfer.files) {
-        try {
-            const bytes = new Uint8Array(await file.arrayBuffer());
-            writeVirtualFile(file.name, bytes);
-            printToTerminal(`Attached [${file.name}] (${bytes.length} bytes)`, 'system');
-            if (file.name.toLowerCase().endsWith('.zip')) {
-                const zipCmd = zipContainsMainSk(bytes) ? 'GS<' : '%z';
-                sendSkredCommand(`[${file.name}] ${zipCmd}`);
-                centerSpan.innerText = `[${file.name}] ${zipCmd}`;
-            } else {
-                centerSpan.innerText = `[${file.name}]`;
-            }
-        } catch (err) {
-            console.error(`Drop failed for ${file.name}:`, err);
-            printToTerminal(`Error attaching ${file.name}: ${err.message || err}`, 'error');
-        }
-    }
-    toggleFilesTray(true);
+    await loadLocalFilesSmart(e.dataTransfer.files, { loadAudioToWaves: true, showTray: false });
     cmdInput.focus();
 });
 
@@ -8721,13 +9446,16 @@ function setScopeOpen(open) {
 const wavePreviewCache = new Map();
 const waveBrowserState = {
     category: 'All',
+    search: '',
     selectedId: 0,
     liveApply: true,
     userWaves: [],
     auditioningVoice: null,
+    auditionTimer: 0,
     monitoringVoice: null,
     selectedCueIdx: -1,
-    cursorSample: -1
+    cursorSample: -1,
+    hoverText: ''
 };
 
 const waveRecState = {
@@ -8785,9 +9513,17 @@ function getWaveCatalogEntry(id) {
 function getFilteredWaveCatalog() {
     const all = getAllWaveCatalog();
     const cat = waveBrowserState.category;
-    if (cat === 'All') return all;
-    if (cat === 'Core') return all.filter(w => w.type === 'Basic Synth' || w.type === 'Live Capture' || w.type === 'Utility');
-    return all.filter(w => w.type === cat);
+    let list;
+    if (cat === 'All') list = all;
+    else if (cat === 'Core') list = all.filter(w => w.type === 'Basic Synth' || w.type === 'Live Capture' || w.type === 'Utility');
+    else list = all.filter(w => w.type === cat);
+    const q = (waveBrowserState.search || '').trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(w =>
+        String(w.id).includes(q) ||
+        (w.name && w.name.toLowerCase().includes(q)) ||
+        (w.type && w.type.toLowerCase().includes(q))
+    );
 }
 
 function makeFallbackWavePreview(id) {
@@ -9091,13 +9827,100 @@ function sendWaveCueDelete(id, cueIdx) {
     }
 }
 
+async function exportSelectedWaveWav(id) {
+    unlockAudio();
+    if (!ensureBooted()) return;
+    const cached = wavePreviewCache.get(id);
+    if (!cached || cached.size <= 0) {
+        printToTerminal(`Wave ${id} has no sample data to export.`, 'error');
+        return;
+    }
+    const baseName = ((cached.name || `wave_${id}`).replace(/[^a-zA-Z0-9._-]+/g, '_')).replace(/^_+|_+$/g, '') || `wave_${id}`;
+    const fileName = baseName.toLowerCase().endsWith('.wav') ? baseName : `${baseName}.wav`;
+    sendSkredCommand(`[${fileName}] w>w ${id}`);
+    await new Promise(r => setTimeout(r, 240));
+    try {
+        const bytes = await readVirtualFileAsync(fileName);
+        if (!bytes || !bytes.length) throw new Error('Empty WAV export');
+        const blob = new Blob([bytes], { type: 'audio/wav' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        printToTerminal(`Exported wave ${id} -> [${fileName}] (${bytes.length} bytes).`, 'system');
+    } catch (err) {
+        printToTerminal(`WAV export failed for wave ${id}: ${err.message || err}`, 'error');
+    }
+}
+
+function autoSliceWaveCues(preview, count) {
+    if (!preview || preview.readonly || preview.size <= 0 || count < 2) return;
+    const id = preview.id;
+    const oldCount = Array.isArray(preview.cues) ? preview.cues.length : 0;
+    for (let i = oldCount - 1; i >= 0; i--) {
+        sendWaveCueDelete(id, i);
+    }
+    const useLoop = !!(preview.loopEnabled && preview.loopEnd > preview.loopStart);
+    const startBase = useLoop ? (preview.loopStart | 0) : 0;
+    const endBase = useLoop ? Math.min(preview.size, preview.loopEnd | 0) : preview.size;
+    const span = Math.max(count, endBase - startBase);
+    for (let i = 0; i < count; i++) {
+        const s = startBase + Math.floor((i * span) / count);
+        const e = startBase + Math.floor(((i + 1) * span) / count);
+        sendWaveCueSet(id, -1, s, Math.max(s, e), `s${i}`);
+    }
+    waveBrowserState.selectedCueIdx = 0;
+    printToTerminal(`Sliced wave ${id} into ${count} equal cues${useLoop ? ' (within loop region)' : ''}.`, 'system');
+}
+
+function clearAllWaveCues(preview) {
+    if (!preview || preview.readonly || !Array.isArray(preview.cues) || !preview.cues.length) return;
+    const id = preview.id;
+    for (let i = preview.cues.length - 1; i >= 0; i--) {
+        sendWaveCueDelete(id, i);
+    }
+    waveBrowserState.selectedCueIdx = -1;
+}
+
+function mapWaveCuesToPads(preview) {
+    if (!preview || !Array.isArray(preview.cues) || !preview.cues.length || typeof ctrlState === 'undefined') return;
+    const v = getWaveTargetVoice();
+    const id = preview.id;
+    const count = Math.min(ctrlState.pads.length, preview.cues.length);
+    for (let i = 0; i < count; i++) {
+        const c = preview.cues[i];
+        ctrlState.pads[i].label = (c && c.label) ? `w${id}:${c.label}` : `w${id}:c${i}`;
+        ctrlState.pads[i].cmd = `${v} w ${id} vc ${i} l1`;
+        ctrlState.syncedPads.delete(i);
+    }
+    saveCtrlPads();
+    syncBoundPadsToEngine();
+    ctrlState.tab = 'pads';
+    ctrlState.editing = false;
+    if (sliderBar && sliderBar.classList.contains('slider-hidden')) {
+        sliderBar.classList.remove('slider-hidden');
+        if (sliderToggle) {
+            sliderToggle.classList.add('active');
+            sliderToggle.setAttribute('aria-expanded', 'true');
+        }
+    }
+    renderCtrlPanel();
+    printToTerminal(`Mapped ${count} cue(s) of wave ${id} to Controls Pads 0..${count - 1} (${v} w ${id} vc N l1).`, 'system');
+}
+
 function renderWaveLoopAndCueControls(preview) {
     const loopBtn = document.getElementById('wave-loop-toggle');
     const startIn = document.getElementById('wave-loop-start');
     const endIn = document.getElementById('wave-loop-end');
     const osBtn = document.getElementById('wave-oneshot-toggle');
+    const exportBtn = document.getElementById('wave-export-btn');
     const roHint = document.getElementById('wave-ro-hint');
     const cuesBar = document.getElementById('scope-waves-cues-bar');
+    const cueEdBar = document.getElementById('scope-waves-cue-editor');
 
     const id = preview ? preview.id : waveBrowserState.selectedId;
     const size = (preview && preview.size > 0) ? preview.size : 0;
@@ -9126,15 +9949,22 @@ function renderWaveLoopAndCueControls(preview) {
         osBtn.classList.toggle('active', oneShot);
         osBtn.disabled = ro;
     }
+    if (exportBtn) {
+        exportBtn.disabled = size <= 0;
+    }
     if (roHint) {
-        roHint.textContent = size <= 0 ? '' : (ro ? 'Built-in (read-only)' : 'Drag markers on wave');
+        roHint.textContent = size <= 0 ? '' : (ro ? 'Built-in (r/o)' : 'Drag handles · dbl-click cue');
+    }
+
+    const cues = (preview && Array.isArray(preview.cues)) ? preview.cues : [];
+    if (waveBrowserState.selectedCueIdx >= cues.length) {
+        waveBrowserState.selectedCueIdx = cues.length - 1;
     }
 
     if (cuesBar) {
         cuesBar.innerHTML = '';
         const lbl = document.createElement('span');
         lbl.className = 'wave-ed-lbl';
-        const cues = (preview && Array.isArray(preview.cues)) ? preview.cues : [];
         lbl.textContent = `Cues (${cues.length})`;
         cuesBar.appendChild(lbl);
 
@@ -9143,7 +9973,7 @@ function renderWaveLoopAndCueControls(preview) {
             addBtn.type = 'button';
             addBtn.className = 'editor-btn';
             addBtn.textContent = '+ Cue';
-            addBtn.title = 'Add cue at clicked waveform position (or midpoint)';
+            addBtn.title = 'Add cue at clicked waveform position (or double-click wave)';
             addBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (size <= 0) return;
@@ -9153,19 +9983,63 @@ function renderWaveLoopAndCueControls(preview) {
                 sendWaveCueSet(id, -1, pos, pos, `c${cues.length}`);
             });
             cuesBar.appendChild(addBtn);
+
+            const sliceLbl = document.createElement('span');
+            sliceLbl.className = 'wave-ed-lbl';
+            sliceLbl.textContent = 'Slice';
+            cuesBar.appendChild(sliceLbl);
+
+            [4, 8, 16].forEach((n) => {
+                const sBtn = document.createElement('button');
+                sBtn.type = 'button';
+                sBtn.className = 'editor-btn';
+                sBtn.textContent = String(n);
+                sBtn.title = `Auto-slice wave (or loop region) into ${n} equal cues`;
+                sBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    autoSliceWaveCues(preview, n);
+                });
+                cuesBar.appendChild(sBtn);
+            });
+        }
+
+        if (cues.length > 0) {
+            const toPadsBtn = document.createElement('button');
+            toPadsBtn.type = 'button';
+            toPadsBtn.className = 'editor-btn';
+            toPadsBtn.textContent = '\u2192 Pads';
+            toPadsBtn.title = 'Assign cues 0..9 to Controls Macro Pads (playable via click, touch, or MIDI Learn)';
+            toPadsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                mapWaveCuesToPads(preview);
+            });
+            cuesBar.appendChild(toPadsBtn);
+
+            if (!ro) {
+                const clrBtn = document.createElement('button');
+                clrBtn.type = 'button';
+                clrBtn.className = 'editor-btn';
+                clrBtn.textContent = 'Clear';
+                clrBtn.title = 'Delete all cues on this wave';
+                clrBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    clearAllWaveCues(preview);
+                });
+                cuesBar.appendChild(clrBtn);
+            }
         }
 
         if (cues.length === 0) {
             const none = document.createElement('span');
             none.className = 'wave-ed-lbl';
             none.style.opacity = '0.7';
-            none.textContent = ro ? 'No cues' : 'Click wave + "+ Cue" to drop markers';
+            none.textContent = ro ? 'No cues' : 'Dbl-click wave or Slice 4/8/16';
             cuesBar.appendChild(none);
         } else {
             cues.forEach((c, cIdx) => {
                 const chip = document.createElement('span');
                 chip.className = 'wave-cue-chip' + (cIdx === waveBrowserState.selectedCueIdx ? ' is-selected' : '');
-                chip.title = `Cue ${cIdx} (${c.label || 'c' + cIdx}) @ ${c.start}${c.end > c.start ? '..' + c.end : ''} — click to audition from cue`;
+                chip.title = `Cue ${cIdx} (${c.label || 'c' + cIdx}) @ ${c.start}${c.end > c.start ? '..' + c.end : ''} — click to audition & edit`;
                 const txt = document.createElement('span');
                 txt.textContent = `${cIdx}:${c.label || ('c' + cIdx)} @${c.start}`;
                 chip.appendChild(txt);
@@ -9190,6 +10064,81 @@ function renderWaveLoopAndCueControls(preview) {
                 }
                 cuesBar.appendChild(chip);
             });
+        }
+    }
+
+    if (cueEdBar) {
+        const selIdx = waveBrowserState.selectedCueIdx;
+        const selCue = (!ro && selIdx >= 0 && selIdx < cues.length) ? cues[selIdx] : null;
+        if (!selCue) {
+            cueEdBar.classList.remove('is-open');
+            cueEdBar.innerHTML = '';
+        } else {
+            cueEdBar.classList.add('is-open');
+            const activeId = document.activeElement ? document.activeElement.id : '';
+            if (activeId !== 'wave-cue-ed-label' && activeId !== 'wave-cue-ed-start' && activeId !== 'wave-cue-ed-end') {
+                cueEdBar.innerHTML = '';
+                const tag = document.createElement('span');
+                tag.className = 'wave-ed-lbl';
+                tag.textContent = `Cue ${selIdx}`;
+
+                const lblIn = document.createElement('input');
+                lblIn.type = 'text';
+                lblIn.id = 'wave-cue-ed-label';
+                lblIn.value = selCue.label || `c${selIdx}`;
+                lblIn.placeholder = 'Label';
+                lblIn.setAttribute('aria-label', 'Cue label');
+
+                const sLbl = document.createElement('span');
+                sLbl.className = 'wave-ed-lbl';
+                sLbl.textContent = 'Start';
+                const sIn = document.createElement('input');
+                sIn.type = 'number';
+                sIn.id = 'wave-cue-ed-start';
+                sIn.min = '0';
+                sIn.max = String(Math.max(0, size - 1));
+                sIn.value = String(selCue.start | 0);
+                sIn.setAttribute('aria-label', 'Cue start sample');
+
+                const eLbl = document.createElement('span');
+                eLbl.className = 'wave-ed-lbl';
+                eLbl.textContent = 'End';
+                const eIn = document.createElement('input');
+                eIn.type = 'number';
+                eIn.id = 'wave-cue-ed-end';
+                eIn.min = '0';
+                eIn.max = String(size);
+                eIn.value = String(selCue.end | 0);
+                eIn.setAttribute('aria-label', 'Cue end sample');
+
+                const commitCueEdit = () => {
+                    const st = Math.max(0, Math.min(size - 1, parseInt(sIn.value, 10) || 0));
+                    const en = Math.max(st, Math.min(size, parseInt(eIn.value, 10) || st));
+                    const lb = (lblIn.value || `c${selIdx}`).trim().slice(0, 24);
+                    sendWaveCueSet(id, selIdx, st, en, lb);
+                };
+                lblIn.addEventListener('change', commitCueEdit);
+                sIn.addEventListener('change', commitCueEdit);
+                eIn.addEventListener('change', commitCueEdit);
+
+                const playCueBtn = document.createElement('button');
+                playCueBtn.type = 'button';
+                playCueBtn.className = 'editor-btn';
+                playCueBtn.textContent = '\u25B6';
+                playCueBtn.title = `Audition Cue ${selIdx}`;
+                playCueBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    auditionWaveCue(id, selIdx);
+                });
+
+                cueEdBar.appendChild(tag);
+                cueEdBar.appendChild(lblIn);
+                cueEdBar.appendChild(sLbl);
+                cueEdBar.appendChild(sIn);
+                cueEdBar.appendChild(eLbl);
+                cueEdBar.appendChild(eIn);
+                cueEdBar.appendChild(playCueBtn);
+            }
         }
     }
 }
@@ -9394,6 +10343,25 @@ function drawWavePreviewCanvas(preview) {
         ctx2d.stroke();
         ctx2d.restore();
     }
+
+    // Live hover / drag sample readout badge
+    if (waveBrowserState.hoverText) {
+        ctx2d.save();
+        ctx2d.font = 'bold 9.5px ui-monospace, monospace';
+        const txt = waveBrowserState.hoverText;
+        const tw = ctx2d.measureText(txt).width + 10;
+        const bx = Math.max(4, w - tw - 4);
+        ctx2d.fillStyle = pal.bg;
+        ctx2d.globalAlpha = 0.85;
+        ctx2d.fillRect(bx, 4, tw, 15);
+        ctx2d.globalAlpha = 1;
+        ctx2d.strokeStyle = pal.grid;
+        ctx2d.strokeRect(bx + 0.5, 4.5, tw - 1, 14);
+        ctx2d.fillStyle = pal.text;
+        ctx2d.textAlign = 'left';
+        ctx2d.fillText(txt, bx + 5, 14.5);
+        ctx2d.restore();
+    }
 }
 
 function getWaveTargetVoice() {
@@ -9416,6 +10384,10 @@ function updateWaveAuditionButton() {
 }
 
 function stopWaveAudition() {
+    if (waveBrowserState.auditionTimer) {
+        clearTimeout(waveBrowserState.auditionTimer);
+        waveBrowserState.auditionTimer = 0;
+    }
     if (!waveBrowserState.auditioningVoice) return;
     const v = waveBrowserState.auditioningVoice;
     waveBrowserState.auditioningVoice = null;
@@ -9450,31 +10422,56 @@ function selectWaveInBrowser(id, options) {
 
 function auditionWave(id) {
     unlockAudio();
+    if (waveBrowserState.auditionTimer) {
+        clearTimeout(waveBrowserState.auditionTimer);
+        waveBrowserState.auditionTimer = 0;
+    }
     const v = getWaveTargetVoice();
     const entry = getWaveCatalogEntry(id);
     const cached = wavePreviewCache.get(id);
     const isOneShot = !!((cached && cached.oneShot) || (entry && entry.one_shot)) && !(cached && cached.loopEnabled);
-    const cmd = isOneShot ? `${v} w ${id} l1` : `${v} w ${id} g.18 l1`;
+    const cmd = `${v} w ${id} l1`;
     if (sendSkredCommand(cmd)) centerSpan.innerText = cmd;
-    if (!isOneShot) {
-        waveBrowserState.auditioningVoice = v;
-        updateWaveAuditionButton();
-    } else {
-        waveBrowserState.auditioningVoice = null;
-        updateWaveAuditionButton();
+    waveBrowserState.auditioningVoice = v;
+    updateWaveAuditionButton();
+    if (isOneShot && cached && cached.size > 0) {
+        const sr = (workletAudioContext && workletAudioContext.sampleRate) || 48000;
+        const durMs = Math.max(180, Math.round((cached.size / sr) * 1000) + 120);
+        waveBrowserState.auditionTimer = setTimeout(() => {
+            waveBrowserState.auditionTimer = 0;
+            if (waveBrowserState.auditioningVoice === v) {
+                waveBrowserState.auditioningVoice = null;
+                updateWaveAuditionButton();
+            }
+        }, durMs);
     }
 }
 
 function auditionWaveCue(id, cueIdx) {
     unlockAudio();
+    if (waveBrowserState.auditionTimer) {
+        clearTimeout(waveBrowserState.auditionTimer);
+        waveBrowserState.auditionTimer = 0;
+    }
     const v = getWaveTargetVoice();
     const cmd = `${v} w ${id} vc ${cueIdx} l1`;
     if (sendSkredCommand(cmd)) centerSpan.innerText = cmd;
+    waveBrowserState.auditioningVoice = v;
+    updateWaveAuditionButton();
     const cached = wavePreviewCache.get(id);
     const isLooped = !!(cached && cached.loopEnabled);
-    if (isLooped) {
-        waveBrowserState.auditioningVoice = v;
-        updateWaveAuditionButton();
+    if (!isLooped && cached && cached.size > 0 && Array.isArray(cached.cues) && cached.cues[cueIdx]) {
+        const c = cached.cues[cueIdx];
+        const sr = (workletAudioContext && workletAudioContext.sampleRate) || 48000;
+        const span = (c.end > c.start) ? (c.end - c.start) : Math.max(1, cached.size - c.start);
+        const durMs = Math.max(180, Math.round((span / sr) * 1000) + 120);
+        waveBrowserState.auditionTimer = setTimeout(() => {
+            waveBrowserState.auditionTimer = 0;
+            if (waveBrowserState.auditioningVoice === v) {
+                waveBrowserState.auditioningVoice = null;
+                updateWaveAuditionButton();
+            }
+        }, durMs);
     }
 }
 
@@ -11654,6 +12651,18 @@ document.addEventListener('pointerdown', (e) => {
     const startIn = document.getElementById('wave-loop-start');
     const endIn = document.getElementById('wave-loop-end');
     const osBtn = document.getElementById('wave-oneshot-toggle');
+    const exportBtn = document.getElementById('wave-export-btn');
+    if (exportBtn) exportBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        exportSelectedWaveWav(waveBrowserState.selectedId);
+    });
+    const waveSearchInput = document.getElementById('wave-search-input');
+    if (waveSearchInput) {
+        waveSearchInput.addEventListener('input', () => {
+            waveBrowserState.search = waveSearchInput.value || '';
+            renderWaveBrowserGrid();
+        });
+    }
     if (loopBtn) loopBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const cached = wavePreviewCache.get(waveBrowserState.selectedId);
@@ -11679,15 +12688,50 @@ document.addEventListener('pointerdown', (e) => {
         sendWaveSetOneShot(cached.id, cached.oneShot ? 0 : 1);
     });
 
-    // Direct drag editing of Loop Start / Loop End / Cue markers on #scope-canvas in WAVES mode
+    // Direct drag editing of Loop Start / Loop End / Cue Start / Cue End markers on #scope-canvas in WAVES mode
     const canvas = document.getElementById('scope-canvas');
     if (canvas) {
-        let dragKind = null; // 'loopStart' | 'loopEnd' | 'cue'
+        let dragKind = null; // 'loopStart' | 'loopEnd' | 'cue' | 'cueEnd'
         let dragCueIdx = -1;
+        const fmtSmp = (smp) => {
+            const sr = (workletAudioContext && workletAudioContext.sampleRate) || 48000;
+            return `${smp} (${(smp / sr).toFixed(2)}s)`;
+        };
         const pxToSample = (clientX, size) => {
             const rect = canvas.getBoundingClientRect();
             const frac = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
             return Math.round(frac * Math.max(0, size - 1));
+        };
+        const hitTestWaveMarker = (cached, px, py, w, h) => {
+            if (!cached || cached.readonly || cached.size <= 0) return null;
+            // Priority 1: top Loop L/R tabs
+            if (cached.loopEnabled && cached.loopEnd > cached.loopStart) {
+                const lx0 = (cached.loopStart / cached.size) * w;
+                const lx1 = (cached.loopEnd / cached.size) * w;
+                if (py <= 18) {
+                    if (Math.abs(px - lx0) <= 12) return { kind: 'loopStart', cueIdx: -1 };
+                    if (Math.abs(px - lx1) <= 12) return { kind: 'loopEnd', cueIdx: -1 };
+                }
+            }
+            // Priority 2: Cue markers (start & end handles)
+            if (Array.isArray(cached.cues) && cached.cues.length) {
+                for (let c = 0; c < cached.cues.length; c++) {
+                    const cx = (cached.cues[c].start / cached.size) * w;
+                    if (Math.abs(px - cx) <= 9) return { kind: 'cue', cueIdx: c };
+                    if (cached.cues[c].end > cached.cues[c].start) {
+                        const cx2 = (cached.cues[c].end / cached.size) * w;
+                        if (Math.abs(px - cx2) <= 7) return { kind: 'cueEnd', cueIdx: c };
+                    }
+                }
+            }
+            // Priority 3: full-height Loop L/R vertical lines
+            if (cached.loopEnabled && cached.loopEnd > cached.loopStart) {
+                const lx0 = (cached.loopStart / cached.size) * w;
+                const lx1 = (cached.loopEnd / cached.size) * w;
+                if (Math.abs(px - lx0) <= 10) return { kind: 'loopStart', cueIdx: -1 };
+                if (Math.abs(px - lx1) <= 10) return { kind: 'loopEnd', cueIdx: -1 };
+            }
+            return null;
         };
         canvas.addEventListener('pointerdown', (e) => {
             if (scopeViewMode !== 'waves') return;
@@ -11699,47 +12743,81 @@ document.addEventListener('pointerdown', (e) => {
             const w = Math.max(1, rect.width);
             const h = Math.max(1, rect.height);
 
-            if (!cached.readonly && cached.loopEnabled && cached.loopEnd > cached.loopStart) {
-                const lx0 = (cached.loopStart / cached.size) * w;
-                const lx1 = (cached.loopEnd / cached.size) * w;
-                if (Math.abs(px - lx0) <= 10 && py <= h * 0.5) { dragKind = 'loopStart'; }
-                else if (Math.abs(px - lx1) <= 10 && py <= h * 0.5) { dragKind = 'loopEnd'; }
-            }
-            if (!dragKind && !cached.readonly && Array.isArray(cached.cues) && cached.cues.length) {
-                for (let c = 0; c < cached.cues.length; c++) {
-                    const cx = (cached.cues[c].start / cached.size) * w;
-                    if (Math.abs(px - cx) <= 9) {
-                        dragKind = 'cue';
-                        dragCueIdx = c;
-                        waveBrowserState.selectedCueIdx = c;
-                        break;
-                    }
-                }
-            }
-            if (dragKind) {
+            const hit = hitTestWaveMarker(cached, px, py, w, h);
+            if (hit) {
+                dragKind = hit.kind;
+                dragCueIdx = hit.cueIdx;
+                if (hit.cueIdx >= 0) waveBrowserState.selectedCueIdx = hit.cueIdx;
                 canvas.setPointerCapture(e.pointerId);
                 e.preventDefault();
+                drawWavePreviewCanvas(cached);
             } else if (!cached.readonly) {
                 waveBrowserState.cursorSample = pxToSample(e.clientX, cached.size);
+                waveBrowserState.hoverText = `Cursor: ${fmtSmp(waveBrowserState.cursorSample)}`;
                 drawWavePreviewCanvas(cached);
             }
         });
+        canvas.addEventListener('dblclick', (e) => {
+            if (scopeViewMode !== 'waves') return;
+            const cached = wavePreviewCache.get(waveBrowserState.selectedId);
+            if (!cached || cached.readonly || cached.size <= 0) return;
+            const smp = pxToSample(e.clientX, cached.size);
+            const count = Array.isArray(cached.cues) ? cached.cues.length : 0;
+            sendWaveCueSet(cached.id, -1, smp, smp, `c${count}`);
+        });
         canvas.addEventListener('pointermove', (e) => {
-            if (!dragKind || scopeViewMode !== 'waves') return;
+            if (scopeViewMode !== 'waves') return;
             const cached = wavePreviewCache.get(waveBrowserState.selectedId);
             if (!cached || cached.size <= 0) return;
+            const rect = canvas.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+            const w = Math.max(1, rect.width);
+            const h = Math.max(1, rect.height);
+
+            if (!dragKind) {
+                const hit = hitTestWaveMarker(cached, px, py, w, h);
+                canvas.style.cursor = hit ? 'ew-resize' : (cached.readonly ? 'default' : 'crosshair');
+                const smp = pxToSample(e.clientX, cached.size);
+                if (hit) {
+                    if (hit.kind === 'loopStart') waveBrowserState.hoverText = `Loop L: ${fmtSmp(cached.loopStart)}`;
+                    else if (hit.kind === 'loopEnd') waveBrowserState.hoverText = `Loop R: ${fmtSmp(cached.loopEnd)}`;
+                    else if (hit.kind === 'cue') waveBrowserState.hoverText = `Cue ${hit.cueIdx}: ${fmtSmp(cached.cues[hit.cueIdx].start)}`;
+                    else if (hit.kind === 'cueEnd') waveBrowserState.hoverText = `Cue ${hit.cueIdx} end: ${fmtSmp(cached.cues[hit.cueIdx].end)}`;
+                } else {
+                    waveBrowserState.hoverText = `@ ${fmtSmp(smp)}`;
+                }
+                drawWavePreviewCanvas(cached);
+                return;
+            }
+
             const smp = pxToSample(e.clientX, cached.size);
             if (dragKind === 'loopStart') {
                 cached.loopStart = Math.max(0, Math.min((cached.loopEnd || cached.size) - 1, smp));
+                waveBrowserState.hoverText = `Loop L: ${fmtSmp(cached.loopStart)}`;
             } else if (dragKind === 'loopEnd') {
                 cached.loopEnd = Math.max(cached.loopStart + 1, Math.min(cached.size, smp));
+                waveBrowserState.hoverText = `Loop R: ${fmtSmp(cached.loopEnd)}`;
             } else if (dragKind === 'cue' && dragCueIdx >= 0 && cached.cues[dragCueIdx]) {
                 const c = cached.cues[dragCueIdx];
                 const span = Math.max(0, c.end - c.start);
                 c.start = smp;
                 c.end = Math.min(cached.size, smp + span);
+                waveBrowserState.hoverText = `Cue ${dragCueIdx}: ${fmtSmp(c.start)}`;
+            } else if (dragKind === 'cueEnd' && dragCueIdx >= 0 && cached.cues[dragCueIdx]) {
+                const c = cached.cues[dragCueIdx];
+                c.end = Math.max(c.start, Math.min(cached.size, smp));
+                waveBrowserState.hoverText = `Cue ${dragCueIdx} end: ${fmtSmp(c.end)}`;
             }
             drawWavePreviewCanvas(cached);
+        });
+        canvas.addEventListener('pointerleave', () => {
+            if (!dragKind && scopeViewMode === 'waves' && waveBrowserState.hoverText) {
+                waveBrowserState.hoverText = '';
+                canvas.style.cursor = '';
+                const cached = wavePreviewCache.get(waveBrowserState.selectedId);
+                if (cached) drawWavePreviewCanvas(cached);
+            }
         });
         const finishDrag = (e) => {
             if (!dragKind) return;
@@ -11752,7 +12830,7 @@ document.addEventListener('pointerdown', (e) => {
             if (!cached || cached.readonly || cached.size <= 0) return;
             if (kind === 'loopStart' || kind === 'loopEnd') {
                 sendWaveSetLoop(cached.id, 1, cached.loopStart, cached.loopEnd);
-            } else if (kind === 'cue' && cIdx >= 0 && cached.cues[cIdx]) {
+            } else if ((kind === 'cue' || kind === 'cueEnd') && cIdx >= 0 && cached.cues[cIdx]) {
                 const c = cached.cues[cIdx];
                 sendWaveCueSet(cached.id, cIdx, c.start, c.end, c.label);
             }
@@ -11855,6 +12933,7 @@ if (scopePanelDropEl) {
     });
     scopePanelDropEl.addEventListener('drop', (e) => {
         e.preventDefault();
+        e.stopPropagation();
         scopePanelDropEl.classList.remove('scope-drag-over');
         if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
             loadLocalAudioFilesIntoWaves(e.dataTransfer.files);
