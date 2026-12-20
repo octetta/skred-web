@@ -18,13 +18,14 @@
       --fg: #0f172a;
       --dim: #475569;
       --border: #cbd5e1;
-      --code-bg: #0b1120;
-      --code-fg: #e2e8f0;
-      --code-bar: #111827;
-      --output-bg: #020617;
-      --output-fg: #34d399;
-      --scope-bg: #0b1120;
-      --scope-grid: rgba(148, 163, 184, 0.22);
+      --code-bg: #f1f5f9;
+      --code-fg: #0f172a;
+      --code-bar: #e2e8f0;
+      --code-border: #cbd5e1;
+      --output-bg: #ffffff;
+      --output-fg: #0f766e;
+      --scope-bg: #f1f5f9;
+      --scope-grid: rgba(100, 116, 139, 0.25);
       --accent: #0d7a6f;
       --accent-fg: #ffffff;
       --accent-soft: rgba(13, 122, 111, 0.11);
@@ -45,6 +46,7 @@
       --code-bg: #050811;
       --code-fg: #f1f5f9;
       --code-bar: #0c1322;
+      --code-border: #1e293b;
       --output-bg: #02040a;
       --output-fg: #4ade80;
       --scope-bg: #050811;
@@ -308,6 +310,7 @@
       padding: 12px 14px;
       background: var(--code-bg);
       color: var(--code-fg);
+      border: 1px solid var(--code-border);
       overflow-x: auto;
       border-radius: var(--radius);
     }
@@ -392,7 +395,7 @@
       gap: 6px;
       padding: 6px 10px;
       background: var(--code-bar);
-      border-bottom: 1px solid #1e293b;
+      border-bottom: 1px solid var(--code-border);
       font-family: var(--mono);
       font-size: 0.74rem;
     }
@@ -420,9 +423,9 @@
     .cell-btn {
       padding: 3px 8px;
       border-radius: 5px;
-      border: 1px solid #334155;
-      background: transparent;
-      color: #94a3b8;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--dim);
       font-family: var(--mono);
       font-size: 0.7rem;
       cursor: pointer;
@@ -430,11 +433,11 @@
 
     .cell-btn:hover {
       border-color: var(--accent);
-      color: #e2e8f0;
+      color: var(--fg);
     }
 
     .cell-label {
-      color: #94a3b8;
+      color: var(--dim);
       font-size: 0.72rem;
       margin-right: auto;
       overflow: hidden;
@@ -474,7 +477,7 @@
       font-size: 12px;
       line-height: 1.45;
       white-space: pre-wrap;
-      border-top: 1px solid #1e293b;
+      border-top: 1px solid var(--code-border);
       display: none;
       max-height: 240px;
       overflow-y: auto;
@@ -751,23 +754,29 @@ lfo FILT 3.0 650 TRI
 [voice 0 lfo FILT 0 off] +3.0</textarea>
     </div>
 
-    <h3>Audio-Rate Cross-Modulation (FM)</h3>
-    <p>Any voice can also modulate another voice at audio rate. Below, <code>v1</code> (muted from master with <code>m1</code>) frequency-modulates <code>v0</code> (<code>F1 180 0</code>). Start it and sweep the modulator frequency slider:</p>
+    <h3>Audio-Rate Cross-Modulation (FM / Phase Modulation)</h3>
+    <p>Any voice can modulate another voice at audio rate with <strong><code>F &lt;mod_voice&gt; &lt;depth&gt;</code></strong> (<code>fm</code>). Choose the FM algorithm with <strong><code>FF</code></strong>: <code>FF0</code> linear FM, <code>FF1</code> direct Hz, or <strong><code>FF2</code></strong> (DX7-style pitch-stable phase modulation). Below, <code>v1</code> (muted from master with <code>m1</code>) modulates carrier <code>v0</code> (each reset cleanly first with <code>S0</code> / <code>S1</code>). Sweep both sliders live:</p>
 
-    <div class="code-cell" data-label="2-operator FM patch (v1 -> v0)">
-      <textarea spellcheck="false" rows="2">v0 w0 n57 a-8 env AMP 0.01 0.1 1 0.2 F1 180 0 l1
-v1 w0 f110 a0 m1 l1</textarea>
+    <div class="code-cell" data-label="2-operator DX7-style FM patch (v1 -> v0)">
+      <textarea spellcheck="false" rows="2">S0 v0 w0 n57 a-8 env AMP 0.01 0.1 1 0.2 FF2 F1 1.5 on 1
+S1 v1 w0 f220 a0 m1 on 1</textarea>
+    </div>
+
+    <div class="slider-card" data-fmt="v0 F1 ${val}">
+      <strong>FM Depth (v0 F1)</strong>
+      <input type="range" min="0" max="5" step="0.1" value="1.5">
+      <span class="slider-cmd">v0 F1 1.5</span>
     </div>
 
     <div class="slider-card" data-fmt="v1 f${val}">
       <strong>FM Modulator v1 (Hz)</strong>
-      <input type="range" min="1" max="660" step="1" value="110">
-      <span class="slider-cmd">v1 f110</span>
+      <input type="range" min="20" max="880" step="1" value="220">
+      <span class="slider-cmd">v1 f220</span>
     </div>
 
     <div class="code-cell" data-label="Disconnect FM and release">
-      <textarea spellcheck="false" rows="2">v0 F l0
-v1 l0</textarea>
+      <textarea spellcheck="false" rows="2">v0 F FF0 off
+v1 m0 off</textarea>
     </div>
 
     <!-- CHAPTER 6 -->
