@@ -674,10 +674,101 @@ body {
     font-size: 9.5px;
 }
 
-.ctrl-keys-bar .editor-btn.active {
+.ctrl-keys-bar .editor-btn.active,
+.ctrl-fx-bar .editor-btn.active {
     color: var(--color-system);
     border-color: var(--color-system);
     background: var(--accent-soft);
+}
+
+.ctrl-fx-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 9.5px;
+}
+
+.ctrl-fx-bar + .ctrl-fx-bar {
+    margin-top: 2px;
+}
+
+.ctrl-fx-sep {
+    flex: 1 1 auto;
+}
+
+.ctrl-fx-section {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 8px;
+    border: 1px solid var(--tray-border);
+    border-radius: 5px;
+    background: var(--bar-bg);
+}
+
+.ctrl-fx-sends {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 8px;
+    border: 1px solid var(--tray-border);
+    border-radius: 5px;
+    background: var(--bar-bg);
+}
+
+.ctrl-fx-note {
+    font-size: 9.5px;
+    color: var(--color-dim);
+    line-height: 1.3;
+}
+
+.ctrl-fx-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 10px;
+}
+
+@media (max-width: 560px) {
+    .ctrl-fx-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.ctrl-fx-slider {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.ctrl-fx-slider-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 9.5px;
+}
+
+.ctrl-fx-slider-lbl {
+    color: var(--editor-toolbar-text);
+    font-weight: 600;
+}
+
+.ctrl-fx-slider-val {
+    color: var(--color-system);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.ctrl-fx-slider .cmd-slider {
+    width: 100%;
+    margin: 0;
+}
+
+.ctrl-fx-pill {
+    padding: 2px 7px;
+    font-size: 9.5px;
 }
 
 .ctrl-keys-oct {
@@ -3939,6 +4030,7 @@ body.stage-mode #editor-textarea {
 </head>
 <body>
     <canvas id="stage-scope-canvas" aria-hidden="true"></canvas>
+    <input id="session-file-input" type="file" multiple style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" aria-hidden="true" tabindex="-1">
     <div id="stage-hud" role="toolbar" aria-label="Stage Mode controls">
         <span id="stage-step-pill">STAGE</span>
         <button type="button" id="stage-run-btn" class="editor-btn" title="Run scratchpad (Ctrl+Enter)">&#9654; Run</button>
@@ -4001,6 +4093,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         <button type="button" class="ctrl-tab-btn active" data-ctrl-tab="sliders" role="tab" aria-selected="true">Sliders</button>
                         <button type="button" class="ctrl-tab-btn" data-ctrl-tab="pads" role="tab" aria-selected="false">Pads</button>
                         <button type="button" class="ctrl-tab-btn" data-ctrl-tab="keys" role="tab" aria-selected="false">Keys</button>
+                        <button type="button" class="ctrl-tab-btn" data-ctrl-tab="fx" role="tab" aria-selected="false">FX</button>
                     </div>
                     <div class="slider-rack-actions">
                         <button type="button" id="ctrl-learn-btn" class="editor-btn" title="MIDI Learn: bind hardware knobs/pads to Sliders &amp; Pads">Learn</button>
@@ -4029,6 +4122,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <div id="ctrl-tab-sliders" class="ctrl-body" role="tabpanel"></div>
                 <div id="ctrl-tab-pads" class="ctrl-body ctrl-pane-hidden" role="tabpanel"></div>
                 <div id="ctrl-tab-keys" class="ctrl-body ctrl-pane-hidden" role="tabpanel"></div>
+                <div id="ctrl-tab-fx" class="ctrl-body ctrl-pane-hidden" role="tabpanel"></div>
             </div>
 
             <div id="attached-files-tray" class="tray-floating">
@@ -7473,11 +7567,623 @@ function renderCtrlKeysTab(keysEl) {
     keysEl.appendChild(wrap);
 }
 
+const CTRL_FX_STORAGE_KEY = 'skred_ctrl_fx_v1';
+function defaultCtrlFxBus() {
+    return {
+        ms: 280,
+        fb: 10,
+        level: 14,
+        damp: 5,
+        hp: 0,
+        modFreq: 4,
+        modDepth: 3,
+        ping: true,
+        freeze: false,
+        bits: 0,
+        native: false
+    };
+}
+function loadCtrlFxState() {
+    const base = {
+        unit: 'delay',
+        bus: 1,
+        voice: 0,
+        buses: [defaultCtrlFxBus(), defaultCtrlFxBus(), defaultCtrlFxBus(), defaultCtrlFxBus()],
+        chorus: { rate: 0.65, depth: 3.5, level: 0.7, fb: 0.15 },
+        reverb: { type: 1, level: 0.6, damp: 0.45, room: 0.78 },
+        sends: { dsend: 12, csend: 0.35, rsend: 0.35 }
+    };
+    try {
+        const raw = localStorage.getItem(CTRL_FX_STORAGE_KEY);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+            if (['delay', 'chorus', 'reverb'].includes(parsed.unit)) base.unit = parsed.unit;
+            if (parsed.bus >= 1 && parsed.bus <= 4) base.bus = parsed.bus | 0;
+            if (parsed.voice >= 0 && parsed.voice <= 7) base.voice = parsed.voice | 0;
+            if (Array.isArray(parsed.buses) && parsed.buses.length === 4) {
+                base.buses = parsed.buses.map(b => Object.assign(defaultCtrlFxBus(), b || {}));
+            }
+            if (parsed.chorus) Object.assign(base.chorus, parsed.chorus);
+            if (parsed.reverb) Object.assign(base.reverb, parsed.reverb);
+            if (parsed.sends) Object.assign(base.sends, parsed.sends);
+        }
+    } catch (_) {}
+    return base;
+}
+const ctrlFxState = loadCtrlFxState();
+function saveCtrlFxState() {
+    try { localStorage.setItem(CTRL_FX_STORAGE_KEY, JSON.stringify(ctrlFxState)); } catch (_) {}
+}
+
+const fxPendingQueue = new Map();
+function queueCtrlFxSend(key, buildCmd) {
+    unlockAudio();
+    fxPendingQueue.set(key, buildCmd);
+    if (fxPendingQueue.size === 1) {
+        requestAnimationFrame(() => {
+            const entries = Array.from(fxPendingQueue.entries());
+            fxPendingQueue.clear();
+            const cmds = [];
+            for (const [, fn] of entries) {
+                const c = fn();
+                if (c) cmds.push(c);
+            }
+            if (cmds.length > 0) {
+                const joined = cmds.join('\n');
+                if (sendSkredCommand(joined)) {
+                    centerSpan.innerText = cmds[cmds.length - 1].split('\n').pop();
+                }
+            }
+        });
+    }
+}
+
+function getLiveBpmForFx() {
+    const el = document.getElementById('status-bpm') || document.getElementById('bpm-display');
+    if (el) {
+        const m = String(el.textContent || '').match(/(\d+(?:\.\d+)?)/);
+        if (m) {
+            const v = parseFloat(m[1]);
+            if (Number.isFinite(v) && v >= 20 && v <= 400) return v;
+        }
+    }
+    return 120;
+}
+
+function buildDelayBusCoreCmd(busNum) {
+    const b = ctrlFxState.buses[busNum - 1];
+    return `delay ${busNum} 0 0 ${b.fb | 0} ${b.modFreq | 0} ${b.modDepth | 0} ${b.level | 0}\ndelay/ms ${busNum} ${Math.round(b.ms)}`;
+}
+
+function buildDelayBusFullCmd(busNum) {
+    const b = ctrlFxState.buses[busNum - 1];
+    return [
+        `delay ${busNum} 0 0 ${b.fb | 0} ${b.modFreq | 0} ${b.modDepth | 0} ${b.level | 0}`,
+        `delay/ms ${busNum} ${Math.round(b.ms)}`,
+        `delay/ping ${busNum} ${b.ping ? 1 : 0}`,
+        `delay/damp ${busNum} ${b.damp | 0} ${b.hp | 0}`,
+        `delay/grit ${busNum} ${b.bits | 0} ${b.native ? 1 : 0}`,
+        `delay/freeze ${busNum} ${b.freeze ? 1 : 0}`
+    ].join('\n');
+}
+
+function buildChorusCmd() {
+    const c = ctrlFxState.chorus;
+    return `chorus ${Number(c.rate).toFixed(2)} ${Number(c.depth).toFixed(1)} ${Number(c.level).toFixed(2)} ${Number(c.fb).toFixed(2)}`;
+}
+
+function buildReverbCmd() {
+    const r = ctrlFxState.reverb;
+    return `reverb ${r.type | 0} ${Number(r.level).toFixed(2)} ${Number(r.damp).toFixed(2)} ${Number(r.room).toFixed(2)}`;
+}
+
+function buildFxSnippetText() {
+    const busNum = ctrlFxState.bus;
+    const v = ctrlFxState.voice;
+    const s = ctrlFxState.sends;
+    if (ctrlFxState.unit === 'delay') {
+        return [
+            `# Delay Bus ${busNum}`,
+            buildDelayBusFullCmd(busNum),
+            `v${v} track ${busNum} dsend ${s.dsend | 0}`
+        ].join('\n');
+    }
+    if (ctrlFxState.unit === 'chorus') {
+        return [
+            '# Shared Stereo Chorus',
+            buildChorusCmd(),
+            `v${v} csend ${Number(s.csend).toFixed(2)}`
+        ].join('\n');
+    }
+    return [
+        '# Shared Algorithmic Reverb',
+        buildReverbCmd(),
+        `v${v} rsend ${Number(s.rsend).toFixed(2)}`
+    ].join('\n');
+}
+
+function createFxSlider({ label, min, max, step, value, format, onInput }) {
+    const wrap = document.createElement('div');
+    wrap.className = 'ctrl-fx-slider';
+    const head = document.createElement('div');
+    head.className = 'ctrl-fx-slider-head';
+    const lbl = document.createElement('span');
+    lbl.className = 'ctrl-fx-slider-lbl';
+    lbl.textContent = label;
+    const val = document.createElement('span');
+    val.className = 'ctrl-fx-slider-val';
+    val.textContent = format(value);
+    head.appendChild(lbl);
+    head.appendChild(val);
+
+    const rng = document.createElement('input');
+    rng.type = 'range';
+    rng.className = 'cmd-slider';
+    rng.min = String(min);
+    rng.max = String(max);
+    rng.step = String(step);
+    rng.value = String(value);
+    rng.setAttribute('aria-label', label);
+    rng.addEventListener('input', () => {
+        const n = Number(rng.value);
+        val.textContent = format(n);
+        onInput(n);
+    });
+    rng.addEventListener('change', saveCtrlFxState);
+
+    wrap.appendChild(head);
+    wrap.appendChild(rng);
+    return wrap;
+}
+
+function renderCtrlFxTab(fxEl) {
+    if (!fxEl) return;
+    fxEl.innerHTML = '';
+
+    // Top bar: FX unit switcher + Copy .sk
+    const topBar = document.createElement('div');
+    topBar.className = 'ctrl-fx-bar';
+    [
+        { id: 'delay', label: 'Delay 1-4' },
+        { id: 'chorus', label: 'Chorus' },
+        { id: 'reverb', label: 'Reverb' }
+    ].forEach(u => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'editor-btn ctrl-fx-pill' + (ctrlFxState.unit === u.id ? ' active' : '');
+        btn.textContent = u.label;
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            ctrlFxState.unit = u.id;
+            saveCtrlFxState();
+            renderCtrlFxTab(fxEl);
+        });
+        topBar.appendChild(btn);
+    });
+
+    const sep = document.createElement('span');
+    sep.className = 'ctrl-fx-sep';
+    topBar.appendChild(sep);
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'editor-btn ctrl-fx-pill';
+    copyBtn.textContent = 'Copy .sk';
+    copyBtn.title = 'Copy current FX settings as sk3 commands';
+    copyBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const txt = buildFxSnippetText();
+        try {
+            await navigator.clipboard.writeText(txt);
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => { copyBtn.textContent = 'Copy .sk'; }, 1200);
+        } catch (_) {
+            printToTerminalDirect(txt, 'system');
+        }
+    });
+    topBar.appendChild(copyBtn);
+    fxEl.appendChild(topBar);
+
+    const card = document.createElement('div');
+    card.className = 'ctrl-fx-section';
+
+    if (ctrlFxState.unit === 'delay') {
+        const busNum = ctrlFxState.bus;
+        const b = ctrlFxState.buses[busNum - 1];
+
+        // Bus selector + presets
+        const busBar = document.createElement('div');
+        busBar.className = 'ctrl-fx-bar';
+        for (let i = 1; i <= 4; i++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'editor-btn ctrl-fx-pill' + (busNum === i ? ' active' : '');
+            btn.textContent = `Bus ${i}`;
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctrlFxState.bus = i;
+                saveCtrlFxState();
+                renderCtrlFxTab(fxEl);
+            });
+            busBar.appendChild(btn);
+        }
+
+        const bSep = document.createElement('span');
+        bSep.className = 'ctrl-fx-sep';
+        busBar.appendChild(bSep);
+
+        const applyPreset = (patch, label) => {
+            Object.assign(b, patch);
+            saveCtrlFxState();
+            queueCtrlFxSend(`delay-full-${busNum}`, () => buildDelayBusFullCmd(busNum));
+            renderCtrlFxTab(fxEl);
+            centerSpan.innerText = `Delay Bus ${busNum}: ${label}`;
+        };
+        [
+            { label: 'Slap', patch: { ms: 95, fb: 4, level: 13, damp: 3, hp: 2, modFreq: 2, modDepth: 1, ping: false, freeze: false, bits: 0, native: false } },
+            { label: 'Dub', patch: { ms: 280, fb: 11, level: 15, damp: 6, hp: 2, modFreq: 4, modDepth: 4, ping: true, freeze: false, bits: 10, native: false } },
+            { label: 'Off', patch: { fb: 0, level: 0, freeze: false } }
+        ].forEach(p => {
+            const pb = document.createElement('button');
+            pb.type = 'button';
+            pb.className = 'editor-btn ctrl-fx-pill';
+            pb.textContent = p.label;
+            pb.addEventListener('click', (e) => {
+                e.stopPropagation();
+                applyPreset(p.patch, p.label);
+            });
+            busBar.appendChild(pb);
+        });
+        card.appendChild(busBar);
+
+        // Toggles + Tempo sync taps
+        const optBar = document.createElement('div');
+        optBar.className = 'ctrl-fx-bar';
+
+        const pingBtn = document.createElement('button');
+        pingBtn.type = 'button';
+        pingBtn.className = 'editor-btn ctrl-fx-pill' + (b.ping ? ' active' : '');
+        pingBtn.textContent = 'Ping-Pong';
+        pingBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            b.ping = !b.ping;
+            saveCtrlFxState();
+            queueCtrlFxSend(`delay-ping-${busNum}`, () => `delay/ping ${busNum} ${b.ping ? 1 : 0}`);
+            renderCtrlFxTab(fxEl);
+        });
+        optBar.appendChild(pingBtn);
+
+        const frzBtn = document.createElement('button');
+        frzBtn.type = 'button';
+        frzBtn.className = 'editor-btn ctrl-fx-pill' + (b.freeze ? ' active' : '');
+        frzBtn.textContent = 'Freeze';
+        frzBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            b.freeze = !b.freeze;
+            saveCtrlFxState();
+            queueCtrlFxSend(`delay-frz-${busNum}`, () => `delay/freeze ${busNum} ${b.freeze ? 1 : 0}`);
+            renderCtrlFxTab(fxEl);
+        });
+        optBar.appendChild(frzBtn);
+
+        const natBtn = document.createElement('button');
+        natBtn.type = 'button';
+        natBtn.className = 'editor-btn ctrl-fx-pill' + (b.native ? ' active' : '');
+        natBtn.textContent = 'Native SR';
+        natBtn.title = 'Toggle native sample-rate mode (off = vintage 24 kHz DDL character)';
+        natBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            b.native = !b.native;
+            saveCtrlFxState();
+            queueCtrlFxSend(`delay-grit-${busNum}`, () => `delay/grit ${busNum} ${b.bits | 0} ${b.native ? 1 : 0}`);
+            renderCtrlFxTab(fxEl);
+        });
+        optBar.appendChild(natBtn);
+
+        const oSep = document.createElement('span');
+        oSep.className = 'ctrl-fx-sep';
+        optBar.appendChild(oSep);
+
+        [
+            { label: '1/8', div: 0.5 },
+            { label: '3/16', div: 0.75 },
+            { label: '1/4', div: 1.0 },
+            { label: '3/8', div: 1.5 }
+        ].forEach(d => {
+            const tb = document.createElement('button');
+            tb.type = 'button';
+            tb.className = 'editor-btn ctrl-fx-pill';
+            tb.textContent = d.label;
+            tb.title = `Sync delay time to ${d.label} note at current BPM`;
+            tb.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const bpm = getLiveBpmForFx();
+                const ms = Math.max(10, Math.min(1500, Math.round((60000 / bpm) * d.div)));
+                b.ms = ms;
+                saveCtrlFxState();
+                queueCtrlFxSend(`delay-ms-${busNum}`, () => `delay/ms ${busNum} ${ms}`);
+                renderCtrlFxTab(fxEl);
+            });
+            optBar.appendChild(tb);
+        });
+        card.appendChild(optBar);
+
+        const grid = document.createElement('div');
+        grid.className = 'ctrl-fx-grid';
+        grid.appendChild(createFxSlider({
+            label: 'Time', min: 10, max: 1500, step: 5, value: b.ms,
+            format: v => `${Math.round(v)} ms`,
+            onInput: v => {
+                b.ms = Math.round(v);
+                queueCtrlFxSend(`delay-ms-${busNum}`, () => `delay/ms ${busNum} ${b.ms}`);
+            }
+        }));
+        grid.appendChild(createFxSlider({
+            label: 'Feedback', min: 0, max: 15, step: 1, value: b.fb,
+            format: v => `${v | 0}/15`,
+            onInput: v => {
+                b.fb = v | 0;
+                queueCtrlFxSend(`delay-core-${busNum}`, () => buildDelayBusCoreCmd(busNum));
+            }
+        }));
+        grid.appendChild(createFxSlider({
+            label: 'Wet Level', min: 0, max: 15, step: 1, value: b.level,
+            format: v => `${v | 0}/15`,
+            onInput: v => {
+                b.level = v | 0;
+                queueCtrlFxSend(`delay-core-${busNum}`, () => buildDelayBusCoreCmd(busNum));
+            }
+        }));
+        grid.appendChild(createFxSlider({
+            label: 'Damp LP', min: 0, max: 15, step: 1, value: b.damp,
+            format: v => `${v | 0}/15`,
+            onInput: v => {
+                b.damp = v | 0;
+                queueCtrlFxSend(`delay-damp-${busNum}`, () => `delay/damp ${busNum} ${b.damp} ${b.hp | 0}`);
+            }
+        }));
+        grid.appendChild(createFxSlider({
+            label: 'HP Cut', min: 0, max: 15, step: 1, value: b.hp,
+            format: v => `${v | 0}/15`,
+            onInput: v => {
+                b.hp = v | 0;
+                queueCtrlFxSend(`delay-damp-${busNum}`, () => `delay/damp ${busNum} ${b.damp | 0} ${b.hp}`);
+            }
+        }));
+        grid.appendChild(createFxSlider({
+            label: 'Bits (Grit)', min: 0, max: 16, step: 1, value: b.bits,
+            format: v => (v | 0) === 0 ? '12b def' : `${v | 0}-bit`,
+            onInput: v => {
+                b.bits = v | 0;
+                queueCtrlFxSend(`delay-grit-${busNum}`, () => `delay/grit ${busNum} ${b.bits} ${b.native ? 1 : 0}`);
+            }
+        }));
+        grid.appendChild(createFxSlider({
+            label: 'Mod Rate', min: 0, max: 31, step: 1, value: b.modFreq,
+            format: v => `${v | 0}/31`,
+            onInput: v => {
+                b.modFreq = v | 0;
+                queueCtrlFxSend(`delay-core-${busNum}`, () => buildDelayBusCoreCmd(busNum));
+            }
+        }));
+        grid.appendChild(createFxSlider({
+            label: 'Mod Depth', min: 0, max: 31, step: 1, value: b.modDepth,
+            format: v => `${v | 0}/31`,
+            onInput: v => {
+                b.modDepth = v | 0;
+                queueCtrlFxSend(`delay-core-${busNum}`, () => buildDelayBusCoreCmd(busNum));
+            }
+        }));
+        card.appendChild(grid);
+    } else if (ctrlFxState.unit === 'chorus') {
+        const c = ctrlFxState.chorus;
+        const cBar = document.createElement('div');
+        cBar.className = 'ctrl-fx-bar';
+        const cTitle = document.createElement('span');
+        cTitle.className = 'ctrl-fx-note';
+        cTitle.textContent = 'Shared stereo chorus bus (any voice with csend > 0)';
+        cBar.appendChild(cTitle);
+        const cSep = document.createElement('span');
+        cSep.className = 'ctrl-fx-sep';
+        cBar.appendChild(cSep);
+        const rst = document.createElement('button');
+        rst.type = 'button';
+        rst.className = 'editor-btn ctrl-fx-pill';
+        rst.textContent = 'Default';
+        rst.addEventListener('click', (e) => {
+            e.stopPropagation();
+            Object.assign(c, { rate: 0.65, depth: 3.5, level: 0.7, fb: 0.15 });
+            saveCtrlFxState();
+            queueCtrlFxSend('chorus', () => buildChorusCmd());
+            renderCtrlFxTab(fxEl);
+        });
+        cBar.appendChild(rst);
+        card.appendChild(cBar);
+
+        const grid = document.createElement('div');
+        grid.className = 'ctrl-fx-grid';
+        grid.appendChild(createFxSlider({
+            label: 'Rate', min: 0.05, max: 4.0, step: 0.05, value: c.rate,
+            format: v => `${Number(v).toFixed(2)} Hz`,
+            onInput: v => { c.rate = v; queueCtrlFxSend('chorus', () => buildChorusCmd()); }
+        }));
+        grid.appendChild(createFxSlider({
+            label: 'Depth', min: 0, max: 15, step: 0.1, value: c.depth,
+            format: v => `${Number(v).toFixed(1)} ms`,
+            onInput: v => { c.depth = v; queueCtrlFxSend('chorus', () => buildChorusCmd()); }
+        }));
+        grid.appendChild(createFxSlider({
+            label: 'Level', min: 0, max: 1, step: 0.02, value: c.level,
+            format: v => Number(v).toFixed(2),
+            onInput: v => { c.level = v; queueCtrlFxSend('chorus', () => buildChorusCmd()); }
+        }));
+        grid.appendChild(createFxSlider({
+            label: 'Feedback', min: 0, max: 0.7, step: 0.02, value: c.fb,
+            format: v => Number(v).toFixed(2),
+            onInput: v => { c.fb = v; queueCtrlFxSend('chorus', () => buildChorusCmd()); }
+        }));
+        card.appendChild(grid);
+    } else {
+        const r = ctrlFxState.reverb;
+        const rBar = document.createElement('div');
+        rBar.className = 'ctrl-fx-bar';
+        ['Room', 'Hall', 'Plate', 'Cavern'].forEach((name, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'editor-btn ctrl-fx-pill' + ((r.type | 0) === idx ? ' active' : '');
+            btn.textContent = name;
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                r.type = idx;
+                saveCtrlFxState();
+                queueCtrlFxSend('reverb', () => buildReverbCmd());
+                renderCtrlFxTab(fxEl);
+            });
+            rBar.appendChild(btn);
+        });
+        const rSep = document.createElement('span');
+        rSep.className = 'ctrl-fx-sep';
+        rBar.appendChild(rSep);
+        const rst = document.createElement('button');
+        rst.type = 'button';
+        rst.className = 'editor-btn ctrl-fx-pill';
+        rst.textContent = 'Default';
+        rst.addEventListener('click', (e) => {
+            e.stopPropagation();
+            Object.assign(r, { type: 1, level: 0.6, damp: 0.45, room: 0.78 });
+            saveCtrlFxState();
+            queueCtrlFxSend('reverb', () => buildReverbCmd());
+            renderCtrlFxTab(fxEl);
+        });
+        rBar.appendChild(rst);
+        card.appendChild(rBar);
+
+        const grid = document.createElement('div');
+        grid.className = 'ctrl-fx-grid';
+        grid.appendChild(createFxSlider({
+            label: 'Level', min: 0, max: 1, step: 0.02, value: r.level,
+            format: v => Number(v).toFixed(2),
+            onInput: v => { r.level = v; queueCtrlFxSend('reverb', () => buildReverbCmd()); }
+        }));
+        grid.appendChild(createFxSlider({
+            label: 'Damping', min: 0, max: 1, step: 0.02, value: r.damp,
+            format: v => Number(v).toFixed(2),
+            onInput: v => { r.damp = v; queueCtrlFxSend('reverb', () => buildReverbCmd()); }
+        }));
+        grid.appendChild(createFxSlider({
+            label: 'Room Size', min: 0, max: 0.98, step: 0.02, value: r.room,
+            format: v => Number(v).toFixed(2),
+            onInput: v => { r.room = v; queueCtrlFxSend('reverb', () => buildReverbCmd()); }
+        }));
+        card.appendChild(grid);
+    }
+
+    fxEl.appendChild(card);
+
+    // Quick per-voice routing + send strip
+    const sendsBox = document.createElement('div');
+    sendsBox.className = 'ctrl-fx-sends';
+    const sendTop = document.createElement('div');
+    sendTop.className = 'ctrl-fx-bar';
+
+    const vSel = document.createElement('select');
+    vSel.className = 'ctrl-midi-select';
+    vSel.setAttribute('aria-label', 'Voice for FX send');
+    for (let i = 0; i < 8; i++) {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = `Voice v${i}`;
+        if (i === ctrlFxState.voice) opt.selected = true;
+        vSel.appendChild(opt);
+    }
+    vSel.addEventListener('change', () => {
+        ctrlFxState.voice = parseInt(vSel.value, 10) || 0;
+        saveCtrlFxState();
+        renderCtrlFxTab(fxEl);
+    });
+    sendTop.appendChild(vSel);
+
+    if (ctrlFxState.unit === 'delay') {
+        const routeBtn = document.createElement('button');
+        routeBtn.type = 'button';
+        routeBtn.className = 'editor-btn ctrl-fx-pill';
+        routeBtn.textContent = `Route v${ctrlFxState.voice} → Bus ${ctrlFxState.bus}`;
+        routeBtn.title = `Assign voice v${ctrlFxState.voice} to track ${ctrlFxState.bus} so it feeds Delay Bus ${ctrlFxState.bus}`;
+        routeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const v = ctrlFxState.voice;
+            const busNum = ctrlFxState.bus;
+            const ds = ctrlFxState.sends.dsend | 0;
+            queueCtrlFxSend(`route-v${v}`, () => `${buildDelayBusFullCmd(busNum)}\nv${v} track ${busNum} dsend ${ds}`);
+        });
+        sendTop.appendChild(routeBtn);
+
+        const unrouteBtn = document.createElement('button');
+        unrouteBtn.type = 'button';
+        unrouteBtn.className = 'editor-btn ctrl-fx-pill';
+        unrouteBtn.textContent = 'Dry (track 0)';
+        unrouteBtn.title = `Remove v${ctrlFxState.voice} from delay bus (track 0 dsend 0)`;
+        unrouteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const v = ctrlFxState.voice;
+            queueCtrlFxSend(`route-v${v}`, () => `v${v} track 0 dsend 0`);
+        });
+        sendTop.appendChild(unrouteBtn);
+    }
+    sendsBox.appendChild(sendTop);
+
+    if (ctrlFxState.unit === 'delay') {
+        sendsBox.appendChild(createFxSlider({
+            label: `v${ctrlFxState.voice} Delay Send (track ${ctrlFxState.bus})`,
+            min: 0, max: 15, step: 1, value: ctrlFxState.sends.dsend,
+            format: v => `${v | 0}/15`,
+            onInput: v => {
+                ctrlFxState.sends.dsend = v | 0;
+                const voice = ctrlFxState.voice;
+                const busNum = ctrlFxState.bus;
+                queueCtrlFxSend(`dsend-${voice}`, () => `v${voice} track ${busNum} dsend ${ctrlFxState.sends.dsend}`);
+            }
+        }));
+        const hint = document.createElement('div');
+        hint.className = 'ctrl-fx-note';
+        hint.textContent = `Delay Bus 1..4 listens to voices on track 1..4. Moving Send auto-routes v${ctrlFxState.voice} to track ${ctrlFxState.bus}.`;
+        sendsBox.appendChild(hint);
+    } else if (ctrlFxState.unit === 'chorus') {
+        sendsBox.appendChild(createFxSlider({
+            label: `v${ctrlFxState.voice} Chorus Send`,
+            min: 0, max: 1, step: 0.02, value: ctrlFxState.sends.csend,
+            format: v => Number(v).toFixed(2),
+            onInput: v => {
+                ctrlFxState.sends.csend = v;
+                const voice = ctrlFxState.voice;
+                queueCtrlFxSend(`csend-${voice}`, () => `v${voice} csend ${Number(v).toFixed(2)}`);
+            }
+        }));
+    } else {
+        sendsBox.appendChild(createFxSlider({
+            label: `v${ctrlFxState.voice} Reverb Send`,
+            min: 0, max: 1, step: 0.02, value: ctrlFxState.sends.rsend,
+            format: v => Number(v).toFixed(2),
+            onInput: v => {
+                ctrlFxState.sends.rsend = v;
+                const voice = ctrlFxState.voice;
+                queueCtrlFxSend(`rsend-${voice}`, () => `v${voice} rsend ${Number(v).toFixed(2)}`);
+            }
+        }));
+    }
+
+    fxEl.appendChild(sendsBox);
+}
+
 function renderCtrlPanel() {
     const slidersEl = document.getElementById('ctrl-tab-sliders');
     const padsEl = document.getElementById('ctrl-tab-pads');
     const keysEl = document.getElementById('ctrl-tab-keys');
+    const fxEl = document.getElementById('ctrl-tab-fx');
     const editBtn = document.getElementById('ctrl-edit-btn');
+    const learnBtn = document.getElementById('ctrl-learn-btn');
+    const midiBar = sliderBar ? sliderBar.querySelector('.ctrl-midi-bar') : null;
     if (!slidersEl || !padsEl) return;
 
     document.querySelectorAll('.ctrl-tab-btn').forEach(b => {
@@ -7488,14 +8194,22 @@ function renderCtrlPanel() {
     slidersEl.classList.toggle('ctrl-pane-hidden', ctrlState.tab !== 'sliders');
     padsEl.classList.toggle('ctrl-pane-hidden', ctrlState.tab !== 'pads');
     if (keysEl) keysEl.classList.toggle('ctrl-pane-hidden', ctrlState.tab !== 'keys');
+    if (fxEl) fxEl.classList.toggle('ctrl-pane-hidden', ctrlState.tab !== 'fx');
+    if (midiBar) midiBar.classList.toggle('ctrl-pane-hidden', ctrlState.tab === 'fx');
     if (editBtn) {
         editBtn.classList.toggle('active', ctrlState.editing);
         editBtn.textContent = ctrlState.editing ? 'Done' : 'Edit';
-        editBtn.style.display = ctrlState.tab === 'keys' ? 'none' : '';
+        editBtn.style.display = (ctrlState.tab === 'keys' || ctrlState.tab === 'fx') ? 'none' : '';
+    }
+    if (learnBtn) {
+        learnBtn.style.display = ctrlState.tab === 'fx' ? 'none' : '';
     }
     updateCtrlLearnBanner();
     if (keysEl && ctrlState.tab === 'keys') {
         renderCtrlKeysTab(keysEl);
+    }
+    if (fxEl && ctrlState.tab === 'fx') {
+        renderCtrlFxTab(fxEl);
     }
 
     // Render Sliders tab
@@ -8293,6 +9007,11 @@ function ensureFsParentDirs(fs, path) {
 }
 
 function writeVirtualFile(name, bytes, followUpCmd) {
+    if (typeof recordAttachedFile === "function") {
+        const lower = String(name || '').toLowerCase();
+        const type = /\.(wav|mp3|flac|ogg|aif|aiff)$/.test(lower) ? 'wav' : (lower.endsWith('.zip') ? 'zip' : 'file');
+        recordAttachedFile(name, bytes ? bytes.length : 0, type);
+    }
     const fs = window.FS || (typeof Module !== "undefined" ? Module.FS : null);
     if (fs && fs.writeFile) {
         try {
@@ -8307,10 +9026,6 @@ function writeVirtualFile(name, bytes, followUpCmd) {
         return true;
     }
     return false;
-    if (typeof recordAttachedFile === "function") {
-        const type = name.endsWith('.wav') || name.endsWith('.mp3') ? 'wav' : (name.endsWith('.zip') ? 'zip' : 'file');
-        recordAttachedFile(name, bytes ? bytes.length : 0, type);
-    }
 }
 
 async function pasteToVirtualFile(targetName = 'paste.sk') {
@@ -8760,37 +9475,61 @@ async function openSkodeLink(input, opts) {
 let stageModeActive = false;
 let stageScopeRafId = 0;
 let stageScopeBuf = null;
+let stageScopeLastDraw = 0;
+let stageScopeWasSilent = false;
+let stageScopeLastTheme = '';
 
-function drawStageScopeFrame() {
+function drawStageScopeFrame(now) {
     stageScopeRafId = 0;
     if (!stageModeActive) return;
+    stageScopeRafId = requestAnimationFrame(drawStageScopeFrame);
+    if (document.hidden) return;
+    if (now && now - stageScopeLastDraw < 33) return; // ~30 fps cap
+    stageScopeLastDraw = now || performance.now();
+
     const canvas = document.getElementById('stage-scope-canvas');
     if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cw = Math.max(1, Math.floor(window.innerWidth * dpr));
-    const ch = Math.max(1, Math.floor(window.innerHeight * dpr));
-    if (canvas.width !== cw || canvas.height !== ch) {
+    const cw = Math.max(1, Math.floor(window.innerWidth));
+    const ch = Math.max(1, Math.floor(window.innerHeight));
+    const theme = document.documentElement.dataset.theme || 'dark';
+    const resized = canvas.width !== cw || canvas.height !== ch;
+    if (resized) {
         canvas.width = cw;
         canvas.height = ch;
     }
-    const ctx = canvas.getContext('2d');
-    const isLight = document.documentElement.dataset.theme === 'light';
-    ctx.fillStyle = isLight ? '#f8fafc' : '#050811';
-    ctx.fillRect(0, 0, cw, ch);
+    if (resized || theme !== stageScopeLastTheme) {
+        stageScopeWasSilent = false;
+        stageScopeLastTheme = theme;
+    }
 
-    const mid = ch * 0.5;
-    ctx.strokeStyle = isLight ? 'rgba(13,122,111,0.14)' : 'rgba(52,211,153,0.12)';
-    ctx.lineWidth = Math.max(1, dpr);
-    ctx.beginPath();
-    ctx.moveTo(0, mid);
-    ctx.lineTo(cw, mid);
-    ctx.stroke();
-
+    let hasSignal = false;
     if (typeof scopeAnalyserL !== 'undefined' && scopeAnalyserL) {
         if (!stageScopeBuf || stageScopeBuf.length !== scopeAnalyserL.fftSize) {
             stageScopeBuf = new Float32Array(scopeAnalyserL.fftSize);
         }
         scopeAnalyserL.getFloatTimeDomainData(stageScopeBuf);
+        for (let i = 0; i < stageScopeBuf.length; i += 8) {
+            if (Math.abs(stageScopeBuf[i]) > 0.0005) { hasSignal = true; break; }
+        }
+    }
+    if (!hasSignal && stageScopeWasSilent) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const isLight = theme === 'light';
+    ctx.fillStyle = isLight ? '#f8fafc' : '#050811';
+    ctx.fillRect(0, 0, cw, ch);
+
+    const mid = ch * 0.5;
+    ctx.strokeStyle = isLight ? 'rgba(13,122,111,0.14)' : 'rgba(52,211,153,0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, mid);
+    ctx.lineTo(cw, mid);
+    ctx.stroke();
+
+    if (hasSignal && stageScopeBuf) {
+        stageScopeWasSilent = false;
         let trig = 0;
         const span = 1024;
         const lim = Math.min(stageScopeBuf.length - span, 2048);
@@ -8798,9 +9537,10 @@ function drawStageScopeFrame() {
             if (stageScopeBuf[i - 1] <= 0 && stageScopeBuf[i] > 0) { trig = i; break; }
         }
         ctx.strokeStyle = isLight ? 'rgba(13,122,111,0.55)' : 'rgba(52,211,153,0.62)';
-        ctx.lineWidth = Math.max(2, 2.5 * dpr);
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        for (let x = 0; x < cw; x += Math.max(1, Math.floor(dpr))) {
+        const step = cw > 900 ? 2 : 1;
+        for (let x = 0; x < cw; x += step) {
             const idx = trig + Math.floor((x / cw) * span);
             const s = stageScopeBuf[idx] || 0;
             const y = mid - Math.max(-1, Math.min(1, s * 1.1)) * (ch * 0.36);
@@ -8808,9 +9548,9 @@ function drawStageScopeFrame() {
             else ctx.lineTo(x, y);
         }
         ctx.stroke();
+    } else {
+        stageScopeWasSilent = true;
     }
-
-    stageScopeRafId = requestAnimationFrame(drawStageScopeFrame);
 }
 
 function toggleStageMode(force) {
@@ -8819,7 +9559,11 @@ function toggleStageMode(force) {
     document.body.classList.toggle('stage-mode', stageModeActive);
     const menuBtn = document.getElementById('stage-mode-menu-btn');
     if (menuBtn) menuBtn.textContent = stageModeActive ? 'Stage Mode: On' : 'Stage Mode: Off';
+    if (typeof connectScopeTap === 'function') {
+        connectScopeTap(stageModeActive || (scopeOpen && scopeViewMode !== 'waves'));
+    }
     if (stageModeActive) {
+        stageScopeWasSilent = false;
         if (typeof toggleEditorSplit === 'function') toggleEditorSplit(true);
         const ed = document.getElementById('editor-textarea');
         if (ed) setTimeout(() => ed.focus(), 40);
@@ -8894,6 +9638,46 @@ function checkAutoLoadSnippet() {
 }
 checkAutoLoadSnippet();
 
+function readFileBytesSafe(file) {
+    if (file && typeof file.arrayBuffer === 'function') {
+        return file.arrayBuffer().then(buf => new Uint8Array(buf)).catch(() => readFileBytesFallback(file));
+    }
+    return readFileBytesFallback(file);
+}
+
+function readFileBytesFallback(file) {
+    return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(new Uint8Array(fr.result || new ArrayBuffer(0)));
+        fr.onerror = () => reject(fr.error || new Error('FileReader failed'));
+        fr.readAsArrayBuffer(file);
+    });
+}
+
+function isZipMagic(bytes) {
+    return bytes && bytes.length >= 4 &&
+        bytes[0] === 0x50 && bytes[1] === 0x4B &&
+        (bytes[2] === 0x03 || bytes[2] === 0x05 || bytes[2] === 0x07);
+}
+
+async function waitForEngineReady(timeoutMs = 6000) {
+    unlockAudio();
+    if (workletReady && workletNode) return true;
+    if (!workletFailed && !workletInitAttempted && typeof initAudioWorklet === 'function') {
+        initAudioWorklet();
+    }
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+        if (workletReady && workletNode) return true;
+        if (workletFailed && typeof Module !== 'undefined' && Module && typeof Module._skred_start === 'function') {
+            ensureBooted();
+            return true;
+        }
+        await new Promise(r => setTimeout(r, 50));
+    }
+    return !!(workletNode || running);
+}
+
 async function loadLocalFilesSmart(fileList, opts) {
     const options = opts || {};
     const files = Array.from(fileList || []).filter(Boolean);
@@ -8901,17 +9685,25 @@ async function loadLocalFilesSmart(fileList, opts) {
     const audioFiles = files.filter(f => /\.(wav|mp3|flac|ogg|aif|aiff)$/i.test(f.name || ''));
     const otherFiles = files.filter(f => !/\.(wav|mp3|flac|ogg|aif|aiff)$/i.test(f.name || ''));
 
+    await waitForEngineReady(6000);
+
     if (audioFiles.length && options.loadAudioToWaves !== false && typeof loadLocalAudioFilesIntoWaves === 'function') {
         await loadLocalAudioFilesIntoWaves(audioFiles);
     }
 
     for (const file of otherFiles) {
         try {
-            const bytes = new Uint8Array(await file.arrayBuffer());
+            const bytes = await readFileBytesSafe(file);
+            if (!bytes || bytes.length === 0) {
+                printToTerminalDirect(`Skipping empty file [${file.name}] (if stored in iCloud/Drive, download locally first).`, 'error');
+                continue;
+            }
             const lower = (file.name || '').toLowerCase();
-            const safeName = (file.name || 'file').replace(/[\[\]\r\n]/g, '_');
+            const isZip = lower.endsWith('.zip') || isZipMagic(bytes);
+            let safeName = (file.name || 'file').replace(/[\[\]\r\n]/g, '_');
+            if (isZip && !safeName.toLowerCase().endsWith('.zip')) safeName += '.zip';
 
-            if (lower.endsWith('.zip')) {
+            if (isZip) {
                 unlockAudio();
                 ensureBooted();
                 if (workletAudioContext && workletAudioContext.state === 'suspended') {
@@ -8921,11 +9713,17 @@ async function loadLocalFilesSmart(fileList, opts) {
                 const runCmd = `[${safeName}] ${zipCmd}`;
                 const posted = writeVirtualFile(safeName, bytes, runCmd);
                 if (!posted) sendSkredCommand(runCmd);
-                printToTerminal(`Loaded [${safeName}] (${bytes.length} bytes) -> ${runCmd}`, 'system');
+                printToTerminalDirect(`Loaded [${safeName}] (${bytes.length} bytes) -> ${runCmd}`, 'dim');
                 if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = `[${safeName}] ${zipCmd}`;
-                if (typeof scheduleSeqSnapshot === 'function') scheduleSeqSnapshot(350);
-                if (typeof scheduleWaveBrowserRefresh === 'function') scheduleWaveBrowserRefresh(420, true);
-            } else if (lower.endsWith('.sk')) {
+                if (workletAudioContext && workletAudioContext.state !== 'running' && typeof showAudioUnlockBanner === 'function') {
+                    showAudioUnlockBanner(`Session [${safeName}] loaded — tap to start browser audio`, () => {
+                        unlockAudio();
+                        if (workletAudioContext) workletAudioContext.resume().catch(() => {});
+                    });
+                }
+                if (typeof scheduleSeqSnapshot === 'function') scheduleSeqSnapshot(400);
+                if (typeof scheduleWaveBrowserRefresh === 'function') scheduleWaveBrowserRefresh(500, true);
+            } else if (lower.endsWith('.sk') || lower.endsWith('.txt')) {
                 const text = new TextDecoder().decode(bytes);
                 const ed = document.getElementById('editor-textarea');
                 if (ed) {
@@ -8940,18 +9738,24 @@ async function loadLocalFilesSmart(fileList, opts) {
                 const runCmd = `[${safeName}] /ls`;
                 const posted = writeVirtualFile(safeName, bytes, runCmd);
                 if (!posted) sendSkredCommand(runCmd);
-                printToTerminal(`Loaded & ran [${safeName}] (${bytes.length} bytes) -> ${runCmd}`, 'system');
+                printToTerminalDirect(`Loaded & ran [${safeName}] (${bytes.length} bytes) -> ${runCmd}`, 'dim');
                 if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = `[${safeName}]`;
-                if (typeof scheduleSeqSnapshot === 'function') scheduleSeqSnapshot(300);
-                if (typeof scheduleWaveBrowserRefresh === 'function') scheduleWaveBrowserRefresh(350, false);
+                if (workletAudioContext && workletAudioContext.state !== 'running' && typeof showAudioUnlockBanner === 'function') {
+                    showAudioUnlockBanner(`Script [${safeName}] loaded — tap to start browser audio`, () => {
+                        unlockAudio();
+                        if (workletAudioContext) workletAudioContext.resume().catch(() => {});
+                    });
+                }
+                if (typeof scheduleSeqSnapshot === 'function') scheduleSeqSnapshot(350);
+                if (typeof scheduleWaveBrowserRefresh === 'function') scheduleWaveBrowserRefresh(450, false);
             } else {
                 writeVirtualFile(safeName, bytes);
-                printToTerminal(`Attached [${safeName}] (${bytes.length} bytes)`, 'system');
+                printToTerminalDirect(`Attached [${safeName}] (${bytes.length} bytes)`, 'dim');
                 if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = `[${safeName}]`;
             }
         } catch (err) {
             console.error(`Failed to load ${file.name}:`, err);
-            printToTerminal(`Error loading ${file.name}: ${err.message || err}`, 'error');
+            printToTerminalDirect(`Error loading ${file.name}: ${err.message || err}`, 'error');
         }
     }
     if (options.showTray && typeof toggleFilesTray === 'function') {
@@ -8959,18 +9763,38 @@ async function loadLocalFilesSmart(fileList, opts) {
     }
 }
 
+(function wirePersistentSessionFileInput() {
+    const inp = document.getElementById('session-file-input');
+    if (!inp) return;
+    inp.addEventListener('change', async (e) => {
+        const files = e.target.files ? Array.from(e.target.files) : [];
+        inp.value = '';
+        if (files.length) {
+            await loadLocalFilesSmart(files, { loadAudioToWaves: true, showTray: false });
+        }
+        const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        if (!isTouch && cmdInput) cmdInput.focus();
+    });
+})();
+
 function openLoadSessionDialog() {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = '.zip,.sk,.wav,.mp3,.flac,.ogg,.aif,.aiff';
-    input.multiple = true;
-    input.onchange = async (e) => {
+    // Unlock audio synchronously while inside the user's tap gesture (critical on iOS/Android)
+    unlockAudio();
+    const inp = document.getElementById('session-file-input');
+    if (inp) {
+        inp.value = '';
+        inp.click();
+        return;
+    }
+    const fallback = document.createElement('input');
+    fallback.type = 'file';
+    fallback.multiple = true;
+    fallback.onchange = async (e) => {
         if (e.target.files && e.target.files.length) {
             await loadLocalFilesSmart(e.target.files, { loadAudioToWaves: true, showTray: false });
         }
-        cmdInput.focus();
     };
-    input.click();
+    fallback.click();
 }
 
 async function runAttachedFileAction(file) {
@@ -10337,7 +11161,7 @@ function initScopeNodes() {
     scopeAnalyserR.fftSize = SCOPE_FFT_SIZE;
     scopeSplitter.connect(scopeAnalyserL, 0);
     scopeSplitter.connect(scopeAnalyserR, 1);
-    if (scopeOpen) connectScopeTap(true);
+    if (scopeOpen || stageModeActive) connectScopeTap(true);
 }
 
 function connectScopeTap(enable) {
@@ -10540,7 +11364,7 @@ function setScopeOpen(open) {
     scopeOpen = !!open;
     const panel = document.getElementById('scope-panel');
     if (panel) panel.classList.toggle('scope-open', scopeOpen);
-    connectScopeTap(scopeOpen && scopeViewMode !== 'waves');
+    connectScopeTap(stageModeActive || (scopeOpen && scopeViewMode !== 'waves'));
     scopeWasSilent = false;
     if (scopeOpen) {
         if (scopeViewMode === 'waves') {
@@ -11864,7 +12688,7 @@ function setScopeMode(mode) {
     updateScopeTitle();
     if (scopeOpen) {
         if (next === 'waves') {
-            connectScopeTap(false);
+            connectScopeTap(stageModeActive);
             if (scopeRafId) { cancelAnimationFrame(scopeRafId); scopeRafId = 0; }
             requestAnimationFrame(() => refreshWaveBrowserView(true));
             startAudioInMeterLoop();
