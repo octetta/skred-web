@@ -4505,7 +4505,10 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         <div id="seq-scenes-grid" class="seq-grid"></div>
                     </div>
                     <div id="seq-patterns-section">
-                        <div class="seq-section-label">Patterns (click to toggle &middot; Edit to inspect steps)</div>
+                        <div class="seq-section-label">
+                            <span>Patterns (click to toggle &middot; Edit for steps)</span>
+                            <button type="button" id="seq-new-pattern-btn" class="editor-btn" title="Create a new 16-step pattern and open Step Editor">+ Pattern</button>
+                        </div>
                         <div id="seq-patterns-grid" class="seq-grid"></div>
                     </div>
                 </div>
@@ -13809,6 +13812,7 @@ function pollMainThreadControlEvents() {
     const pauseBtn = document.getElementById('seq-pause-btn');
     const stopBtn = document.getElementById('seq-stop-btn');
     const newSceneBtn = document.getElementById('seq-new-scene-btn');
+    const newPatternBtn = document.getElementById('seq-new-pattern-btn');
 
     if (toggleBtn) toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!liveSeqState.open); });
     if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(false); });
@@ -13818,6 +13822,25 @@ function pollMainThreadControlEvents() {
         let nextFree = 0;
         while (nextFree < 64 && liveSeqState.scenes.has(nextFree)) nextFree++;
         openSceneEditor(nextFree < 64 ? nextFree : 0);
+    });
+    if (newPatternBtn) newPatternBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof unlockAudio === 'function') unlockAudio();
+        if (workletAudioContext && workletAudioContext.state === 'suspended') {
+            workletAudioContext.resume().catch(() => {});
+        }
+        if (!ensureBooted()) return;
+        let nextFree = 0;
+        while (nextFree < 64 && liveSeqState.patterns.has(nextFree)) nextFree++;
+        const pid = nextFree < 64 ? nextFree : 0;
+        if (!liveSeqState.patterns.has(pid)) {
+            sendPatternSetLength(-1, pid, 16);
+        }
+        const pat = liveSeqState.patterns.get(pid);
+        const lbl = pat && pat.title ? `y${pid} \u00B7 ${pat.title}` : `global y${pid}`;
+        openStepEditor(-1, pid, lbl, pid);
+        _lastSeqSnapSig = '';
+        setTimeout(requestSeqSnapshot, 80);
     });
     if (playBtn) playBtn.addEventListener('click', (e) => {
         e.stopPropagation();
