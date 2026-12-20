@@ -672,11 +672,11 @@
     <p>Slots <code>w82..w99</code> are ready-to-play one-shot percussion samples &mdash; no external WAV files needed. Trigger a quick 808 phrase using <code>w82</code> (kick), <code>w83</code> (snare), <code>w84</code> (closed hat), <code>w86</code> (clap), and <code>w96</code> (cowbell):</p>
 
     <div class="code-cell" data-label="Audition built-in drum bank (w82..w99)">
-      <textarea spellcheck="false" rows="5">v1 w82 a-4 t 0 0 1 0 l1
-[v2 w84 a-8 t 0 0 1 0 l1] +0.18
-[v3 w83 a-4 t 0 0 1 0 l1] +0.36
-[v4 w86 a-5 t 0 0 1 0 l1] +0.54
-[v5 w96 a-7 t 0 0 1 0 l1] +0.72</textarea>
+      <textarea spellcheck="false" rows="5">v1 w82 a-4 on
+~0.18 v2 w84 a-8 on
+~0.36 v3 w83 a-4 on
+~0.54 v4 w86 a-5 on
+~0.72 v5 w96 a-7 on</textarea>
     </div>
 
     <!-- CHAPTER 3 -->
@@ -695,11 +695,11 @@
       <adsr-envelope a="0" d="0" s="1" r="0.05" title="Organ: env AMP 0 0 1 .05"></adsr-envelope>
     </div>
 
-    <p>Play a slow swelling pad (<code>on 1</code> holds at sustain <code>0.65</code>, then deferred <code>[voice 0 off] +1.5</code> releases 1.5 seconds later so you hear the 1.2s release tail):</p>
+    <p>Play a slow swelling pad (<code>on 1</code> holds at sustain <code>0.65</code>, then <code>~1.5 voice 0 off</code> releases 1.5 seconds later so you hear the 1.2s release tail):</p>
 
     <div class="code-cell" data-label="Swelling filtered pad with scheduled release">
       <textarea spellcheck="false" rows="2">voice 0 wave SAW note 57 amp -8 filt LP cut 1400 res 1.5 env AMP 0.6 0.4 0.65 1.2 on 1
-[voice 0 off] +1.5</textarea>
+~1.5 voice 0 off</textarea>
     </div>
 
     <!-- CHAPTER 4 -->
@@ -753,12 +753,12 @@
 
     <!-- CHAPTER 5 -->
     <h2 id="sec-5">5. LFOs &amp; Audio-Rate FM</h2>
-    <p>Modulate named targets directly with <strong><code>lfo &lt;TARGET&gt; &lt;rate_hz&gt; &lt;depth&gt; [wave]</code></strong> (<code>AMP</code>, <code>FILT</code>, <code>PITCH</code>, <code>PWM</code>, <code>PAN</code>, <code>RES</code>, <code>CZ</code>, <code>NMIX</code>, <code>DELAY</code>). Use deferred brackets <code>[...] +3.0</code> to schedule any command (realtime or immediate) cleanly in the future:</p>
+    <p>Modulate named targets directly with <strong><code>lfo &lt;TARGET&gt; &lt;rate_hz&gt; &lt;depth&gt; [wave]</code></strong> (<code>AMP</code>, <code>FILT</code>, <code>PITCH</code>, <code>PWM</code>, <code>PAN</code>, <code>RES</code>, <code>CZ</code>, <code>NMIX</code>, <code>DELAY</code>). Prefix a line with <strong><code>~sec</code></strong> (seconds) or <strong><code>+beats</code></strong> (tempo-relative beats) to schedule realtime commands cleanly in the future:</p>
 
     <div class="code-cell" data-label="3 Hz triangle LFO sweeping lowpass cutoff">
       <textarea spellcheck="false" rows="3">voice 0 wave SAW note 45 amp -8 filt LP cut 900 res 3.5 env AMP 0.02 0.2 0.8 0.4 on 1
 lfo FILT 3.0 650 TRI
-[voice 0 lfo FILT 0 off] +3.0</textarea>
+~3.0 voice 0 lfo FILT 0 0 off</textarea>
     </div>
 
     <h3>Audio-Rate Cross-Modulation (FM / Phase Modulation)</h3>
@@ -803,7 +803,7 @@ delay/ms 1 260
 delay/ping 1 1
 delay/damp 1 0.4
 voice 0 wave SAW note 64 amp -7 filt LP cut 1800 res 2.0 env AMP 0.005 0.16 0 0.05 dsend 11 on 1
-[voice 0 note 67 on 1] +0.35</textarea>
+~0.35 voice 0 note 67 on 1</textarea>
     </div>
 
     <p>Now drench a sustaining pad in stereo <strong>Chorus</strong> + <strong>Hall Reverb</strong> + subtle delay:</p>
@@ -812,7 +812,7 @@ voice 0 wave SAW note 64 amp -7 filt LP cut 1800 res 2.0 env AMP 0.005 0.16 0 0.
       <textarea spellcheck="false" rows="4">chorus 0.7 4.2 0.8 0.2
 reverb 1 0.75 0.35 0.88
 voice 0 wave SAW note 57 amp -10 filt LP cut 1500 res 1.3 env AMP 0.35 0.4 0.7 1.1 csend 0.75 rsend 0.7 dsend 6 on 1
-[voice 0 off] +1.6</textarea>
+~1.6 voice 0 off</textarea>
     </div>
 
     <div class="code-cell" data-label="Reset voice 0 FX sends">
@@ -899,8 +899,8 @@ stream?</textarea>
     <h2 id="sec-9">9. Realtime (<code>[RT]</code>) vs. Immediate (<code>[IMM]</code>)</h2>
     <p>Every command in <code>sk3</code>'s built-in <code>help</code> and the Web Studio <code>?</code> Help panel shows an execution badge:</p>
     <ul>
-      <li><span class="badge badge-rt">RT</span> <strong>Realtime:</strong> Compiles to a lock-free 16-bit audio-thread opcode &mdash; zero allocations, sample-accurate inside pattern steps (<code>step</code>) and scheduled offsets (<code>~</code>). Examples: <code>note</code>, <code>freq</code>, <code>cut</code>, <code>res</code>, <code>drive</code>, <code>vel</code>, <code>env</code>, <code>lfo</code>, <code>tempo</code>, <code>pn</code>, <code>pr</code>.</li>
-      <li><span class="badge badge-imm">IMM</span> <strong>Immediate:</strong> Runs on the control plane for setup, file/wave loading, routing, and inspection (<code>pat/len</code>, <code>step</code>, <code>rack!</code>, <code>wave/load</code>, <code>midi/in</code>, <code>voice?</code>, <code>help</code>). Use deferred brackets <code>[cmd] +sec</code> if you want to delay an immediate command.</li>
+      <li><span class="badge badge-rt">RT</span> <strong>Realtime:</strong> Compiles to a lock-free 16-bit audio-thread opcode &mdash; zero allocations, sample-accurate inside pattern steps (<code>step</code>) and deferred offsets (<code>~sec</code> in seconds or <code>+beats</code> in tempo-relative beats). Examples: <code>note</code>, <code>freq</code>, <code>cut</code>, <code>res</code>, <code>drive</code>, <code>vel</code>, <code>env</code>, <code>lfo</code>, <code>tempo</code>, <code>pn</code>, <code>pr</code>.</li>
+      <li><span class="badge badge-imm">IMM</span> <strong>Immediate:</strong> Runs on the control plane for setup, file/wave loading, routing, and inspection (<code>pat/len</code>, <code>step</code>, <code>rack!</code>, <code>wave/load</code>, <code>midi/in</code>, <code>voice?</code>, <code>help</code>).</li>
       <li><span class="badge badge-hyb">RT+</span> <strong>Hybrid:</strong> Has both realtime and immediate clauses depending on arguments (e.g. <code>delay</code>, <code>delay/damp</code>, <code>cue/jump</code>).</li>
     </ul>
     <p>Type <code>help filter</code> or open <code>?</code> in the <a href="./index.html" target="_blank" rel="noopener">Web Studio</a> (and search <code>rt</code> or <code>imm</code>) to browse all commands with their badges.</p>
@@ -914,9 +914,9 @@ stream?</textarea>
 poly/group 0 0 1
 poly/pool 0 0 1 4
 pn 0,60,60,0.85 pn 0,64,64,0.85 pn 0,67,67,0.85 pn 0,71,71,0.85
-[pr 0,60 pr 0,64 pr 0,67 pr 0,71] +1.1
-[pn 0,57,57,0.85 pn 0,60,60,0.85 pn 0,64,64,0.85 pn 0,69,69,0.85] +1.3
-[pr 0,57 pr 0,60 pr 0,64 pr 0,69] +2.5</textarea>
+~1.1 pr 0,60 pr 0,64 pr 0,67 pr 0,71
+~1.3 pn 0,57,57,0.85 pn 0,60,60,0.85 pn 0,64,64,0.85 pn 0,69,69,0.85
+~2.5 pr 0,57 pr 0,60 pr 0,64 pr 0,69</textarea>
     </div>
 
     <p>In the <a href="./index.html" target="_blank" rel="noopener">Web Studio</a>, open <strong>Controls &rarr; Keys</strong> to play chords on a 2-octave touch/QWERTY keyboard (or plug in a USB MIDI controller, click <strong>Setup 6v Poly</strong>, and use one-click <strong>Learn</strong> to bind sliders and pads).</p>
