@@ -2740,9 +2740,9 @@ body {
 }
 
 #scope-panel.scope-waves-mode {
-    width: 470px;
-    height: 455px;
-    min-height: 340px;
+    width: 480px;
+    height: 500px;
+    min-height: 360px;
 }
 
 #scope-panel.scope-waves-mode #scope-canvas {
@@ -2910,6 +2910,139 @@ body {
     color: var(--color-error);
     border-color: var(--color-error);
     background: rgba(239, 68, 68, 0.14);
+}
+
+#wave-rec-toggle-btn.is-recording,
+#wave-rec-go-btn.is-recording {
+    color: #fff;
+    border-color: var(--color-error);
+    background: var(--color-error);
+}
+
+.scope-waves-ain-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: var(--bar-bg);
+    border: 1px solid var(--editor-btn-border);
+    font-size: 9.5px;
+}
+
+.scope-waves-ain-row select,
+.scope-waves-rec-row select {
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 4px;
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 9.5px;
+    padding: 2px 4px;
+    outline: none;
+    cursor: pointer;
+}
+
+#wave-ain-select {
+    flex: 1 1 115px;
+    min-width: 90px;
+    max-width: 195px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wave-ain-meter-wrap {
+    position: relative;
+    width: 64px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.wave-ain-meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #22c55e 0%, #eab308 75%, #ef4444 100%);
+    transition: width 45ms linear;
+}
+
+.wave-ain-meter-wrap.is-clipping {
+    border-color: var(--color-error);
+}
+
+#wave-ain-mon-btn.active {
+    color: var(--color-system);
+    border-color: var(--color-system);
+    background: var(--accent-soft);
+}
+
+.scope-waves-rec-row {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    padding: 5px 6px;
+    border-radius: 5px;
+    background: var(--bar-bg);
+    border: 1px solid var(--editor-btn-border);
+    font-size: 9.5px;
+}
+
+.scope-waves-rec-row.is-open {
+    display: flex;
+}
+
+.scope-waves-rec-ctrls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.wave-rec-trim-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--color-dim);
+    font-size: 9.5px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.wave-rec-trim-lbl input {
+    margin: 0;
+    accent-color: var(--color-system);
+    cursor: pointer;
+}
+
+.wave-rec-prog-wrap {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--input-bg);
+    overflow: hidden;
+    display: none;
+}
+
+.wave-rec-prog-wrap.is-active {
+    display: block;
+}
+
+.wave-rec-prog-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--color-error);
+    transition: width 60ms linear;
+}
+
+.wave-rec-status {
+    font-size: 9.5px;
+    color: var(--color-dim);
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
 }
 
 .scope-mode-group {
@@ -3386,11 +3519,55 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         <span id="scope-waves-meta" class="scope-waves-meta">Select a waveform or drop .wav/.mp3/.flac here</span>
                         <div class="scope-waves-ctrl">
                             <button type="button" id="wave-load-btn" class="editor-btn" title="Load local .wav / .mp3 / .flac into next free wave slot (300+)">+ Load</button>
+                            <button type="button" id="wave-rec-toggle-btn" class="editor-btn" title="Open Live Sampler to record Audio In, Voice, Master, or Dry into next free wave slot (300+)">&#9679; Rec</button>
                             <input type="text" id="wave-target-voice" value="v0" title="Target voice (e.g. v0)" aria-label="Target voice" spellcheck="false">
                             <button type="button" id="wave-live-apply" class="editor-btn active" title="Apply wave immediately to target voice on click">Live</button>
                             <button type="button" id="wave-audition-btn" class="editor-btn" title="Play / Stop audition on target voice">&#9654;</button>
                             <button type="button" id="wave-insert-btn" class="editor-btn" title="Insert 'w <id>' into terminal input">Ins</button>
                         </div>
+                    </div>
+                    <div id="scope-waves-rec-bar" class="scope-waves-rec-row" aria-label="Live sampler controls">
+                        <div class="scope-waves-rec-ctrls">
+                            <span class="wave-ed-lbl">Src</span>
+                            <select id="wave-rec-src" aria-label="Sampler source" title="Audio source to capture (<r seconds,source)">
+                                <option value="3" selected>Input (w7/w8)</option>
+                                <option value="1">Voice (target)</option>
+                                <option value="2">Master</option>
+                                <option value="0">Dry</option>
+                            </select>
+                            <select id="wave-rec-dur" aria-label="Sampler duration" title="Capture duration in seconds">
+                                <option value="0.5">0.5s</option>
+                                <option value="1">1s</option>
+                                <option value="2" selected>2s</option>
+                                <option value="4">4s</option>
+                                <option value="8">8s</option>
+                            </select>
+                            <select id="wave-rec-mode" aria-label="Wave playback mode" title="Install wave as 1-Shot or Cyclic">
+                                <option value="1" selected>1-Shot</option>
+                                <option value="0">Cycle</option>
+                            </select>
+                            <label class="wave-rec-trim-lbl" title="Auto-trim leading/trailing silence (w<>) before saving">
+                                <input type="checkbox" id="wave-rec-trim" checked>
+                                Trim
+                            </label>
+                            <button type="button" id="wave-rec-go-btn" class="editor-btn" title="Start recording to RAM and save to next free User slot (300+)">&#9679; Capture</button>
+                            <span id="wave-rec-status" class="wave-rec-status"></span>
+                        </div>
+                        <div id="wave-rec-prog-wrap" class="wave-rec-prog-wrap">
+                            <div id="wave-rec-prog-bar" class="wave-rec-prog-bar"></div>
+                        </div>
+                    </div>
+                    <div id="scope-waves-ain-bar" class="scope-waves-ain-row" aria-label="Live audio input controls">
+                        <span class="wave-ed-lbl">In</span>
+                        <select id="wave-ain-select" aria-label="Audio input device" title="Select live audio input device (feeds w7 L / w8 R)">
+                            <option value="off">Off</option>
+                            <option value="0">Default Input (Enable...)</option>
+                        </select>
+                        <div id="wave-ain-meter-wrap" class="wave-ain-meter-wrap" title="Live audio input peak level">
+                            <div id="wave-ain-meter-fill" class="wave-ain-meter-fill"></div>
+                        </div>
+                        <button type="button" id="wave-ain-mon-btn" class="editor-btn" title="Route live audio input (w7) through target voice">In &rarr; v0</button>
+                        <span id="wave-ain-ch-hint" class="wave-ed-lbl" title="Capture waves w7 (L/stereo) and w8 (R)">w7/w8</span>
                     </div>
                     <div id="scope-waves-loop-bar" class="scope-waves-edit-row" aria-label="Wave loop and mode controls">
                         <button type="button" id="wave-loop-toggle" class="editor-btn" title="Toggle loop mode on writable wave">Loop: Off</button>
@@ -4354,12 +4531,66 @@ let activeAudioOutIdx = -1;
 let activeAudioInIdx = -1;
 let activeAudioInStream = null;
 let activeAudioInSource = null;
+let activeAudioInChannels = 0;
+let audioInAnalyser = null;
+let audioInMeterData = null;
+let audioInMeterRafId = 0;
+
+function stopAudioInMeterLoop() {
+    if (audioInMeterRafId) {
+        cancelAnimationFrame(audioInMeterRafId);
+        audioInMeterRafId = 0;
+    }
+    const fill = document.getElementById('wave-ain-meter-fill');
+    const wrap = document.getElementById('wave-ain-meter-wrap');
+    if (fill) fill.style.width = '0%';
+    if (wrap) wrap.classList.remove('is-clipping');
+}
+
+function drawAudioInMeterFrame() {
+    audioInMeterRafId = 0;
+    if (!scopeOpen || scopeViewMode !== 'waves' || !activeAudioInStream || !audioInAnalyser || !audioInMeterData) {
+        stopAudioInMeterLoop();
+        return;
+    }
+    try {
+        audioInAnalyser.getFloatTimeDomainData(audioInMeterData);
+        let peak = 0;
+        for (let i = 0; i < audioInMeterData.length; i++) {
+            const a = Math.abs(audioInMeterData[i]);
+            if (a > peak) peak = a;
+        }
+        // Smooth perceptual scale (approx -48dB..0dB mapped to 0..100%)
+        const pct = peak > 0.002 ? Math.min(100, Math.max(2, Math.pow(peak, 0.55) * 100)) : 0;
+        const fill = document.getElementById('wave-ain-meter-fill');
+        const wrap = document.getElementById('wave-ain-meter-wrap');
+        if (fill) fill.style.width = `${pct.toFixed(1)}%`;
+        if (wrap) wrap.classList.toggle('is-clipping', peak >= 0.96);
+    } catch (_) {}
+    audioInMeterRafId = requestAnimationFrame(drawAudioInMeterFrame);
+}
+
+function startAudioInMeterLoop() {
+    if (!scopeOpen || scopeViewMode !== 'waves' || !activeAudioInStream || !audioInAnalyser) {
+        stopAudioInMeterLoop();
+        return;
+    }
+    if (!audioInMeterRafId) {
+        audioInMeterRafId = requestAnimationFrame(drawAudioInMeterFrame);
+    }
+}
 
 function disconnectAudioInputSource() {
+    stopAudioInMeterLoop();
     if (activeAudioInSource) {
         try { activeAudioInSource.disconnect(); } catch (_) {}
         activeAudioInSource = null;
     }
+    if (audioInAnalyser) {
+        try { audioInAnalyser.disconnect(); } catch (_) {}
+        audioInAnalyser = null;
+    }
+    audioInMeterData = null;
 }
 
 function connectActiveAudioInputToWorklet() {
@@ -4368,11 +4599,76 @@ function connectActiveAudioInputToWorklet() {
     try {
         activeAudioInSource = workletAudioContext.createMediaStreamSource(activeAudioInStream);
         activeAudioInSource.connect(workletNode);
+        audioInAnalyser = workletAudioContext.createAnalyser();
+        audioInAnalyser.fftSize = 256;
+        audioInAnalyser.smoothingTimeConstant = 0.4;
+        audioInMeterData = new Float32Array(audioInAnalyser.fftSize);
+        activeAudioInSource.connect(audioInAnalyser);
+        startAudioInMeterLoop();
         return true;
     } catch (err) {
         console.warn("Failed to connect audio input stream to worklet:", err);
         return false;
     }
+}
+
+function updateWaveAudioInUi() {
+    const sel = document.getElementById('wave-ain-select');
+    const monBtn = document.getElementById('wave-ain-mon-btn');
+    const chHint = document.getElementById('wave-ain-ch-hint');
+    if (sel) {
+        const curVal = activeAudioInStream && activeAudioInIdx >= 0 ? String(activeAudioInIdx) : 'off';
+        sel.innerHTML = '';
+        const offOpt = document.createElement('option');
+        offOpt.value = 'off';
+        offOpt.textContent = 'Off';
+        sel.appendChild(offOpt);
+        if (audioDevices.inputs.length === 0) {
+            const defOpt = document.createElement('option');
+            defOpt.value = '0';
+            defOpt.textContent = 'Default Input (Enable...)';
+            sel.appendChild(defOpt);
+        } else {
+            audioDevices.inputs.forEach((dev, idx) => {
+                const opt = document.createElement('option');
+                opt.value = String(idx);
+                opt.textContent = dev.label || (idx === 0 ? 'Default Input (Enable...)' : `Audio Input ${idx}`);
+                sel.appendChild(opt);
+            });
+        }
+        if (activeAudioInStream && activeAudioInIdx >= 0) {
+            sel.value = curVal;
+        } else {
+            sel.value = 'off';
+        }
+    }
+    if (monBtn && typeof getWaveTargetVoice === 'function') {
+        const v = getWaveTargetVoice();
+        const isMon = !!(typeof waveBrowserState !== 'undefined' && waveBrowserState.monitoringVoice);
+        monBtn.textContent = isMon ? `In \u2192 ${waveBrowserState.monitoringVoice}` : `In \u2192 ${v}`;
+        monBtn.classList.toggle('active', isMon);
+        monBtn.title = isMon
+            ? `Stop live audio input monitor on ${waveBrowserState.monitoringVoice} (${waveBrowserState.monitoringVoice} l0)`
+            : `Monitor live audio input (w7) through ${v} (${v} w7 l1)`;
+    }
+    if (chHint) {
+        if (activeAudioInStream) {
+            chHint.textContent = activeAudioInChannels >= 2 ? '2ch w7/w8' : '1ch w7';
+        } else {
+            chHint.textContent = 'w7/w8';
+        }
+    }
+    if (activeAudioInStream && audioInAnalyser) {
+        startAudioInMeterLoop();
+    } else {
+        stopAudioInMeterLoop();
+    }
+}
+
+if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener === 'function') {
+    navigator.mediaDevices.addEventListener('devicechange', () => {
+        refreshAudioDevices(true);
+    });
 }
 
 async function refreshAudioDevices(quiet = false) {
@@ -4384,6 +4680,15 @@ async function refreshAudioDevices(quiet = false) {
         const devices = await navigator.mediaDevices.enumerateDevices();
         audioDevices.outputs = devices.filter(d => d.kind === "audiooutput");
         audioDevices.inputs = devices.filter(d => d.kind === "audioinput");
+        if (activeAudioInStream) {
+            const tracks = activeAudioInStream.getAudioTracks();
+            const devId = tracks[0] && tracks[0].getSettings ? tracks[0].getSettings().deviceId : '';
+            if (devId) {
+                const foundIdx = audioDevices.inputs.findIndex(d => d.deviceId === devId);
+                if (foundIdx >= 0) activeAudioInIdx = foundIdx;
+            }
+        }
+        updateWaveAudioInUi();
 
         if (!quiet) {
             printToTerminal("# output devices", "info");
@@ -4443,13 +4748,16 @@ async function selectAudioInput(target) {
             activeAudioInStream = null;
         }
         activeAudioInIdx = -1;
+        activeAudioInChannels = 0;
+        if (typeof stopWaveAudioInMonitor === 'function') stopWaveAudioInMonitor();
+        updateWaveAudioInUi();
         printToTerminal("Audio input disabled.", "system");
-        return;
+        return true;
     }
     const idx = Number(target);
     if (!Number.isInteger(idx) || idx < 0) {
         printToTerminal("Usage: -ain <index|off> (or /ain <index|off>)", "error");
-        return;
+        return false;
     }
     if (audioDevices.inputs.length === 0) {
         await refreshAudioDevices(true);
@@ -4464,18 +4772,30 @@ async function selectAudioInput(target) {
         const audioOpts = {
             echoCancellation: false,
             noiseSuppression: false,
-            autoGainControl: false
+            autoGainControl: false,
+            channelCount: { ideal: 2 }
         };
         if (dev && dev.deviceId) audioOpts.deviceId = { exact: dev.deviceId };
         activeAudioInStream = await navigator.mediaDevices.getUserMedia({ audio: audioOpts });
+        const tracks = activeAudioInStream.getAudioTracks();
+        const settings = (tracks[0] && tracks[0].getSettings) ? tracks[0].getSettings() : {};
+        activeAudioInChannels = settings.channelCount || 1;
         activeAudioInIdx = idx;
         await refreshAudioDevices(true);
         ensureBooted();
         const connected = connectActiveAudioInputToWorklet();
-        const updatedLabel = audioDevices.inputs[idx] ? audioDevices.inputs[idx].label : (dev ? dev.label : `Device ${idx}`);
-        printToTerminal(`Audio input set to device ${idx} (${updatedLabel})${connected ? " -> routed to capture waves (w7/w8)" : " (will connect when audio starts)"}.`, "system");
+        updateWaveAudioInUi();
+        const updatedLabel = audioDevices.inputs[activeAudioInIdx]
+            ? (audioDevices.inputs[activeAudioInIdx].label || `Device ${activeAudioInIdx}`)
+            : (dev && dev.label ? dev.label : `Device ${idx}`);
+        printToTerminal(`Audio input set to device ${activeAudioInIdx} (${updatedLabel}, ${activeAudioInChannels}ch)${connected ? " -> routed to capture waves (w7/w8)" : " (will connect when audio starts)"}.`, "system");
+        return true;
     } catch (err) {
+        activeAudioInIdx = -1;
+        activeAudioInChannels = 0;
+        updateWaveAudioInUi();
         printToTerminal(`Error opening audio input device: ${err.message || err}`, "error");
+        return false;
     }
 }
 
@@ -4954,6 +5274,12 @@ function processCommand(cmd) {
 
         case '-panic':
         case '.panic':
+            if (typeof waveBrowserState !== 'undefined') {
+                waveBrowserState.auditioningVoice = null;
+                waveBrowserState.monitoringVoice = null;
+                if (typeof updateWaveAuditionButton === 'function') updateWaveAuditionButton();
+                if (typeof updateWaveAudioInUi === 'function') updateWaveAudioInUi();
+            }
             if (ensureBooted()) {
                 sendSkredCommand("Z0; all_voices_gate_off");
                 if (typeof requestSeqSnapshot === 'function') {
@@ -5517,7 +5843,7 @@ function sendSkredCommand(cmd) {
     );
     const shouldRefreshWaves = (
         cmd.includes('\n') ||
-        /wave\/|\bwl\b|W<|W>|\btts\b|sample\/|data\/to-wave|rec\/|\breset\b|\/lw|\/rw|\/el|\/lp/i.test(cmd)
+        /wave\/|\bwl\b|W<|W>|\btts\b|sample\/|data\/to-wave|rec\/|\breset\b|\/lw|\/rw|\/el|\/lp|\/r\b|<r\b|w!|w<>/i.test(cmd)
     );
     if ((useWorklet || workletReady || (!workletFailed && workletNode)) && workletNode) {
         workletNode.port.postMessage({ type: 'cmd', text: cmd });
@@ -8376,10 +8702,13 @@ function setScopeOpen(open) {
         if (scopeViewMode === 'waves') {
             if (scopeRafId) { cancelAnimationFrame(scopeRafId); scopeRafId = 0; }
             requestAnimationFrame(() => refreshWaveBrowserView(false));
+            startAudioInMeterLoop();
         } else if (!scopeRafId) {
+            stopAudioInMeterLoop();
             scopeRafId = requestAnimationFrame(drawScopeFrame);
         }
     } else {
+        stopAudioInMeterLoop();
         if (typeof stopWaveAudition === 'function') stopWaveAudition();
         if (scopeRafId) {
             cancelAnimationFrame(scopeRafId);
@@ -8396,8 +8725,19 @@ const waveBrowserState = {
     liveApply: true,
     userWaves: [],
     auditioningVoice: null,
+    monitoringVoice: null,
     selectedCueIdx: -1,
     cursorSample: -1
+};
+
+const waveRecState = {
+    open: false,
+    recording: false,
+    timerId: 0,
+    rafId: 0,
+    startMs: 0,
+    durationMs: 0,
+    targetSlot: 300
 };
 
 const WAVE_BROWSER_CATS = [
@@ -9194,12 +9534,204 @@ function renderWaveBrowserGrid() {
     });
 }
 
+function stopWaveAudioInMonitor() {
+    if (!waveBrowserState.monitoringVoice) return;
+    const v = waveBrowserState.monitoringVoice;
+    waveBrowserState.monitoringVoice = null;
+    if (running || workletReady) {
+        const cmd = `${v} l0`;
+        if (sendSkredCommand(cmd)) centerSpan.innerText = cmd;
+    }
+    updateWaveAudioInUi();
+}
+
+async function toggleWaveAudioInMonitor() {
+    if (waveBrowserState.monitoringVoice) {
+        stopWaveAudioInMonitor();
+        return;
+    }
+    if (!activeAudioInStream) {
+        const ok = await selectAudioInput(activeAudioInIdx >= 0 ? String(activeAudioInIdx) : '0');
+        if (!ok || !activeAudioInStream) return;
+    }
+    unlockAudio();
+    if (!ensureBooted()) return;
+    if (workletAudioContext && workletAudioContext.state === 'suspended') {
+        try { await workletAudioContext.resume(); } catch (_) {}
+    }
+    const v = getWaveTargetVoice();
+    const cmd = `${v} w7 l1`;
+    if (sendSkredCommand(cmd)) {
+        waveBrowserState.monitoringVoice = v;
+        centerSpan.innerText = cmd;
+    }
+    updateWaveAudioInUi();
+}
+
+function updateWaveRecTargetLabels() {
+    const srcSel = document.getElementById('wave-rec-src');
+    if (srcSel) {
+        const voiceOpt = srcSel.querySelector('option[value="1"]');
+        if (voiceOpt) voiceOpt.textContent = `Voice (${getWaveTargetVoice()})`;
+    }
+    if (!waveRecState.recording) {
+        const st = document.getElementById('wave-rec-status');
+        if (st && (!st.textContent || st.textContent.startsWith('\u2192 w'))) {
+            st.textContent = `\u2192 w${nextFreeUserWaveSlot(300)}`;
+        }
+    }
+    updateWaveAudioInUi();
+}
+
+function setWaveRecUiRecording(isRec, statusText) {
+    const toggleBtn = document.getElementById('wave-rec-toggle-btn');
+    const goBtn = document.getElementById('wave-rec-go-btn');
+    const progWrap = document.getElementById('wave-rec-prog-wrap');
+    const progBar = document.getElementById('wave-rec-prog-bar');
+    const st = document.getElementById('wave-rec-status');
+    if (toggleBtn) toggleBtn.classList.toggle('is-recording', isRec);
+    if (goBtn) {
+        goBtn.classList.toggle('is-recording', isRec);
+        goBtn.textContent = isRec ? '\u25A0 Cancel' : '\u25CF Capture';
+    }
+    if (progWrap) progWrap.classList.toggle('is-active', isRec);
+    if (progBar && !isRec) progBar.style.width = '0%';
+    if (st && statusText !== undefined) st.textContent = statusText;
+}
+
+function cancelWaveLiveRecording(silent) {
+    if (waveRecState.timerId) {
+        clearTimeout(waveRecState.timerId);
+        waveRecState.timerId = 0;
+    }
+    if (waveRecState.rafId) {
+        cancelAnimationFrame(waveRecState.rafId);
+        waveRecState.rafId = 0;
+    }
+    const wasRec = waveRecState.recording;
+    waveRecState.recording = false;
+    setWaveRecUiRecording(false, silent ? `\u2192 w${nextFreeUserWaveSlot(300)}` : (wasRec ? 'Cancelled' : `\u2192 w${nextFreeUserWaveSlot(300)}`));
+}
+
+async function startWaveLiveRecording() {
+    if (waveRecState.recording) {
+        cancelWaveLiveRecording(false);
+        return;
+    }
+    const srcSel = document.getElementById('wave-rec-src');
+    const durSel = document.getElementById('wave-rec-dur');
+    const modeSel = document.getElementById('wave-rec-mode');
+    const trimCb = document.getElementById('wave-rec-trim');
+    const src = srcSel ? parseInt(srcSel.value, 10) : 3;
+    const dur = durSel ? parseFloat(durSel.value) : 2;
+    const mode = modeSel ? parseInt(modeSel.value, 10) : 1;
+    const doTrim = !!(trimCb && trimCb.checked);
+
+    if (src === 3 && !activeAudioInStream) {
+        setWaveRecUiRecording(false, 'Enabling input...');
+        const ok = await selectAudioInput(activeAudioInIdx >= 0 ? String(activeAudioInIdx) : '0');
+        if (!ok || !activeAudioInStream) {
+            setWaveRecUiRecording(false, 'Audio input required');
+            return;
+        }
+    }
+
+    unlockAudio();
+    if (!ensureBooted()) {
+        setWaveRecUiRecording(false, 'Audio engine not ready');
+        return;
+    }
+    if (workletAudioContext && workletAudioContext.state === 'suspended') {
+        try { await workletAudioContext.resume(); } catch (_) {}
+    }
+
+    const slot = nextFreeUserWaveSlot(300);
+    let recCmd;
+    if (src === 1) {
+        const vNum = parseInt(getWaveTargetVoice().replace(/^v/i, ''), 10) || 0;
+        recCmd = `<r ${dur},1,${vNum}`;
+    } else {
+        recCmd = `<r ${dur},${src}`;
+    }
+
+    if (!sendSkredCommand(recCmd)) {
+        setWaveRecUiRecording(false, 'Capture failed');
+        return;
+    }
+    centerSpan.innerText = recCmd;
+
+    waveRecState.recording = true;
+    waveRecState.startMs = performance.now();
+    waveRecState.durationMs = dur * 1000;
+    waveRecState.targetSlot = slot;
+    setWaveRecUiRecording(true, `Rec 0.0s / ${dur}s \u2192 w${slot}`);
+
+    const tickProgress = () => {
+        if (!waveRecState.recording) return;
+        const elapsed = performance.now() - waveRecState.startMs;
+        const pct = Math.min(100, (elapsed / Math.max(1, waveRecState.durationMs)) * 100);
+        const progBar = document.getElementById('wave-rec-prog-bar');
+        const st = document.getElementById('wave-rec-status');
+        if (progBar) progBar.style.width = `${pct.toFixed(1)}%`;
+        if (st) {
+            const sec = Math.min(dur, elapsed / 1000).toFixed(1);
+            st.textContent = `Rec ${sec}s / ${dur}s \u2192 w${slot}`;
+        }
+        if (pct < 100) {
+            waveRecState.rafId = requestAnimationFrame(tickProgress);
+        }
+    };
+    waveRecState.rafId = requestAnimationFrame(tickProgress);
+
+    // Wait recording duration + 180ms safety margin for AudioWorklet completion
+    waveRecState.timerId = setTimeout(() => {
+        waveRecState.timerId = 0;
+        if (waveRecState.rafId) {
+            cancelAnimationFrame(waveRecState.rafId);
+            waveRecState.rafId = 0;
+        }
+        if (!waveRecState.recording) return;
+        waveRecState.recording = false;
+
+        const saveCmd = doTrim
+            ? `w<>\nw!\n/r ${slot},${mode}`
+            : `/r ${slot},${mode}`;
+        sendSkredCommand(saveCmd);
+        wavePreviewCache.delete(slot);
+
+        const srcNames = ['dry', getWaveTargetVoice(), 'master', 'input'];
+        const label = `rec-${srcNames[src] || 'live'}-${slot}`;
+        if (!waveBrowserState.userWaves.some(u => u.id === slot)) {
+            waveBrowserState.userWaves.push({ id: slot, size: 1, name: label, source: 'ram', oneShot: mode === 1 });
+        }
+        printToTerminal(`Captured ${dur}s (${srcNames[src] || src}) -> wave ${slot}${doTrim ? ' (auto-trimmed)' : ''}.`, 'system');
+        centerSpan.innerText = `/r ${slot},${mode}`;
+
+        setWaveRecUiRecording(false, `Saved w${slot}`);
+        waveBrowserState.category = 'User';
+        waveBrowserState.selectedId = slot;
+        renderWaveBrowserCats();
+        renderWaveBrowserGrid();
+        setTimeout(() => {
+            wavePreviewCache.delete(slot);
+            requestWaveUserList();
+            requestWavePreview(slot, true);
+        }, 200);
+    }, Math.round(dur * 1000) + 180);
+}
+
 function refreshWaveBrowserView(forceUserRefresh) {
     renderWaveBrowserCats();
     renderWaveBrowserGrid();
     if (forceUserRefresh || waveBrowserState.category === 'User') {
         requestWaveUserList();
     }
+    if (audioDevices.inputs.length === 0 && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+        refreshAudioDevices(true);
+    } else {
+        updateWaveAudioInUi();
+    }
+    updateWaveRecTargetLabels();
     requestWavePreview(waveBrowserState.selectedId, false);
 }
 
@@ -9219,7 +9751,9 @@ function setScopeMode(mode) {
             connectScopeTap(false);
             if (scopeRafId) { cancelAnimationFrame(scopeRafId); scopeRafId = 0; }
             requestAnimationFrame(() => refreshWaveBrowserView(true));
+            startAudioInMeterLoop();
         } else {
+            stopAudioInMeterLoop();
             stopWaveAudition();
             connectScopeTap(true);
             repaintScopeNow();
@@ -11270,6 +11804,44 @@ if (waveLoadBtn && waveFileInput) {
         if (waveFileInput.files && waveFileInput.files.length) {
             loadLocalAudioFilesIntoWaves(waveFileInput.files);
         }
+    });
+}
+const waveRecToggleBtn = document.getElementById('wave-rec-toggle-btn');
+const waveRecBar = document.getElementById('scope-waves-rec-bar');
+if (waveRecToggleBtn && waveRecBar) {
+    waveRecToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        waveRecState.open = !waveRecState.open;
+        waveRecBar.classList.toggle('is-open', waveRecState.open);
+        waveRecToggleBtn.classList.toggle('active', waveRecState.open);
+        if (waveRecState.open) updateWaveRecTargetLabels();
+    });
+}
+const waveRecGoBtn = document.getElementById('wave-rec-go-btn');
+if (waveRecGoBtn) {
+    waveRecGoBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startWaveLiveRecording();
+    });
+}
+const waveAinSelect = document.getElementById('wave-ain-select');
+if (waveAinSelect) {
+    waveAinSelect.addEventListener('change', (e) => {
+        e.stopPropagation();
+        selectAudioInput(waveAinSelect.value);
+    });
+}
+const waveAinMonBtn = document.getElementById('wave-ain-mon-btn');
+if (waveAinMonBtn) {
+    waveAinMonBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleWaveAudioInMonitor();
+    });
+}
+const waveTargetVoiceInput = document.getElementById('wave-target-voice');
+if (waveTargetVoiceInput) {
+    waveTargetVoiceInput.addEventListener('input', () => {
+        updateWaveRecTargetLabels();
     });
 }
 const scopePanelDropEl = document.getElementById('scope-panel');
