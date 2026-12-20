@@ -12833,14 +12833,40 @@ function renderSeqPanel() {
                 sGrid.appendChild(btn);
             }
         }
+        // When no explicit scene_now is active (e.g. a conductor pattern y0 drives sections),
+        // infer the currently sounding scene if >=75% (and >=2) of its patterns are running.
+        let inferredScene = -1;
+        if (liveSeqState.activeScene < 0) {
+            let bestMatched = 0;
+            let bestRatio = 0;
+            for (const id of sceneIds) {
+                const sc = liveSeqState.scenes.get(id);
+                const pats = sc && Array.isArray(sc.patterns) ? sc.patterns : [];
+                if (pats.length < 2) continue;
+                let matched = 0;
+                for (const pid of pats) {
+                    const p = liveSeqState.patterns.get(pid);
+                    if (p && p.running === 1) matched++;
+                }
+                const ratio = matched / pats.length;
+                if (matched >= 2 && ratio >= 0.75 &&
+                    (matched > bestMatched || (matched === bestMatched && ratio > bestRatio))) {
+                    bestMatched = matched;
+                    bestRatio = ratio;
+                    inferredScene = id;
+                }
+            }
+        }
         for (const id of sceneIds) {
             const sc = liveSeqState.scenes.get(id);
             const btn = sGrid.querySelector(`button[data-scene-id="${id}"]`);
             if (!btn) continue;
-            const isActive = (id === liveSeqState.activeScene);
+            const isExplicitActive = (id === liveSeqState.activeScene);
+            const isInferredActive = (!isExplicitActive && id === inferredScene);
+            const isActive = isExplicitActive || isInferredActive;
             const isQueued = (!isActive && id === liveSeqState.queuedScene);
             const cls = isActive ? 'is-active' : (isQueued ? 'is-queued' : '');
-            const badge = isActive ? 'PLAY' : (isQueued ? 'CUE' : 'OFF');
+            const badge = isExplicitActive ? 'PLAY' : (isInferredActive ? 'LIVE' : (isQueued ? 'CUE' : 'OFF'));
             const pats = Array.isArray(sc.patterns) ? sc.patterns : [];
             const hasContent = pats.length > 0 || !!sc.title;
             const label = sc.title || `Scene ${id}`;
@@ -12951,6 +12977,9 @@ function renderSeqPanel() {
 }
 
 let _seqSnapshotTimer = null;
+let _seqLivePollTimer = null;
+let _lastSeqSnapSig = '';
+
 function scheduleSeqSnapshot(delayMs = 180) {
     if (_seqSnapshotTimer) clearTimeout(_seqSnapshotTimer);
     _seqSnapshotTimer = setTimeout(() => {
@@ -12958,6 +12987,21 @@ function scheduleSeqSnapshot(delayMs = 180) {
         requestSeqSnapshot();
     }, delayMs);
 }
+
+function syncLiveSeqPollTimer() {
+    const needPoll = (liveSeqState.open || liveRacksState.open) && !document.hidden;
+    if (needPoll && !_seqLivePollTimer) {
+        _seqLivePollTimer = setInterval(() => {
+            if (!document.hidden && (liveSeqState.open || liveRacksState.open) && (workletReady || running)) {
+                requestSeqSnapshot();
+            }
+        }, 250);
+    } else if (!needPoll && _seqLivePollTimer) {
+        clearInterval(_seqLivePollTimer);
+        _seqLivePollTimer = null;
+    }
+}
+document.addEventListener('visibilitychange', syncLiveSeqPollTimer);
 
 const liveRacksState = {
     open: false,
@@ -13122,6 +13166,19 @@ function requestSeqSnapshot() {
 }
 
 function handleSeqSnapshot(snap) {
+    const patSig = (snap.patterns || [])
+        .map(p => `${p.id}:${p.state | 0}:${p.queued | 0}:${p.muted ? 1 : 0}:${p.steps | 0}:${p.activeSteps | 0}:${p.title || ''}`)
+        .join('|');
+    const scSig = (snap.scenes || [])
+        .map(s => `${s.id}:${s.title || ''}:${(s.patterns || []).join(',')}`)
+        .join('|');
+    const rkSig = Array.isArray(snap.racks)
+        ? snap.racks.map(r => `${r.id}:${r.state}:${r.activeScene}:${r.pendingScene}:${r.muted ? 1 : 0}:${(r.gainDb || 0).toFixed(1)}:${(r.patterns || []).map(p => `${p.id}=${p.state}/${p.queued}`).join(',')}`).join('|')
+        : '';
+    const sig = `${snap.activeScene}|${snap.queuedScene}|${snap.songActive}|${scSig}||${patSig}||${rkSig}`;
+    if (sig === _lastSeqSnapSig) return;
+    _lastSeqSnapSig = sig;
+
     liveSeqState.activeScene = snap.activeScene;
     liveSeqState.queuedScene = snap.queuedScene;
     liveSeqState.scenes.clear();
@@ -13345,9 +13402,11 @@ function pollMainThreadControlEvents() {
         if (toggleBtn) toggleBtn.classList.toggle('active', liveSeqState.open);
         if (liveSeqState.open) {
             if (ensureBooted()) sendSkredCommand('yc1');
+            _lastSeqSnapSig = '';
             requestSeqSnapshot();
             renderSeqPanel();
         }
+        syncLiveSeqPollTimer();
     }
 
     function applySeqView(view) {
@@ -13892,12 +13951,14 @@ async function loadLocalRackFile(file) {
         if (panel) panel.classList.toggle('racks-open', liveRacksState.open);
         if (toggleBtn) toggleBtn.classList.toggle('active', liveRacksState.open);
         if (liveRacksState.open) {
+            _lastSeqSnapSig = '';
             requestSeqSnapshot();
             renderRacksPanel();
             startFallbackEventPump();
         } else {
             stopFallbackEventPump();
         }
+        syncLiveSeqPollTimer();
     }
 
     if (toggleBtn) toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!liveRacksState.open); });
