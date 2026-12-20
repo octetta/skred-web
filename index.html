@@ -3231,6 +3231,56 @@ body {
     text-transform: uppercase;
 }
 
+.help-exec-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 5px;
+    height: 15px;
+    border-radius: 3px;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    font-family: var(--main-font);
+    flex-shrink: 0;
+}
+
+.help-exec-pill.is-rt {
+    color: var(--color-system);
+    background: var(--accent-soft);
+    border: 1px solid var(--color-system);
+}
+
+.help-exec-pill.is-hyb {
+    color: #f59e0b;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.55);
+}
+
+.help-exec-pill.is-imm {
+    color: var(--color-dim);
+    background: var(--bar-bg);
+    border: 1px solid var(--editor-btn-border);
+}
+
+#scope-src-voice {
+    width: 42px;
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 3px;
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 9.5px;
+    padding: 1px 4px;
+    text-align: right;
+    outline: none;
+    display: none;
+    font-variant-numeric: tabular-nums;
+}
+
+#scope-src-voice.is-visible {
+    display: inline-block;
+}
+
 .scope-knob-select {
     background: var(--input-bg);
     border: 1px solid var(--editor-btn-border);
@@ -3882,7 +3932,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <div id="help-cats" class="help-cats"></div>
                 <div id="help-body" class="help-body"></div>
                 <div class="help-footer-hint">
-                    <span>Click row to insert &middot; Docs expands inline</span>
+                    <span>Click row to insert &middot; <strong>RT</strong> = realtime (pattern-safe) &middot; <strong>IMM</strong> = immediate</span>
                     <span id="help-count-hint"></span>
                 </div>
             </div>
@@ -4008,6 +4058,23 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 </div>
                 <canvas id="scope-canvas" width="344" height="148"></canvas>
                 <div id="scope-knobs-bar" aria-label="Oscilloscope controls">
+                    <span class="scope-knob-grp" title="Signal source tapped by the oscilloscope">
+                        <span class="scope-knob-lbl">Src</span>
+                        <select id="scope-src-select" class="scope-knob-select" aria-label="Scope signal source">
+                            <option value="master" selected>Master</option>
+                            <option value="voice">Voice</option>
+                            <option value="delay:0">Delay 0</option>
+                            <option value="delay:1">Delay 1</option>
+                            <option value="delay:2">Delay 2</option>
+                            <option value="delay:3">Delay 3</option>
+                            <option value="track:1">Track 1</option>
+                            <option value="track:2">Track 2</option>
+                            <option value="track:3">Track 3</option>
+                            <option value="track:4">Track 4</option>
+                            <option value="input">Audio In</option>
+                        </select>
+                        <input type="number" id="scope-src-voice" min="0" max="127" step="1" value="0" aria-label="Scope voice index" title="Voice number to isolate (e.g. 0 for v0)">
+                    </span>
                     <span class="scope-knob-grp" title="Channel display">
                         <span class="scope-knob-lbl">Ch</span>
                         <select id="scope-ch-select" class="scope-knob-select" aria-label="Scope channel">
@@ -4797,6 +4864,8 @@ let scopeZoom = 1;
 const SCOPE_ZOOM_LEVELS = [0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8];
 let scopeGain = 1;
 let scopeChannel = 'LR';     // 'L' | 'R' | 'LR' | 'DIFF'
+let scopeTapSource = 0;      // 0=Master, 1=Voice, 2=Delay, 3=Track, 4=Input
+let scopeTapIndex = 0;
 let scopeTrigMode = 'rise';  // 'rise' | 'fall' | 'free'
 let scopeTrigLevel = 0;      // -0.8 .. 0.8
 let scopePersist = 0;        // 0 | 0.65 | 0.86
@@ -4831,8 +4900,8 @@ async function initAudioWorklet() {
 
         workletNode = new AudioWorkletNode(workletAudioContext, "skred-worklet-processor", {
             numberOfInputs: 1,
-            numberOfOutputs: 1,
-            outputChannelCount: [2],
+            numberOfOutputs: 2,
+            outputChannelCount: [2, 2],
             processorOptions: {
                 wasmBinary: wasmBinary.slice ? wasmBinary.slice(0) : wasmBinary,
                 sampleRate: workletAudioContext.sampleRate
@@ -4861,6 +4930,7 @@ async function initAudioWorklet() {
                 if (typeof scheduleSeqSnapshot === "function") scheduleSeqSnapshot(250);
                 if (typeof syncBoundPadsToEngine === "function") syncBoundPadsToEngine();
                 if (typeof onWaveEngineReady === "function") onWaveEngineReady();
+                if (typeof applyScopeTapSource === "function") applyScopeTapSource();
             } else if (data.type === "seq_snapshot") {
                 if (typeof handleSeqSnapshot === "function") handleSeqSnapshot(data);
             } else if (data.type === "wave_preview") {
@@ -4897,7 +4967,7 @@ async function initAudioWorklet() {
             }
         };
 
-        workletNode.connect(workletAudioContext.destination);
+        workletNode.connect(workletAudioContext.destination, 0, 0);
         initScopeNodes();
         if (typeof connectActiveAudioInputToWorklet === 'function') connectActiveAudioInputToWorklet();
         updateAudioStatus();
@@ -9597,6 +9667,24 @@ function formatScopeZoomLabel(z) {
     return `${z}x`;
 }
 
+function getScopeTapLabel() {
+    if (scopeTapSource === 1) return `v${scopeTapIndex}`;
+    if (scopeTapSource === 2) return `dly${scopeTapIndex}`;
+    if (scopeTapSource === 3) return `trk${scopeTapIndex}`;
+    if (scopeTapSource === 4) return 'in';
+    return '';
+}
+
+function applyScopeTapSource() {
+    if (useWorklet && workletReady && workletNode) {
+        workletNode.port.postMessage({ type: 'scope_tap', source: scopeTapSource | 0, index: scopeTapIndex | 0 });
+    } else if (typeof Module !== 'undefined' && Module && typeof Module._skred_scope_tap_set === 'function') {
+        Module._skred_scope_tap_set(scopeTapSource | 0, scopeTapIndex | 0);
+    }
+    scopeWasSilent = false;
+    updateScopeTitle();
+}
+
 function updateScopeTitle() {
     const title = document.getElementById('scope-title');
     const timeSel = document.getElementById('scope-time-select');
@@ -9604,18 +9692,20 @@ function updateScopeTitle() {
         timeSel.value = String(scopeZoom);
     }
     if (!title) return;
+    const tapLbl = getScopeTapLabel();
+    const tapPrefix = tapLbl ? `${tapLbl} · ` : '';
     if (scopeViewMode === 'waves') {
         const meta = getWaveCatalogEntry(waveBrowserState.selectedId);
         const label = meta ? meta.name : `w${waveBrowserState.selectedId}`;
         title.textContent = `WAVES [#${waveBrowserState.selectedId} ${label}]`;
     } else if (scopeModeXY) {
-        title.textContent = `SCOPE [XY ${formatScopeZoomLabel(scopeZoom)}]`;
+        title.textContent = `SCOPE [XY ${tapPrefix}${formatScopeZoomLabel(scopeZoom)}]`;
     } else {
         const sr = (workletAudioContext && workletAudioContext.sampleRate) || 48000;
         const span = Math.max(64, Math.min(SCOPE_FFT_SIZE - 2, Math.floor(512 / scopeZoom)));
         const ms = (span / sr) * 1000;
         const msTxt = ms >= 100 ? `${Math.round(ms)}ms` : `${ms.toFixed(1)}ms`;
-        title.textContent = `SCOPE [LIVE ${formatScopeZoomLabel(scopeZoom)} · ${msTxt}]`;
+        title.textContent = `SCOPE [LIVE ${tapPrefix}${formatScopeZoomLabel(scopeZoom)} · ${msTxt}]`;
     }
 }
 
@@ -9751,13 +9841,20 @@ function connectScopeTap(enable) {
     if (!workletNode || !scopeSplitter) return;
     if (enable && !scopeConnected) {
         try {
-            workletNode.connect(scopeSplitter);
+            workletNode.connect(scopeSplitter, 1, 0);
             scopeConnected = true;
-        } catch (e) {}
+        } catch (e) {
+            try {
+                workletNode.connect(scopeSplitter);
+                scopeConnected = true;
+            } catch (_) {}
+        }
     } else if (!enable && scopeConnected) {
         try {
-            workletNode.disconnect(scopeSplitter);
-        } catch (e) {}
+            workletNode.disconnect(scopeSplitter, 1, 0);
+        } catch (e) {
+            try { workletNode.disconnect(scopeSplitter); } catch (_) {}
+        }
         scopeConnected = false;
     }
 }
@@ -13379,6 +13476,36 @@ if (scopeTimeSel) scopeTimeSel.addEventListener('change', () => {
         updateScopeTitle();
     }
 });
+const scopeSrcSel = document.getElementById('scope-src-select');
+const scopeSrcVoiceIn = document.getElementById('scope-src-voice');
+if (scopeSrcSel) {
+    const syncScopeTapFromUi = () => {
+        const val = scopeSrcSel.value || 'master';
+        if (scopeSrcVoiceIn) scopeSrcVoiceIn.classList.toggle('is-visible', val === 'voice');
+        if (val === 'voice') {
+            scopeTapSource = 1;
+            scopeTapIndex = Math.max(0, Math.min(127, parseInt(scopeSrcVoiceIn ? scopeSrcVoiceIn.value : '0', 10) || 0));
+        } else if (val.startsWith('delay:')) {
+            scopeTapSource = 2;
+            scopeTapIndex = parseInt(val.slice(6), 10) || 0;
+        } else if (val.startsWith('track:')) {
+            scopeTapSource = 3;
+            scopeTapIndex = parseInt(val.slice(6), 10) || 1;
+        } else if (val === 'input') {
+            scopeTapSource = 4;
+            scopeTapIndex = 0;
+        } else {
+            scopeTapSource = 0;
+            scopeTapIndex = 0;
+        }
+        applyScopeTapSource();
+    };
+    scopeSrcSel.addEventListener('change', syncScopeTapFromUi);
+    if (scopeSrcVoiceIn) {
+        scopeSrcVoiceIn.addEventListener('input', syncScopeTapFromUi);
+        scopeSrcVoiceIn.addEventListener('change', syncScopeTapFromUi);
+    }
+}
 const scopeZinBtn = document.getElementById('scope-zin-btn');
 if (scopeZinBtn) scopeZinBtn.addEventListener('click', () => {
     const idx = SCOPE_ZOOM_LEVELS.indexOf(scopeZoom);
@@ -13858,6 +13985,7 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
                     canon: canonKey,
                     group: item.group || 'sys',
                     summary: item.summary || '',
+                    exec: item.exec || '',
                     names: new Set()
                 };
                 byCanon.set(canonKey, rec);
@@ -13866,6 +13994,7 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
             rec.names.add(item.cmd);
             if (item.alt) rec.names.add(item.alt);
             if (!rec.summary && item.summary) rec.summary = item.summary;
+            if (!rec.exec && item.exec) rec.exec = item.exec;
         }
 
         const catalog = [];
@@ -13892,6 +14021,7 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
                 aliases: aliases.join(', '),
                 allLower: allNames.join(' ').toLowerCase(),
                 group: rec.group,
+                exec: rec.exec || '',
                 summary: rec.summary,
                 summaryLower: (rec.summary || '').toLowerCase()
             });
@@ -13946,6 +14076,17 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
             alEl.className = 'help-cmd-aliases';
             alEl.textContent = entry.aliases;
             head.appendChild(alEl);
+        }
+        if (entry.exec) {
+            const exEl = document.createElement('span');
+            exEl.className = `help-exec-pill is-${entry.exec}`;
+            exEl.textContent = entry.exec === 'rt' ? 'RT' : (entry.exec === 'hyb' ? 'RT+' : 'IMM');
+            exEl.title = entry.exec === 'rt'
+                ? 'Realtime — audio-thread safe inside patterns and events'
+                : (entry.exec === 'hyb'
+                    ? 'Hybrid — some clauses are realtime (pattern-safe) and some are immediate'
+                    : 'Immediate — control plane / REPL command');
+            head.appendChild(exEl);
         }
         if (entry.group && (helpState.query || helpState.category === 'all')) {
             const grpEl = document.createElement('span');
@@ -14054,9 +14195,11 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
             const matchingConsts = helpState.consts.filter(c =>
                 c.cmd.toLowerCase().includes(q) || (c.summary || '').toLowerCase().includes(q)
             );
-            const matchingCmds = helpState.catalog.filter(c =>
-                c.allLower.includes(q) || c.summaryLower.includes(q) || c.group.includes(q)
-            );
+            const matchingCmds = helpState.catalog.filter(c => {
+                if (q === 'rt' || q === 'realtime') return c.exec === 'rt' || c.exec === 'hyb';
+                if (q === 'imm' || q === 'immediate') return c.exec === 'imm';
+                return c.allLower.includes(q) || c.summaryLower.includes(q) || c.group.includes(q);
+            });
             // Rank exact & prefix matches before substring matches
             matchingCmds.sort((a, b) => {
                 const rank = (c) => {
