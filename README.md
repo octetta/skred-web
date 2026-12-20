@@ -7,6 +7,7 @@ Browser-based studio, interactive REPL, and learning playground for **[sk3](http
 - 👉 **[sk3 Web Studio](https://octetta.github.io/skred-web/)**: Full interactive REPL, live racks, sequencer, oscilloscope, waveform/cue slicer, live sampler, and WebMIDI studio.
 - 👉 **[Interactive Tutorial Notebook](https://octetta.github.io/skred-web/learn.html)**: Hands-on runnable notebook to learn `sk3` and Skode step-by-step.
 - **[Minimal WASM Example](https://octetta.github.io/skred-web/help.html)**: Lightweight embedding boilerplate for web developers.
+- **[Conference Talks &amp; Slides Archive](https://octetta.github.io/sk3-talks/)**: Moved to [`octetta/sk3-talks`](https://github.com/octetta/sk3-talks) with its own pinned WASM runtime.
 
 ## Studio Features
 
