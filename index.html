@@ -3094,14 +3094,15 @@ body {
 
 .scene-ed-lane-edit {
     flex-shrink: 0;
-    padding: 2px 5px;
-    font-size: 10px;
+    padding: 2px 6px;
+    font-size: 9.5px;
+    font-weight: 600;
     border-radius: 3px;
     border: 1px solid var(--editor-btn-border);
     background: var(--editor-btn-bg);
-    color: var(--color-dim);
+    color: var(--editor-btn-text);
     cursor: pointer;
-    line-height: 1.1;
+    line-height: 1.2;
 }
 
 .scene-ed-lane-edit:hover:not(:disabled) {
@@ -5464,6 +5465,11 @@ function loadLegacySkredApi() {
     if (legacyApiReady || legacyApiLoading) return;
     legacyApiLoading = true;
     window.Module = window.Module || {};
+    if (!window.Module.locateFile) {
+        window.Module.locateFile = function(p) {
+            return (typeof p === "string" && p.endsWith(".wasm")) ? `${p}?v=6.1.21` : p;
+        };
+    }
     const prevInit = window.Module.onRuntimeInitialized;
     window.Module.onRuntimeInitialized = function() {
         legacyApiReady = true;
@@ -15262,7 +15268,7 @@ function openSceneEditor(sceneId) {
             const edBtn = document.createElement('button');
             edBtn.type = 'button';
             edBtn.className = 'scene-ed-lane-edit';
-            edBtn.textContent = '\u270E';
+            edBtn.textContent = 'Steps';
             edBtn.title = 'Open pattern in Step Editor';
             edBtn.disabled = true;
             edBtn.addEventListener('click', (e) => {

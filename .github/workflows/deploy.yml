@@ -37,9 +37,11 @@ jobs:
           fi
           SHORT_HASH=$(git rev-parse --short HEAD)
           VERSION=$(cat WASM_VERSION.txt)
+          ASSET_V="${VERSION}-${SHORT_HASH}"
           sed -i "s/<span class=\"app-hash\">[^<]*<\/span>/<span class=\"app-hash\">${SHORT_HASH}<\/span>/g" index.html || true
           sed -i "s/<span class=\"skred-version\">[^<]*<\/span>/<span class=\"skred-version\">${VERSION}<\/span>/g" index.html || true
-          sed -i -E "s/(\.js|\.wasm|\.png|\.ico)\?v=[0-9a-zA-Z\.\-]+/\\1?v=${VERSION}/g" index.html help.html learn.html || true
+          sed -i -E "s/(\.js|\.wasm|\.png|\.ico)\?v=[0-9a-zA-Z\.\-]+/\\1?v=${ASSET_V}/g" index.html help.html learn.html skred_worklet_processor.js || true
+          sed -i -E "s|from \"\.\/skred_worklet_engine\.js\"|from \"./skred_worklet_engine.js?v=${ASSET_V}\"|g" skred_worklet_processor.js || true
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
