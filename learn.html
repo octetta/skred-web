@@ -693,8 +693,8 @@
     </div>
 
     <!-- CHAPTER 4 -->
-    <h2 id="sec-4">4. Filters, Drive &amp; Grit</h2>
-    <p>Every voice has a resonant state-variable filter with four modes (<code>LP</code>, <code>HP</code>, <code>BP</code>, <code>NOTCH</code>), wavefold saturation (<code>drive</code> / <code>jd</code>), and bit-crushing (<code>crush</code> / <code>bc</code>).</p>
+    <h2 id="sec-4">4. Filters, Drive, Noise Mix &amp; Grit</h2>
+    <p>Every voice has a resonant state-variable filter with four modes (<code>LP</code>, <code>HP</code>, <code>BP</code>, <code>NOTCH</code>), wavefold saturation (<code>drive</code> / <code>jd</code>), bit-crushing (<code>crush</code> / <code>bc</code>), and built-in per-voice noise mixing.</p>
     <p>Start this low saw drone and sweep the <strong>Cutoff</strong> and <strong>Resonance</strong> sliders live:</p>
 
     <div class="code-cell" data-label="Resonant saw drone with wavefold drive">
@@ -715,6 +715,30 @@
 
     <div class="code-cell" data-label="Release v0">
       <textarea spellcheck="false" rows="1">v0 off</textarea>
+    </div>
+
+    <h3>Per-Voice Noise Mix (<code>nmix</code>) &amp; Chip Noise (<code>nt</code>)</h3>
+    <p>You don't need a second voice to add breath, snare snap, or lo-fi grit: <strong><code>nmix &lt;0..1&gt; [src]</code></strong> (shorthand <code>nm</code>) blends noise directly into any oscillator voice (<code>src=0</code> continuous white noise; <code>src=1</code> pitch-tracking LFSR chip noise).</p>
+    <p>Select vintage hardware LFSR chip noise with <strong><code>nt &lt;preset&gt;</code></strong> (<code>noise_type</code>): <code>0</code> SID (23-bit), <code>1</code> POKEY 4-bit buzz, <code>2</code> POKEY 5-bit robotic, <code>3</code> POKEY 9-bit grit, <code>4</code> POKEY 17-bit, <code>5</code> NES 15-bit, <code>6</code> NES 7-bit metallic (or custom <code>nt 7 bits [tap] [dac]</code>).</p>
+
+    <div class="code-cell" data-label="Blend pitched LFSR chip noise into a triangle voice">
+      <textarea spellcheck="false" rows="1">voice 0 wave TRI note 55 amp -8 filt LP cut 2600 res 1.4 env AMP 0.02 0.1 1 0.2 nt 2 nmix 0.35 1 on 1</textarea>
+    </div>
+
+    <div class="slider-card" data-fmt="v0 nmix ${val} 1">
+      <strong>Noise Mix (0..1, LFSR)</strong>
+      <input type="range" min="0" max="1" step="0.05" value="0.35">
+      <span class="slider-cmd">v0 nmix 0.35 1</span>
+    </div>
+
+    <div class="slider-card" data-fmt="v0 nt ${val}">
+      <strong>Chip Noise Type (0=SID, 1..4=POKEY, 5..6=NES)</strong>
+      <input type="range" min="0" max="6" step="1" value="2">
+      <span class="slider-cmd">v0 nt 2</span>
+    </div>
+
+    <div class="code-cell" data-label="Reset noise mix and release v0">
+      <textarea spellcheck="false" rows="1">v0 nmix 0 off</textarea>
     </div>
 
     <!-- CHAPTER 5 -->
@@ -747,7 +771,40 @@ v1 l0</textarea>
     </div>
 
     <!-- CHAPTER 6 -->
-    <h2 id="sec-6">6. Patterns, Tempo &amp; Live Variables</h2>
+    <h2 id="sec-6">6. Space &amp; FX: Delay, Chorus &amp; Reverb</h2>
+    <p>Every voice can send audio into <code>sk3</code>'s shared stereo effect buses &mdash; four stereo <strong>Delay</strong> buses, a modulated stereo <strong>Chorus</strong>, and a 4-mode algorithmic <strong>Reverb</strong>:</p>
+    <ul>
+      <li><strong>Stereo Delay:</strong> Configure bus <code>1..4</code> with <code>delay bus,coarse,fine,fb,mod_hz,mod_depth,level</code> (<code>DL</code>), exact ms with <code>delay/ms bus ms</code> (<code>DT</code>), ping-pong with <code>delay/ping bus 1</code> (<code>DP</code>), lowpass damping with <code>delay/damp bus amt</code> (<code>DD</code>), lo-fi tape grit with <code>delay/grit bus bits</code> (<code>DG</code>), and send from any voice with <strong><code>dsend 0..15</code></strong> (<code>ds</code>).</li>
+      <li><strong>Stereo Chorus:</strong> <code>chorus [rate_hz depth_ms level fb]</code> + per-voice <strong><code>csend 0..1</code></strong>.</li>
+      <li><strong>Algorithmic Reverb:</strong> <code>reverb [type level damp room]</code> (<code>0</code>=Room, <code>1</code>=Hall, <code>2</code>=Plate, <code>3</code>=Cavern) + per-voice <strong><code>rsend 0..1</code></strong>.</li>
+    </ul>
+
+    <p>Try a damped ping-pong dub delay on a short pluck:</p>
+
+    <div class="code-cell" data-label="Ping-pong damped stereo delay">
+      <textarea spellcheck="false" rows="6">delay 1 0 0 0.58 0.35 0.15 12
+delay/ms 1 260
+delay/ping 1 1
+delay/damp 1 0.4
+voice 0 wave SAW note 64 amp -7 filt LP cut 1800 res 2.0 env AMP 0.005 0.16 0 0.05 dsend 11 on 1
+[voice 0 note 67 on 1] +0.35</textarea>
+    </div>
+
+    <p>Now drench a sustaining pad in stereo <strong>Chorus</strong> + <strong>Hall Reverb</strong> + subtle delay:</p>
+
+    <div class="code-cell" data-label="Lush stereo chorus + Hall reverb pad">
+      <textarea spellcheck="false" rows="4">chorus 0.7 4.2 0.8 0.2
+reverb 1 0.75 0.35 0.88
+voice 0 wave SAW note 57 amp -10 filt LP cut 1500 res 1.3 env AMP 0.35 0.4 0.7 1.1 csend 0.75 rsend 0.7 dsend 6 on 1
+[voice 0 off] +1.6</textarea>
+    </div>
+
+    <div class="code-cell" data-label="Reset voice 0 FX sends">
+      <textarea spellcheck="false" rows="1">v0 dsend 0 csend 0 rsend 0 off</textarea>
+    </div>
+
+    <!-- CHAPTER 7 -->
+    <h2 id="sec-7">7. Patterns, Tempo &amp; Live Variables</h2>
     <p><code>sk3</code> includes sample-accurate step patterns (<code>pat</code> / <code>y</code>, <code>pat/len</code> / <code>yl</code>, <code>step</code> / <code>x</code>, <code>pat/run</code> / <code>z</code>). Bracketed code <code>[...]</code> defines what runs on each step, and <code>$0..$N</code> variables (<code>=0 48</code>) can be edited live while the groove plays.</p>
 
     <div class="code-cell" data-label="8-step acid bass + synth kick + noise hat">
@@ -788,8 +845,8 @@ tempo 132</textarea>
 Z0 O</textarea>
     </div>
 
-    <!-- CHAPTER 7 -->
-    <h2 id="sec-7">7. Streams (<code>/SS</code>, <code>/SG</code> &amp; <code>&amp;0</code>)</h2>
+    <!-- CHAPTER 8 -->
+    <h2 id="sec-8">8. Streams (<code>/SS</code>, <code>/SG</code> &amp; <code>&amp;0</code>)</h2>
     <p><strong>Streams</strong> turn any numeric parameter into a self-advancing sequence. Every time a command or pattern step reads <strong><code>&amp;0</code></strong> (or <code>&amp;1</code>, <code>&amp;2</code>, ...), the stream automatically yields its next value:</p>
     <ul>
       <li><strong><code>/SS id</code> (<code>stream/set</code>):</strong> Load a stream from a number list <code>( 48 51 55 58 ) /SS 0</code> or musical note names via <code>n&gt;d</code>: <code>[ C3 Eb3 G3 Bb3 ] n&gt;d /SS 0</code>.</li>
@@ -822,8 +879,8 @@ stream?</textarea>
       <textarea spellcheck="false" rows="1">Z0 O</textarea>
     </div>
 
-    <!-- CHAPTER 8 -->
-    <h2 id="sec-8">8. Realtime (<code>[RT]</code>) vs. Immediate (<code>[IMM]</code>)</h2>
+    <!-- CHAPTER 9 -->
+    <h2 id="sec-9">9. Realtime (<code>[RT]</code>) vs. Immediate (<code>[IMM]</code>)</h2>
     <p>Every command in <code>sk3</code>'s built-in <code>help</code> and the Web Studio <code>?</code> Help panel shows an execution badge:</p>
     <ul>
       <li><span class="badge badge-rt">RT</span> <strong>Realtime:</strong> Compiles to a lock-free 16-bit audio-thread opcode &mdash; zero allocations, sample-accurate inside pattern steps (<code>step</code>) and scheduled offsets (<code>~</code>). Examples: <code>note</code>, <code>freq</code>, <code>cut</code>, <code>res</code>, <code>drive</code>, <code>vel</code>, <code>env</code>, <code>lfo</code>, <code>tempo</code>, <code>pn</code>, <code>pr</code>.</li>
@@ -832,8 +889,8 @@ stream?</textarea>
     </ul>
     <p>Type <code>help filter</code> or open <code>?</code> in the <a href="./index.html" target="_blank" rel="noopener">Web Studio</a> (and search <code>rt</code> or <code>imm</code>) to browse all commands with their badges.</p>
 
-    <!-- CHAPTER 9 -->
-    <h2 id="sec-9">9. Polyphony &amp; WebMIDI</h2>
+    <!-- CHAPTER 10 -->
+    <h2 id="sec-10">10. Polyphony &amp; WebMIDI</h2>
     <p>Turn any template voice (<code>v0</code>) into a polyphonic synth by defining a group (<code>poly/group</code>) and a voice pool (<code>poly/pool</code>), then triggering chords with <code>pn pool,key,note,vel</code> (<code>poly/note</code>) and releasing with <code>pr pool,key</code> (<code>poly/release</code>):</p>
 
     <div class="code-cell" data-label="4-voice polyphonic chord progression">
@@ -848,8 +905,8 @@ pn 0,60,60,0.85 pn 0,64,64,0.85 pn 0,67,67,0.85 pn 0,71,71,0.85
 
     <p>In the <a href="./index.html" target="_blank" rel="noopener">Web Studio</a>, open <strong>Controls &rarr; Keys</strong> to play chords on a 2-octave touch/QWERTY keyboard (or plug in a USB MIDI controller, click <strong>Setup 6v Poly</strong>, and use one-click <strong>Learn</strong> to bind sliders and pads).</p>
 
-    <!-- CHAPTER 10 -->
-    <h2 id="sec-10">10. Modular Racks &amp; Quantized Scenes (<code>v6.1</code>)</h2>
+    <!-- CHAPTER 11 -->
+    <h2 id="sec-11">11. Modular Racks &amp; Quantized Scenes (<code>v6.1</code>)</h2>
     <p><strong>Racks</strong> (<code>rack!</code> / <code>ctr!</code>) are isolated containers with their own private voice and pattern budgets &mdash; so you can load, mix, mute, and swap independent instruments without voice-number collisions:</p>
 
     <div class="code-cell" data-label="Create and run isolated Rack 0">
@@ -874,8 +931,8 @@ rack?</textarea>
 rack/free 0</textarea>
     </div>
 
-    <!-- CHAPTER 11 -->
-    <h2 id="sec-11">11. Live RAM Sampling, Inspection &amp; The Full Studio</h2>
+    <!-- CHAPTER 12 -->
+    <h2 id="sec-12">12. Live RAM Sampling, Inspection &amp; The Full Studio</h2>
     <p><code>sk3</code> includes a lock-free RAM sampler (<code>&lt;r seconds,source[,voice]&gt;</code> where <code>0=dry</code>, <code>1=voice</code>, <code>2=master</code>, <code>3=input</code>), zero-crossing silence trim (<code>w&lt;&gt;</code> + <code>w!</code>), and wave-slot install (<code>/r slot,mode</code>).</p>
     <p>Step 1 &mdash; trigger a synth note and capture 0.8s from <code>master</code> (<code>source=2</code>):</p>
 
