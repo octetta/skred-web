@@ -789,7 +789,41 @@ Z0 O</textarea>
     </div>
 
     <!-- CHAPTER 7 -->
-    <h2 id="sec-7">7. Realtime (<code>[RT]</code>) vs. Immediate (<code>[IMM]</code>)</h2>
+    <h2 id="sec-7">7. Streams (<code>/SS</code>, <code>/SG</code> &amp; <code>&amp;0</code>)</h2>
+    <p><strong>Streams</strong> turn any numeric parameter into a self-advancing sequence. Every time a command or pattern step reads <strong><code>&amp;0</code></strong> (or <code>&amp;1</code>, <code>&amp;2</code>, ...), the stream automatically yields its next value:</p>
+    <ul>
+      <li><strong><code>/SS id</code> (<code>stream/set</code>):</strong> Load a stream from a number list <code>( 48 51 55 58 ) /SS 0</code> or musical note names via <code>n&gt;d</code>: <code>[ C3 Eb3 G3 Bb3 ] n&gt;d /SS 0</code>.</li>
+      <li><strong><code>/SG id min max [step] [mode]</code> (<code>stream/gen</code>):</strong> Create a virtual generator ramp with no array needed (e.g. sweeping filter cutoff from 400 Hz to 3200 Hz).</li>
+      <li><strong><code>/SM id mode</code> (<code>stream/mode</code>):</strong> Set playback direction &mdash; <code>0</code> wrap forward, <code>1</code> wrap reverse, <code>2</code> pingpong, <code>3</code> clamp. Inspect anytime with <code>stream?</code> (<code>?S</code>).</li>
+    </ul>
+
+    <p>Watch a <strong>1-step pattern</strong> drive an 8-note melody from <code>&amp;0</code> while simultaneously pingpong-sweeping filter cutoff with <code>&amp;1</code>:</p>
+
+    <div class="code-cell" data-label="Streams: /SS melody + /SG pingpong filter sweep via &amp;0 / &amp;1">
+      <textarea spellcheck="false" rows="9">tempo 126
+[ C3 Eb3 G3 Bb3 C4 Bb3 G3 F3 ] n&gt;d /SS 0
+/SG 1 400 3200 350 2
+v0 w2 a-7 filt LP res 3.2 env AMP .005 .20 0 .05
+pat 0
+pat/len 1
+[v0 n&amp;0 cut &amp;1 l1] step 0
+pat/run 1</textarea>
+    </div>
+
+    <p>While it plays, hot-swap stream <code>0</code> with a new melody, flip it to pingpong mode (<code>/SM 0 2</code>), and inspect both streams with <code>stream?</code>:</p>
+
+    <div class="code-cell" data-label="Hot-swap stream 0 live and inspect with stream?">
+      <textarea spellcheck="false" rows="3">[ C3 G3 Bb3 C4 D4 F4 ] n&gt;d /SS 0
+/SM 0 2
+stream?</textarea>
+    </div>
+
+    <div class="code-cell" data-label="Stop pattern and silence">
+      <textarea spellcheck="false" rows="1">Z0 O</textarea>
+    </div>
+
+    <!-- CHAPTER 8 -->
+    <h2 id="sec-8">8. Realtime (<code>[RT]</code>) vs. Immediate (<code>[IMM]</code>)</h2>
     <p>Every command in <code>sk3</code>'s built-in <code>help</code> and the Web Studio <code>?</code> Help panel shows an execution badge:</p>
     <ul>
       <li><span class="badge badge-rt">RT</span> <strong>Realtime:</strong> Compiles to a lock-free 16-bit audio-thread opcode &mdash; zero allocations, sample-accurate inside pattern steps (<code>step</code>) and scheduled offsets (<code>~</code>). Examples: <code>note</code>, <code>freq</code>, <code>cut</code>, <code>res</code>, <code>drive</code>, <code>vel</code>, <code>env</code>, <code>lfo</code>, <code>tempo</code>, <code>pn</code>, <code>pr</code>.</li>
@@ -798,8 +832,8 @@ Z0 O</textarea>
     </ul>
     <p>Type <code>help filter</code> or open <code>?</code> in the <a href="./index.html" target="_blank" rel="noopener">Web Studio</a> (and search <code>rt</code> or <code>imm</code>) to browse all commands with their badges.</p>
 
-    <!-- CHAPTER 8 -->
-    <h2 id="sec-8">8. Polyphony &amp; WebMIDI</h2>
+    <!-- CHAPTER 9 -->
+    <h2 id="sec-9">9. Polyphony &amp; WebMIDI</h2>
     <p>Turn any template voice (<code>v0</code>) into a polyphonic synth by defining a group (<code>poly/group</code>) and a voice pool (<code>poly/pool</code>), then triggering chords with <code>pn pool,key,note,vel</code> (<code>poly/note</code>) and releasing with <code>pr pool,key</code> (<code>poly/release</code>):</p>
 
     <div class="code-cell" data-label="4-voice polyphonic chord progression">
@@ -814,8 +848,8 @@ pn 0,60,60,0.85 pn 0,64,64,0.85 pn 0,67,67,0.85 pn 0,71,71,0.85
 
     <p>In the <a href="./index.html" target="_blank" rel="noopener">Web Studio</a>, open <strong>Controls &rarr; Keys</strong> to play chords on a 2-octave touch/QWERTY keyboard (or plug in a USB MIDI controller, click <strong>Setup 6v Poly</strong>, and use one-click <strong>Learn</strong> to bind sliders and pads).</p>
 
-    <!-- CHAPTER 9 -->
-    <h2 id="sec-9">9. Modular Racks &amp; Quantized Scenes (<code>v6.1</code>)</h2>
+    <!-- CHAPTER 10 -->
+    <h2 id="sec-10">10. Modular Racks &amp; Quantized Scenes (<code>v6.1</code>)</h2>
     <p><strong>Racks</strong> (<code>rack!</code> / <code>ctr!</code>) are isolated containers with their own private voice and pattern budgets &mdash; so you can load, mix, mute, and swap independent instruments without voice-number collisions:</p>
 
     <div class="code-cell" data-label="Create and run isolated Rack 0">
@@ -840,8 +874,8 @@ rack?</textarea>
 rack/free 0</textarea>
     </div>
 
-    <!-- CHAPTER 10 -->
-    <h2 id="sec-10">10. Live RAM Sampling, Inspection &amp; The Full Studio</h2>
+    <!-- CHAPTER 11 -->
+    <h2 id="sec-11">11. Live RAM Sampling, Inspection &amp; The Full Studio</h2>
     <p><code>sk3</code> includes a lock-free RAM sampler (<code>&lt;r seconds,source[,voice]&gt;</code> where <code>0=dry</code>, <code>1=voice</code>, <code>2=master</code>, <code>3=input</code>), zero-crossing silence trim (<code>w&lt;&gt;</code> + <code>w!</code>), and wave-slot install (<code>/r slot,mode</code>).</p>
     <p>Step 1 &mdash; trigger a synth note and capture 0.8s from <code>master</code> (<code>source=2</code>):</p>
 
