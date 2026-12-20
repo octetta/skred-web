@@ -3822,10 +3822,130 @@ body {
     border: 1px solid var(--scope-canvas-border);
     border-radius: 5px;
 }
+
+/* --- STAGE / PROJECTION MODE (Algorave) --- */
+#stage-scope-canvas {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 4;
+    pointer-events: none;
+}
+
+#stage-hud {
+    display: none;
+    position: fixed;
+    top: 12px;
+    right: 14px;
+    z-index: 1250;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(10, 14, 24, 0.78);
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-family: var(--main-font);
+    font-size: 11px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="light"] #stage-hud {
+    background: rgba(255, 255, 255, 0.84);
+}
+
+#stage-step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    color: var(--color-info);
+    border: 1px solid transparent;
+    transition: border-color 0.08s, transform 0.08s;
+}
+
+#stage-step-pill.pulse {
+    border-color: var(--color-info);
+    transform: scale(1.06);
+}
+
+body.stage-mode #stage-scope-canvas {
+    display: block;
+}
+
+body.stage-mode #stage-hud {
+    display: inline-flex;
+}
+
+body.stage-mode #split-divider,
+body.stage-mode #terminal-container,
+body.stage-mode #editor-toolbar,
+body.stage-mode #more-menu,
+body.stage-mode #help-panel,
+body.stage-mode #log-panel,
+body.stage-mode #scope-panel,
+body.stage-mode #racks-panel,
+body.stage-mode #seq-panel,
+body.stage-mode #step-editor-panel,
+body.stage-mode #slider-bar,
+body.stage-mode #attached-files-tray {
+    display: none !important;
+}
+
+body.stage-mode #app-split-container {
+    position: relative;
+    z-index: 10;
+    background: transparent !important;
+}
+
+body.stage-mode #editor-pane {
+    display: flex !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    max-height: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: rgba(7, 10, 18, 0.52) !important;
+    z-index: 10 !important;
+}
+
+[data-theme="light"] body.stage-mode #editor-pane {
+    background: rgba(248, 250, 252, 0.62) !important;
+}
+
+body.stage-mode #editor-textarea {
+    background: transparent !important;
+    font-size: clamp(17px, 2.2vw, 25px) !important;
+    line-height: 1.55 !important;
+    padding: 58px clamp(18px, 4vw, 56px) 32px !important;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.72);
+    font-weight: 500;
+}
+
+[data-theme="light"] body.stage-mode #editor-textarea {
+    text-shadow: 0 1px 6px rgba(255, 255, 255, 0.9);
+}
     </style>
 
 </head>
 <body>
+    <canvas id="stage-scope-canvas" aria-hidden="true"></canvas>
+    <div id="stage-hud" role="toolbar" aria-label="Stage Mode controls">
+        <span id="stage-step-pill">STAGE</span>
+        <button type="button" id="stage-run-btn" class="editor-btn" title="Run scratchpad (Ctrl+Enter)">&#9654; Run</button>
+        <button type="button" id="stage-link-btn" class="editor-btn" title="Copy shareable #code= URL">Link</button>
+        <button type="button" id="stage-panic-btn" class="editor-btn" title="Silence all voices (-panic)">Panic</button>
+        <button type="button" id="stage-exit-btn" class="editor-btn" title="Exit Stage Mode (Alt+S)">Exit</button>
+    </div>
 
     <div id="app-split-container">
         <div id="editor-pane">
@@ -3836,6 +3956,8 @@ body {
                     <button id="editor-float-btn" class="editor-btn" title="Float / Dock editor window">FLOAT</button>
                     <button id="editor-load-btn" class="editor-btn" title="Load local .sk script or .zip session">LOAD</button>
                     <button id="editor-save-btn" class="editor-btn" title="Download editor content as .sk file">SAVE .SK</button>
+                    <button id="editor-link-btn" class="editor-btn" title="Copy serverless #code= share link (compatible with sk3 CLI)">LINK</button>
+                    <button id="editor-stage-btn" class="editor-btn" title="Toggle Algorave Stage / Projection Mode (Alt+S)">STAGE</button>
                     <button id="editor-run-btn" class="editor-btn" title="Run code in skred (Ctrl+Enter)">RUN</button>
                     <button id="editor-copy-btn" class="editor-btn" title="Copy editor content">COPY</button>
                     <button id="editor-clear-btn" class="editor-btn" title="Clear editor content">CLEAR</button>
@@ -3965,6 +4087,8 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <button id="files-toggle" class="more-menu-item" role="menuitem" title="Attached files (click to toggle)">Files:0</button>
                 <button id="load-setup-btn" class="more-menu-item" role="menuitem" title="Load a saved session (.zip), script (.sk), or audio file (.wav/.mp3/.flac)">Load Session / File...</button>
                 <button id="save-setup-btn" class="more-menu-item" role="menuitem" title="Save full session via GS> and download .zip">Save Session (.zip)</button>
+                <button id="share-link-menu-btn" class="more-menu-item" role="menuitem" title="Copy serverless #code= URL for current scratchpad">Share Sketch Link (#code=)</button>
+                <button id="stage-mode-menu-btn" class="more-menu-item" role="menuitem" title="Full-screen translucent code over live reactive oscilloscope (Alt+S)">Stage Mode: Off</button>
                 <button id="demos-menu-btn" class="more-menu-item" role="menuitem" title="Browse and load demos from GitHub">Load Demo...</button>
                 <div class="more-menu-sep"></div>
                 <button id="theme-toggle" class="more-menu-item" role="menuitem" title="Toggle Light / Dark theme">Theme: Light</button>
@@ -4309,6 +4433,7 @@ function usage(topic) {
   printToTerminal("-clear / -reset            # clear terminal or reset engine");
   printToTerminal("-size [normal|large] / -dark / -light # display text size & theme");
   printToTerminal("-edit / -files / -graph    # toggle scratchpad, files tray, or voice graph");
+  printToTerminal("-link / -open <url> / -stage # share/open #code= URL or toggle Stage projection mode");
   printToTerminal("-help [midi] / -howto midi # host commands or VMPK MIDI setup guide");
   printToTerminal("SKODE LANGUAGE HELP", 'info');
   printToTerminal("help          # show all Skode command categories (same as /h)");
@@ -6281,6 +6406,27 @@ function processCommand(cmd) {
             applyTextSize(targetSize);
             printToTerminal("Text size: " + targetSize, 'system');
             break;
+        case '-link':
+        case '.link': {
+            const inline = trimmed.replace(/^[.\-]link\s*/i, '').trim();
+            shareSkodeLink(inline || null);
+            break;
+        }
+        case '-open':
+        case '.open': {
+            const target = trimmed.replace(/^[.\-]open\s*/i, '').trim();
+            if (!target) printToTerminalDirect("Usage: -open <https://...#code=... | #code=...>", 'error');
+            else openSkodeLink(target);
+            break;
+        }
+        case '-stage':
+        case '.stage': {
+            const a1 = (arg[1] || '').toLowerCase();
+            if (a1 === 'on' || a1 === '1') toggleStageMode(true);
+            else if (a1 === 'off' || a1 === '0') toggleStageMode(false);
+            else toggleStageMode();
+            break;
+        }
         case '-dark':
         case '.dark':
         case 'dark':
@@ -8494,7 +8640,236 @@ function getParamFromQueryOrHash(key) {
     return val;
 }
 
+async function encodeSkodeLink(text) {
+    const raw = new TextEncoder().encode(String(text || ''));
+    let bytes = raw;
+    if (typeof CompressionStream === 'function') {
+        const cs = new CompressionStream('deflate-raw');
+        const writer = cs.writable.getWriter();
+        writer.write(raw);
+        writer.close();
+        const buf = await new Response(cs.readable).arrayBuffer();
+        bytes = new Uint8Array(buf);
+    }
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const base = (window.location.origin && window.location.origin !== 'null')
+        ? (window.location.origin + window.location.pathname)
+        : 'https://octetta.github.io/skred-web/';
+    return `${base}#code=${b64}`;
+}
+
+async function decodeSkodeLink(input) {
+    let payload = String(input || '').trim();
+    const m = payload.match(/(?:^|[#?&])code=([A-Za-z0-9_\-+=]+)/);
+    if (m) payload = m[1];
+    payload = payload.replace(/-/g, '+').replace(/_/g, '/');
+    while (payload.length % 4) payload += '=';
+    const bin = atob(payload);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    if (typeof DecompressionStream !== 'function') {
+        throw new Error('DecompressionStream unavailable in this browser');
+    }
+    const ds = new DecompressionStream('deflate-raw');
+    const writer = ds.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    return await new Response(ds.readable).text();
+}
+
+async function shareSkodeLink(customText) {
+    const ed = document.getElementById('editor-textarea');
+    let src = (customText && customText.trim()) ? customText.trim()
+        : ((ed && ed.value.trim()) ? ed.value.trim()
+        : (commandHistory.length ? commandHistory[commandHistory.length - 1] : ''));
+    if (!src) {
+        printToTerminalDirect("Nothing to share — write Skode in the Scratchpad (Edit) or pass '-link <skode>'.", 'error');
+        return null;
+    }
+    try {
+        const url = await encodeSkodeLink(src);
+        try {
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState(null, '', '#code=' + url.split('#code=')[1]);
+            }
+        } catch (_) {}
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            try { await navigator.clipboard.writeText(url); copied = true; } catch (_) {}
+        }
+        printToTerminalDirect(
+            `${copied ? 'Copied' : 'Generated'} serverless share link (${src.length} -> ${url.length} chars; works in skred-web & sk3 CLI):`,
+            'dim'
+        );
+        printToTerminalDirect(url, 'info');
+        const stageBtn = document.getElementById('stage-link-btn');
+        if (stageBtn && copied) {
+            const prev = stageBtn.textContent;
+            stageBtn.textContent = 'Copied!';
+            setTimeout(() => { stageBtn.textContent = prev; }, 1200);
+        }
+        return url;
+    } catch (err) {
+        printToTerminalDirect(`Link encode failed: ${err.message || err}`, 'error');
+        return null;
+    }
+}
+
+async function openSkodeLink(input, opts) {
+    const options = opts || {};
+    try {
+        const script = await decodeSkodeLink(input);
+        const ed = document.getElementById('editor-textarea');
+        if (ed) {
+            ed.value = script;
+            try { localStorage.setItem('skred_editor_content', script); } catch (_) {}
+        }
+        if (typeof toggleEditorSplit === 'function') toggleEditorSplit(true);
+        printToTerminalDirect(`Loaded shared #code= sketch (${script.length} bytes) into Scratchpad.`, 'dim');
+        const runNow = () => {
+            unlockAudio();
+            ensureBooted();
+            if (workletAudioContext && workletAudioContext.state === 'suspended') {
+                workletAudioContext.resume().catch(() => {});
+            }
+            const lines = script.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+            for (const line of lines) sendSkredCommand(line);
+        };
+        if (options.fromHashLoad && (!workletAudioContext || workletAudioContext.state !== 'running')) {
+            if (typeof showAudioUnlockBanner === 'function') {
+                showAudioUnlockBanner('Shared sketch loaded — tap to start browser audio & play', runNow);
+            } else {
+                const once = () => {
+                    document.removeEventListener('pointerdown', once);
+                    document.removeEventListener('keydown', once);
+                    runNow();
+                };
+                document.addEventListener('pointerdown', once, { once: true });
+                document.addEventListener('keydown', once, { once: true });
+            }
+        } else {
+            runNow();
+        }
+    } catch (err) {
+        printToTerminalDirect(`Failed to decode #code= link: ${err.message || err}`, 'error');
+    }
+}
+
+let stageModeActive = false;
+let stageScopeRafId = 0;
+let stageScopeBuf = null;
+
+function drawStageScopeFrame() {
+    stageScopeRafId = 0;
+    if (!stageModeActive) return;
+    const canvas = document.getElementById('stage-scope-canvas');
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const ch = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+    }
+    const ctx = canvas.getContext('2d');
+    const isLight = document.documentElement.dataset.theme === 'light';
+    ctx.fillStyle = isLight ? '#f8fafc' : '#050811';
+    ctx.fillRect(0, 0, cw, ch);
+
+    const mid = ch * 0.5;
+    ctx.strokeStyle = isLight ? 'rgba(13,122,111,0.14)' : 'rgba(52,211,153,0.12)';
+    ctx.lineWidth = Math.max(1, dpr);
+    ctx.beginPath();
+    ctx.moveTo(0, mid);
+    ctx.lineTo(cw, mid);
+    ctx.stroke();
+
+    if (typeof scopeAnalyserL !== 'undefined' && scopeAnalyserL) {
+        if (!stageScopeBuf || stageScopeBuf.length !== scopeAnalyserL.fftSize) {
+            stageScopeBuf = new Float32Array(scopeAnalyserL.fftSize);
+        }
+        scopeAnalyserL.getFloatTimeDomainData(stageScopeBuf);
+        let trig = 0;
+        const span = 1024;
+        const lim = Math.min(stageScopeBuf.length - span, 2048);
+        for (let i = 1; i < lim; i++) {
+            if (stageScopeBuf[i - 1] <= 0 && stageScopeBuf[i] > 0) { trig = i; break; }
+        }
+        ctx.strokeStyle = isLight ? 'rgba(13,122,111,0.55)' : 'rgba(52,211,153,0.62)';
+        ctx.lineWidth = Math.max(2, 2.5 * dpr);
+        ctx.beginPath();
+        for (let x = 0; x < cw; x += Math.max(1, Math.floor(dpr))) {
+            const idx = trig + Math.floor((x / cw) * span);
+            const s = stageScopeBuf[idx] || 0;
+            const y = mid - Math.max(-1, Math.min(1, s * 1.1)) * (ch * 0.36);
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+    }
+
+    stageScopeRafId = requestAnimationFrame(drawStageScopeFrame);
+}
+
+function toggleStageMode(force) {
+    const next = typeof force === 'boolean' ? force : !stageModeActive;
+    stageModeActive = next;
+    document.body.classList.toggle('stage-mode', stageModeActive);
+    const menuBtn = document.getElementById('stage-mode-menu-btn');
+    if (menuBtn) menuBtn.textContent = stageModeActive ? 'Stage Mode: On' : 'Stage Mode: Off';
+    if (stageModeActive) {
+        if (typeof toggleEditorSplit === 'function') toggleEditorSplit(true);
+        const ed = document.getElementById('editor-textarea');
+        if (ed) setTimeout(() => ed.focus(), 40);
+        if (!stageScopeRafId) stageScopeRafId = requestAnimationFrame(drawStageScopeFrame);
+    } else {
+        if (stageScopeRafId) {
+            cancelAnimationFrame(stageScopeRafId);
+            stageScopeRafId = 0;
+        }
+    }
+}
+
+(function wireStageAndLinkControls() {
+    const edLink = document.getElementById('editor-link-btn');
+    if (edLink) edLink.addEventListener('click', () => shareSkodeLink(null));
+    const edStage = document.getElementById('editor-stage-btn');
+    if (edStage) edStage.addEventListener('click', () => toggleStageMode());
+    const menuLink = document.getElementById('share-link-menu-btn');
+    if (menuLink) menuLink.addEventListener('click', () => shareSkodeLink(null));
+    const menuStage = document.getElementById('stage-mode-menu-btn');
+    if (menuStage) menuStage.addEventListener('click', () => toggleStageMode());
+    const sRun = document.getElementById('stage-run-btn');
+    if (sRun) sRun.addEventListener('click', () => {
+        const b = document.getElementById('editor-run-btn');
+        if (b) b.click();
+    });
+    const sLink = document.getElementById('stage-link-btn');
+    if (sLink) sLink.addEventListener('click', () => shareSkodeLink(null));
+    const sPanic = document.getElementById('stage-panic-btn');
+    if (sPanic) sPanic.addEventListener('click', () => processCommand('-panic'));
+    const sExit = document.getElementById('stage-exit-btn');
+    if (sExit) sExit.addEventListener('click', () => toggleStageMode(false));
+    document.addEventListener('keydown', (e) => {
+        if (e.altKey && (e.key === 's' || e.key === 'S')) {
+            e.preventDefault();
+            toggleStageMode();
+        } else if (e.key === 'Escape' && stageModeActive) {
+            toggleStageMode(false);
+        }
+    });
+})();
+
 function checkAutoLoadSnippet() {
+    const inlineCode = getParamFromQueryOrHash('code');
+    if (inlineCode) {
+        setTimeout(() => {
+            openSkodeLink(inlineCode, { fromHashLoad: true });
+        }, 320);
+        return;
+    }
     const code = getParamFromQueryOrHash('c');
     if (code) {
         setTimeout(() => {
@@ -11972,6 +12347,15 @@ function handleControlEvents(events) {
         const evTag = ev.tag;
         const evVals = Array.isArray(ev.vals) ? ev.vals : [];
 
+        if (evType === 9 && stageModeActive) { // PATTERN_STEP pulse in Stage HUD
+            const pill = document.getElementById('stage-step-pill');
+            if (pill) {
+                pill.textContent = `y${evPat}:${evStep}`;
+                pill.classList.add('pulse');
+                clearTimeout(pill._pt);
+                pill._pt = setTimeout(() => pill.classList.remove('pulse'), 110);
+            }
+        }
         if (evType === 17) { // SCENE_CHANGE
             liveSeqState.activeScene = evPat;
             liveSeqState.queuedScene = -1;
@@ -14070,6 +14454,7 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
         { cmd: '-ls', aliases: '-cd / -pwd', summary: 'Browse virtual filesystem (-ls wav, -ls sk)' },
         { cmd: '-tray', aliases: '-add / -del / -zip', summary: 'Manage staged files or pack/mount .zip sessions' },
         { cmd: '-clear', aliases: '-reset', summary: 'Clear terminal output or reset engine state' },
+        { cmd: '-link', aliases: '-open / -stage', summary: 'Share/open serverless #code= URL (web + CLI) or toggle Stage projection mode' },
         { cmd: '-howto midi', aliases: '-help midi', summary: 'Step-by-step VMPK & MIDI keyboard setup guide' }
     ];
 
