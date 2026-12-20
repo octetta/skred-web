@@ -8029,6 +8029,13 @@ if (themeToggleBtn) {
         applyTheme(next);
         syncThemeLabel();
     });
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'skred_theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+            document.documentElement.dataset.theme = e.newValue;
+            syncThemeLabel();
+            if (typeof syncScopeTheme === 'function') syncScopeTheme();
+        }
+    });
 }
 
 const clipToggle = document.getElementById('clip-toggle');
