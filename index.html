@@ -4252,9 +4252,9 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
         if (typeof setSkredVersionFromWasm === "function") setSkredVersionFromWasm();
       };
     </script>
-    <script src="wave_data.js?v=6.1.9"></script>
-    <script src="skode_commands.js?v=6.1.9"></script>
-    <script src="skred_api.js?v=6.1.9"></script>
+    <script src="wave_data.js?v=6.1.19"></script>
+    <script src="skode_commands.js?v=6.1.19"></script>
+    <!-- skred_api.js (1.6 MB + 128 MB RAM) is lazy-loaded only if AudioWorklet fallback is needed -->
 
 <script>
 var bufsize = 256;
@@ -4935,11 +4935,31 @@ const SCOPE_FFT_SIZE = 16384;
 const scopeBufL = new Float32Array(SCOPE_FFT_SIZE);
 const scopeBufR = new Float32Array(SCOPE_FFT_SIZE);
 
+let legacyApiLoading = false;
+let legacyApiReady = false;
+function loadLegacySkredApi() {
+    if (legacyApiReady || legacyApiLoading) return;
+    legacyApiLoading = true;
+    window.Module = window.Module || {};
+    const prevInit = window.Module.onRuntimeInitialized;
+    window.Module.onRuntimeInitialized = function() {
+        legacyApiReady = true;
+        if (typeof prevInit === "function") prevInit();
+        if (typeof setSkredVersionFromWasm === "function") setSkredVersionFromWasm();
+        if (workletFailed && !running) ensureBooted();
+    };
+    const s = document.createElement("script");
+    s.src = "skred_api.js?v=6.1.19";
+    s.async = true;
+    document.head.appendChild(s);
+}
+
 async function initAudioWorklet() {
     if (workletInitAttempted) return;
     workletInitAttempted = true;
     if (typeof window === "undefined" || !window.AudioContext || !window.AudioWorkletNode) {
         workletFailed = true;
+        loadLegacySkredApi();
         return;
     }
     if ('audioSession' in navigator) {
@@ -5024,6 +5044,7 @@ async function initAudioWorklet() {
                 workletFailed = true;
                 workletNode = null;
                 running = 0;
+                loadLegacySkredApi();
                 ensureBooted();
             }
         };
@@ -5038,6 +5059,7 @@ async function initAudioWorklet() {
         workletReady = false;
         workletFailed = true;
         workletNode = null;
+        loadLegacySkredApi();
     }
 }
 initAudioWorklet();
@@ -5247,6 +5269,10 @@ function ensureBooted() {
         return true;
     }
     if (!workletFailed) {
+        return false;
+    }
+    if (typeof Module === "undefined" || typeof Module._skred_start !== "function") {
+        loadLegacySkredApi();
         return false;
     }
     try {

@@ -1103,6 +1103,16 @@ V=54272:POKE V+24,15:POKE V+5,8:POKE V+6,0:POKE V,214:POKE V+1,28:POKE V+4,17</c
   let bootPromise = null;
   let activeOutputArea = null;
   let scopeRafId = 0;
+  let scopeColors = { bg: '#050811', grid: 'rgba(148,163,184,0.2)', accent: '#34d399' };
+
+  function refreshMiniScopeColors() {
+    const cs = getComputedStyle(document.body);
+    scopeColors = {
+      bg: cs.getPropertyValue('--scope-bg').trim() || '#050811',
+      grid: cs.getPropertyValue('--scope-grid').trim() || 'rgba(148,163,184,0.2)',
+      accent: cs.getPropertyValue('--accent').trim() || '#34d399'
+    };
+  }
 
   function setEngineStatus(state, label) {
     statusPill.classList.remove('booting', 'active', 'error');
@@ -1110,53 +1120,69 @@ V=54272:POKE V+24,15:POKE V+5,8:POKE V+6,0:POKE V,214:POKE V+1,28:POKE V+4,17</c
     statusText.textContent = label;
   }
 
-  function drawMiniScope() {
+  function drawMiniScopeStatic() {
     const w = scopeCanvas.width;
     const h = scopeCanvas.height;
     const mid = h * 0.5;
-    const cs = getComputedStyle(document.body);
-    const bg = cs.getPropertyValue('--scope-bg').trim() || '#050811';
-    const grid = cs.getPropertyValue('--scope-grid').trim() || 'rgba(148,163,184,0.2)';
-    const accent = cs.getPropertyValue('--accent').trim() || '#34d399';
-
-    scopeCtx.fillStyle = bg;
+    scopeCtx.fillStyle = scopeColors.bg;
     scopeCtx.fillRect(0, 0, w, h);
-
-    scopeCtx.strokeStyle = grid;
+    scopeCtx.strokeStyle = scopeColors.grid;
     scopeCtx.lineWidth = 1;
     scopeCtx.beginPath();
     scopeCtx.moveTo(0, mid);
     scopeCtx.lineTo(w, mid);
     scopeCtx.stroke();
+  }
 
-    if (scopeAnalyser && scopeBuf && isRunning) {
-      scopeAnalyser.getFloatTimeDomainData(scopeBuf);
-      // Simple rising-edge zero-crossing trigger
-      let trig = 0;
-      const searchEnd = Math.min(scopeBuf.length - 512, 1024);
-      for (let i = 1; i < searchEnd; i++) {
-        if (scopeBuf[i - 1] <= 0 && scopeBuf[i] > 0) {
-          trig = i;
-          break;
-        }
-      }
-      const span = 512;
-      scopeCtx.strokeStyle = accent;
-      scopeCtx.lineWidth = 2;
-      scopeCtx.beginPath();
-      for (let x = 0; x < w; x++) {
-        const idx = trig + Math.floor((x / w) * span);
-        const s = scopeBuf[idx] || 0;
-        const y = mid - Math.max(-1, Math.min(1, s * 1.15)) * (mid - 4);
-        if (x === 0) scopeCtx.moveTo(x, y);
-        else scopeCtx.lineTo(x, y);
-      }
-      scopeCtx.stroke();
+  function startMiniScope() {
+    if (scopeRafId) return;
+    scopeRafId = requestAnimationFrame(drawMiniScope);
+  }
+
+  function stopMiniScope() {
+    if (scopeRafId) {
+      cancelAnimationFrame(scopeRafId);
+      scopeRafId = 0;
     }
+    drawMiniScopeStatic();
+  }
+
+  function drawMiniScope() {
+    scopeRafId = 0;
+    drawMiniScopeStatic();
+    if (!isRunning || !scopeAnalyser || !scopeBuf) return;
+
+    const w = scopeCanvas.width;
+    const h = scopeCanvas.height;
+    const mid = h * 0.5;
+    scopeAnalyser.getFloatTimeDomainData(scopeBuf);
+
+    // Simple rising-edge zero-crossing trigger
+    let trig = 0;
+    const searchEnd = Math.min(scopeBuf.length - 512, 1024);
+    for (let i = 1; i < searchEnd; i++) {
+      if (scopeBuf[i - 1] <= 0 && scopeBuf[i] > 0) {
+        trig = i;
+        break;
+      }
+    }
+    const span = 512;
+    scopeCtx.strokeStyle = scopeColors.accent;
+    scopeCtx.lineWidth = 2;
+    scopeCtx.beginPath();
+    for (let x = 0; x < w; x++) {
+      const idx = trig + Math.floor((x / w) * span);
+      const s = scopeBuf[idx] || 0;
+      const y = mid - Math.max(-1, Math.min(1, s * 1.15)) * (mid - 4);
+      if (x === 0) scopeCtx.moveTo(x, y);
+      else scopeCtx.lineTo(x, y);
+    }
+    scopeCtx.stroke();
 
     scopeRafId = requestAnimationFrame(drawMiniScope);
   }
-  drawMiniScope();
+  refreshMiniScopeColors();
+  drawMiniScopeStatic();
 
   // Send multi-line Skode safely line-by-line (skipping blank and # comment lines)
   function sendSkode(block) {
@@ -1271,11 +1297,13 @@ V=54272:POKE V+24,15:POKE V+5,8:POKE V+6,0:POKE V,214:POKE V+1,28:POKE V+4,17</c
         btnStart.disabled = true;
         btnStop.disabled = false;
         setEngineStatus('active', 'LIVE');
+        startMiniScope();
         return true;
       } catch (err) {
         console.error('Failed to start sk3 AudioWorklet:', err);
         workletNode = null;
         isRunning = false;
+        stopMiniScope();
         btnStart.disabled = false;
         btnStop.disabled = true;
         setEngineStatus('error', 'ERROR');
@@ -1336,6 +1364,8 @@ V=54272:POKE V+24,15:POKE V+5,8:POKE V+6,0:POKE V,214:POKE V+1,28:POKE V+4,17</c
     if (persist) {
       try { localStorage.setItem('skred_theme', isLight ? 'light' : 'dark'); } catch (_) {}
     }
+    refreshMiniScopeColors();
+    if (!isRunning) drawMiniScopeStatic();
   }
   applyLearnTheme(document.body.classList.contains('dark-mode') ? 'dark' : 'light', false);
   if (themeToggleBtn) {
@@ -1357,6 +1387,7 @@ V=54272:POKE V+24,15:POKE V+5,8:POKE V+6,0:POKE V,214:POKE V+1,28:POKE V+4,17</c
       try { await audioCtx.suspend(); } catch (_) {}
     }
     isRunning = false;
+    stopMiniScope();
     btnStart.disabled = false;
     btnStop.disabled = true;
     setEngineStatus('', 'STOPPED');
