@@ -599,11 +599,11 @@
 
     <!-- CHAPTER 1 -->
     <h2 id="sec-1">1. First Sound: Voice, Wave, Pitch &amp; Velocity</h2>
-    <p>Think of <code>sk3</code> as a chorus of independent synthesizer voices (<code>v0</code>, <code>v1</code>, <code>v2</code>, ...). Select a voice, shape its sound, and trigger it with velocity (<code>vel 1</code> / <code>l1</code>).</p>
+    <p>Think of <code>sk3</code> as a chorus of independent synthesizer voices (<code>v0</code>, <code>v1</code>, <code>v2</code>, ...). Select a voice, shape its sound, and trigger it with <code>on 1</code> (or terse <code>l1</code>).</p>
     <p>Click <strong>&#9654; Run</strong> below to play a gentle sine chime, then try changing <code>note 60</code> (Middle C) to <code>note 67</code> (G4), or <code>wave SIN</code> to <code>wave SAW</code>:</p>
 
     <div class="code-cell" data-label="Readable Skode — sine chime">
-      <textarea spellcheck="false" rows="1">voice 0 wave SIN note 60 amp -6 env AMP 0.01 0.6 0 0.1 vel 1</textarea>
+      <textarea spellcheck="false" rows="1">voice 0 wave SIN note 60 amp -6 env AMP 0.01 0.6 0 0.1 on 1</textarea>
     </div>
 
     <p>Here is the exact same command in terse livecoding shorthand (<code>v</code> voice, <code>w</code> wave, <code>n</code> MIDI note, <code>a</code> amplitude in dB, <code>t</code> amp ADSR envelope, <code>l</code> velocity/gate):</p>
@@ -615,7 +615,7 @@
     <ul>
       <li><strong>Pitch:</strong> Use <strong><code>note 60</code></strong> (<code>n60</code>) for MIDI notes (60 = C4, 69 = A4), or <strong><code>freq 440</code></strong> (<code>f440</code>) for exact Hz.</li>
       <li><strong>Amplitude:</strong> <strong><code>amp -6</code></strong> (<code>a-6</code>) is in decibels (0 dB = unity, -6 dB = half amplitude, -12 dB = quarter).</li>
-      <li><strong>Gate / Velocity:</strong> <strong><code>vel 1</code></strong> (<code>l1</code>) triggers the voice; <strong><code>vel 0</code></strong> (<code>l0</code>) releases a sustaining voice.</li>
+      <li><strong>Gate / Velocity:</strong> <strong><code>on 1</code></strong> (or just <code>on</code>, or <code>on 0.5</code> for softer velocity) triggers the voice; <strong><code>off</code></strong> releases a sustaining voice. Inside realtime pattern steps, use terse <code>l1</code> / <code>l0</code> (or <code>vel 1</code> / <code>vel 0</code>).</li>
     </ul>
 
     <!-- CHAPTER 2 -->
@@ -645,7 +645,7 @@
     <p>Start a sustaining tone on <code>v0</code>, then drag the slider below across PolyBLEP, DW-8000, and ESQ-1 waves (<code>w0..w81</code>) and watch the waveform morph on the top-bar oscilloscope:</p>
 
     <div class="code-cell" data-label="Start sustaining tone on v0">
-      <textarea spellcheck="false" rows="1">v0 w2 n48 a-10 env AMP 0.01 0.1 1 0.2 vel 1</textarea>
+      <textarea spellcheck="false" rows="1">v0 w2 n48 a-10 env AMP 0.01 0.1 1 0.2 on 1</textarea>
     </div>
 
     <div class="slider-card" data-fmt="v0 w${val}">
@@ -655,7 +655,7 @@
     </div>
 
     <div class="code-cell" data-label="Release v0">
-      <textarea spellcheck="false" rows="1">v0 vel 0</textarea>
+      <textarea spellcheck="false" rows="1">v0 off</textarea>
     </div>
 
     <h3>Instant Built-In Drums (<code>w82..w99</code>)</h3>
@@ -675,8 +675,8 @@
     <ul>
       <li><strong>A</strong> (Attack, sec): rise time from silence to peak</li>
       <li><strong>D</strong> (Decay, sec): fall time from peak to sustain level</li>
-      <li><strong>S</strong> (Sustain, <code>0..1</code>): held level while gated (<code>vel 1</code>)</li>
-      <li><strong>R</strong> (Release, sec): fade-out time after <code>vel 0</code></li>
+      <li><strong>S</strong> (Sustain, <code>0..1</code>): held level while gated (<code>on 1</code>)</li>
+      <li><strong>R</strong> (Release, sec): fade-out time after <code>off</code></li>
     </ul>
 
     <div class="adsr-grid">
@@ -685,11 +685,11 @@
       <adsr-envelope a="0" d="0" s="1" r="0.05" title="Organ: env AMP 0 0 1 .05"></adsr-envelope>
     </div>
 
-    <p>Play a slow swelling pad (<code>vel 1</code> holds at sustain <code>0.65</code>, then <code>~1.5</code> schedules <code>vel 0</code> 1.5 seconds later so you hear the 1.2s release tail):</p>
+    <p>Play a slow swelling pad (<code>on 1</code> holds at sustain <code>0.65</code>, then deferred <code>[voice 0 off] +1.5</code> releases 1.5 seconds later so you hear the 1.2s release tail):</p>
 
     <div class="code-cell" data-label="Swelling filtered pad with scheduled release">
-      <textarea spellcheck="false" rows="2">voice 0 wave SAW note 57 amp -8 filt LP cut 1400 res 1.5 env AMP 0.6 0.4 0.65 1.2 vel 1
-~1.5 voice 0 vel 0</textarea>
+      <textarea spellcheck="false" rows="2">voice 0 wave SAW note 57 amp -8 filt LP cut 1400 res 1.5 env AMP 0.6 0.4 0.65 1.2 on 1
+[voice 0 off] +1.5</textarea>
     </div>
 
     <!-- CHAPTER 4 -->
@@ -698,7 +698,7 @@
     <p>Start this low saw drone and sweep the <strong>Cutoff</strong> and <strong>Resonance</strong> sliders live:</p>
 
     <div class="code-cell" data-label="Resonant saw drone with wavefold drive">
-      <textarea spellcheck="false" rows="1">voice 0 wave SAW note 36 amp -8 filt LP cut 600 res 2.5 drive 1.5 env AMP 0.02 0.1 1 0.2 vel 1</textarea>
+      <textarea spellcheck="false" rows="1">voice 0 wave SAW note 36 amp -8 filt LP cut 600 res 2.5 drive 1.5 env AMP 0.02 0.1 1 0.2 on 1</textarea>
     </div>
 
     <div class="slider-card" data-fmt="v0 cut ${val}">
@@ -714,7 +714,7 @@
     </div>
 
     <div class="code-cell" data-label="Release v0">
-      <textarea spellcheck="false" rows="1">v0 vel 0</textarea>
+      <textarea spellcheck="false" rows="1">v0 off</textarea>
     </div>
 
     <!-- CHAPTER 5 -->
@@ -722,9 +722,9 @@
     <p>Modulate named targets directly with <strong><code>lfo &lt;TARGET&gt; &lt;rate_hz&gt; &lt;depth&gt; [wave]</code></strong> (<code>AMP</code>, <code>FILT</code>, <code>PITCH</code>, <code>PWM</code>, <code>PAN</code>, <code>RES</code>, <code>CZ</code>, <code>NMIX</code>, <code>DELAY</code>). Use deferred brackets <code>[...] +3.0</code> to schedule any command (realtime or immediate) cleanly in the future:</p>
 
     <div class="code-cell" data-label="3 Hz triangle LFO sweeping lowpass cutoff">
-      <textarea spellcheck="false" rows="3">voice 0 wave SAW note 45 amp -8 filt LP cut 900 res 3.5 env AMP 0.02 0.2 0.8 0.4 vel 1
+      <textarea spellcheck="false" rows="3">voice 0 wave SAW note 45 amp -8 filt LP cut 900 res 3.5 env AMP 0.02 0.2 0.8 0.4 on 1
 lfo FILT 3.0 650 TRI
-[voice 0 lfo FILT 0 vel 0] +3.0</textarea>
+[voice 0 lfo FILT 0 off] +3.0</textarea>
     </div>
 
     <h3>Audio-Rate Cross-Modulation (FM)</h3>
