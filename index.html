@@ -21,8 +21,14 @@
     <link rel="icon" type="image/png" sizes="64x64" href="osko.png?v=6.1.8">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.1.8">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=6.1.8">
-    <link rel="shortcut icon" href="favicon.ico?v=6.1.8">
-    <link rel="apple-touch-icon" href="osko.png?v=6.1.8">
+    <link rel="shortcut icon" href="favicon.ico?v=6.1.21">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.1.21">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="sk3">
+    <meta name="theme-color" content="#0b0f17">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <style>
@@ -243,9 +249,13 @@ body {
     background-color: var(--page-bg); 
     display: flex;
     flex-direction: column;
-    height: 100dvh; 
+    height: var(--vvh, 100dvh);
     margin: 0;
-    overflow: hidden; 
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
 #terminal-container {
@@ -975,6 +985,29 @@ body {
     color: #02101a;
 }
 
+.ctrl-piano-wrap.is-1oct {
+    height: 102px;
+}
+
+.ctrl-piano-wrap.is-1oct .ctrl-key-black {
+    width: 9.8%;
+    height: 60%;
+}
+
+#step-rec-mini-keys {
+    display: none;
+    height: 62px;
+}
+
+#step-rec-mini-keys.is-visible {
+    display: block;
+}
+
+#step-rec-mini-keys .ctrl-key-black {
+    width: 8.6%;
+    height: 58%;
+}
+
 .ctrl-key-kbd {
     font-size: 7.5px;
     opacity: 0.65;
@@ -1547,56 +1580,7 @@ body {
     white-space: nowrap;
 }
 
-/* ---------- Mobile improvements ---------- */
-@media (max-width: 680px) {
-    #output, .prompt {
-        font-size: 12px;
-    }
-
-    .logo-art {
-        font-family: var(--main-font);
-        font-weight: bold;
-        font-size: 10px;
-        line-height: 1.15;
-    }
-
-    /* Critical: never drop #cmdInput below 16px or iOS will zoom */
-    #cmdInput {
-        font-size: 16px;
-    }
-
-    #editor-pane {
-        max-height: 36vh;
-    }
-
-    .editor-hint {
-        display: none;
-    }
-
-    #editor-toolbar {
-        padding: 6px 8px;
-        gap: 6px;
-    }
-
-    .editor-btn {
-        min-height: 30px;
-        padding: 4px 8px;
-        font-size: 9px;
-    }
-
-    .status-bar {
-        flex-wrap: nowrap;
-        font-size: 9px;
-        padding: 5px 8px;
-        gap: 6px;
-        padding-bottom: calc(6px + env(safe-area-inset-bottom));
-    }
-
-    #engine-left {
-        display: none;
-    }
-
-    #log-toggle {
+#log-toggle {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -1766,7 +1750,102 @@ body {
     color: var(--color-error);
 }
 
-#engine-center {
+/* ---------- Mobile & iPhone / iOS Safari improvements ---------- */
+@media (pointer: coarse), (max-width: 680px) {
+    /* Critical: keep all form controls >= 16px so iOS Safari never auto-zooms */
+    #cmdInput,
+    #editor-textarea,
+    #step-ed-input,
+    #step-ed-len-input,
+    #scene-ed-title-input,
+    #scene-ed-loops-input,
+    #help-search-input,
+    #wave-search-input,
+    #step-rec-output,
+    .scene-ed-select,
+    .scene-ed-input,
+    .scene-ed-lane select,
+    .step-rec-fld input[type="number"],
+    .step-rec-fld select,
+    .scope-knob-select,
+    #scope-src-voice,
+    #wave-target-voice,
+    #wave-loop-start,
+    #wave-loop-end {
+        font-size: 16px !important;
+    }
+
+    #step-rec-qwerty-wrap {
+        display: none !important;
+    }
+}
+
+@media (max-width: 680px) {
+    #output, .prompt {
+        font-size: 13px;
+    }
+
+    .logo-art {
+        font-family: var(--main-font);
+        font-weight: bold;
+        font-size: 10px;
+        line-height: 1.15;
+    }
+
+    #editor-pane {
+        max-height: 38dvh;
+    }
+
+    .editor-hint,
+    #editor-float-btn,
+    #repl-float-btn {
+        display: none !important;
+    }
+
+    #editor-toolbar {
+        padding: 6px 8px;
+        gap: 6px;
+    }
+
+    .editor-btn {
+        min-height: 34px;
+        padding: 5px 9px;
+        font-size: 10.5px;
+    }
+
+    .seq-transport-btn {
+        min-height: 34px;
+        min-width: 34px;
+        font-size: 13px;
+        padding: 4px 8px;
+    }
+
+    .pat-edit-chip,
+    .pat-mute-chip,
+    .scene-ed-lane-edit {
+        min-height: 34px;
+        min-width: 34px;
+        padding: 4px 9px;
+        font-size: 11px;
+    }
+
+    .step-cell {
+        min-height: 50px;
+    }
+
+    .status-bar {
+        flex-wrap: nowrap;
+        font-size: 9px;
+        padding: 5px 8px;
+        gap: 5px;
+        padding-bottom: calc(6px + env(safe-area-inset-bottom));
+    }
+
+    #engine-left {
+        display: none;
+    }
+
+    #engine-center {
         flex: 0 1 68px;
         font-size: 9px;
         text-align: left;
@@ -1786,27 +1865,27 @@ body {
     }
 
     #help-toggle, #more-toggle, #racks-toggle, #seq-toggle, #panic-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #repl-toggle, #ai-toggle {
-        min-height: 28px;
-        padding: 4px 7px;
-        font-size: 10px;
+        min-height: 34px;
+        padding: 5px 8px;
+        font-size: 10.5px;
         flex: 0 0 auto;
     }
 
     #more-menu {
-        bottom: 46px;
-        right: 8px;
+        bottom: calc(50px + env(safe-area-inset-bottom));
+        right: calc(8px + env(safe-area-inset-right));
     }
 
-    #racks-panel, #help-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #repl-pane.repl-floating {
-        left: 6px !important;
-        right: 6px !important;
-        top: 6px !important;
+    #racks-panel, #help-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #log-panel, #repl-pane.repl-floating {
+        left: calc(6px + env(safe-area-inset-left)) !important;
+        right: calc(6px + env(safe-area-inset-right)) !important;
+        top: calc(6px + env(safe-area-inset-top)) !important;
         bottom: auto !important;
         width: auto !important;
         min-width: 0;
         max-width: none;
-        height: min(64vh, 520px);
-        max-height: calc(100vh - 64px);
+        height: min(68dvh, calc(var(--vvh, 100dvh) - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+        max-height: calc(var(--vvh, 100dvh) - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
         resize: none;
     }
 
@@ -1820,12 +1899,12 @@ body {
 
     #slider-bar {
         position: fixed !important;
-        left: 6px !important;
-        right: 6px !important;
-        bottom: 48px !important;
+        left: calc(6px + env(safe-area-inset-left)) !important;
+        right: calc(6px + env(safe-area-inset-right)) !important;
+        bottom: calc(52px + env(safe-area-inset-bottom)) !important;
         top: auto !important;
         width: auto !important;
-        max-height: min(56vh, 420px);
+        max-height: min(60dvh, calc(var(--vvh, 100dvh) - 66px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
         border: 1px solid var(--tray-border);
         border-radius: 8px;
         box-shadow: 0 14px 36px var(--bar-shadow);
@@ -1845,9 +1924,9 @@ body {
     }
 
     #scope-panel {
-        right: 6px !important;
-        left: 6px !important;
-        bottom: 50px !important;
+        right: calc(6px + env(safe-area-inset-right)) !important;
+        left: calc(6px + env(safe-area-inset-left)) !important;
+        bottom: calc(52px + env(safe-area-inset-bottom)) !important;
         top: auto !important;
         width: auto !important;
         max-width: none;
@@ -1859,9 +1938,9 @@ body {
         box-shadow: 0 0 0 2px var(--accent-glow), 0 12px 30px var(--bar-shadow);
     }
 
-#scope-panel.scope-waves-mode {
-        top: 6px !important;
-        bottom: 50px !important;
+    #scope-panel.scope-waves-mode {
+        top: calc(6px + env(safe-area-inset-top)) !important;
+        bottom: calc(52px + env(safe-area-inset-bottom)) !important;
         height: auto !important;
     }
 
@@ -1882,12 +1961,18 @@ body {
     }
 
     .terminal-spacer {
-        height: 28%;
+        height: 20%;
     }
 
     #function-bar button {
-        min-height: 36px;
-        font-size: 10px;
+        min-height: 40px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 440px) {
+    #engine-center {
+        display: none;
     }
 }
 
@@ -5001,13 +5086,15 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                                 <option value=".75">l.75</option>
                             </select>
                         </label>
-                        <label class="step-rec-chk" title="Capture computer keyboard notes (A W S E D F T G Y H U J K O L P ; ') while armed">
+                        <label class="step-rec-chk" id="step-rec-qwerty-wrap" title="Capture computer keyboard notes (A W S E D F T G Y H U J K O L P ; ') while armed">
                             <input type="checkbox" id="step-rec-qwerty" checked> QWERTY
                         </label>
+                        <button type="button" id="step-rec-keys-btn" class="editor-btn" title="Show / hide built-in touch mini-keyboard for step recording">Keys</button>
                         <label class="step-rec-chk" title="Audition recorded notes live on the selected voice">
                             <input type="checkbox" id="step-rec-audition" checked> Hear
                         </label>
                     </div>
+                    <div id="step-rec-mini-keys" class="ctrl-piano-wrap" aria-label="Step Recorder touch mini-keyboard"></div>
                     <div id="step-rec-pat-row" class="step-rec-row">
                         <label class="step-rec-fld" title="Steps to advance cursor after each note">Adv
                             <select id="step-rec-adv" aria-label="Step advance size">
@@ -6076,27 +6163,77 @@ async function initAudioWorklet() {
 }
 initAudioWorklet();
 
+let audioEverStarted = false;
+let _audioResumeBannerTimer = null;
+
+function handlePotentialIosAudioInterrupt() {
+    if (!audioEverStarted || !workletAudioContext) return;
+    const st = workletAudioContext.state;
+    if (st === 'running') {
+        if (_audioResumeBannerTimer) { clearTimeout(_audioResumeBannerTimer); _audioResumeBannerTimer = null; }
+        const banner = document.getElementById('audio-unlock-banner');
+        if (banner && banner.dataset.iosResume === '1') {
+            banner.classList.remove('visible');
+            delete banner.dataset.iosResume;
+        }
+        return;
+    }
+    if (st === 'suspended' || st === 'interrupted') {
+        if ('audioSession' in navigator) {
+            try { navigator.audioSession.type = 'playback'; } catch (e) {}
+        }
+        workletAudioContext.resume().then(() => updateAudioStatus()).catch(() => {});
+        if (_audioResumeBannerTimer) clearTimeout(_audioResumeBannerTimer);
+        _audioResumeBannerTimer = setTimeout(() => {
+            _audioResumeBannerTimer = null;
+            if (!workletAudioContext) return;
+            const cur = workletAudioContext.state;
+            if (cur === 'suspended' || cur === 'interrupted') {
+                const banner = document.getElementById('audio-unlock-banner');
+                if (banner) banner.dataset.iosResume = '1';
+                if (typeof showAudioUnlockBanner === 'function') {
+                    showAudioUnlockBanner('Audio paused by iOS — tap to resume', () => {
+                        updateAudioStatus();
+                    });
+                }
+            }
+        }, 200);
+    }
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) handlePotentialIosAudioInterrupt();
+});
+
 function updateAudioStatus() {
     if (!statusSpan) return;
     statusSpan.classList.remove('audio-on', 'audio-paused');
     if (useWorklet && workletAudioContext) {
         const state = workletAudioContext.state;
         if (state === "running") {
+            audioEverStarted = true;
             statusSpan.innerText = "ON";
             statusSpan.title = `Audio ON — AudioWorklet (${workletAudioContext.sampleRate} Hz)`;
             statusSpan.style.cursor = "default";
             statusSpan.classList.add('audio-on');
+            const banner = document.getElementById('audio-unlock-banner');
+            if (banner && banner.dataset.iosResume === '1') {
+                banner.classList.remove('visible');
+                delete banner.dataset.iosResume;
+            }
         } else if (state === "suspended" || state === "interrupted") {
             statusSpan.innerText = "TAP";
             statusSpan.title = "Audio paused — tap here to start audio";
             statusSpan.style.cursor = "pointer";
             statusSpan.classList.add('audio-paused');
+            if (audioEverStarted && !document.hidden) handlePotentialIosAudioInterrupt();
         } else {
             statusSpan.innerText = "OFF";
             statusSpan.title = "Audio off — click to start";
             statusSpan.style.cursor = "pointer";
         }
     } else if (running) {
+        audioEverStarted = true;
         statusSpan.innerText = "ON";
         statusSpan.title = `Audio ON (${nvoices} voices, ${bufsize} frames)`;
         statusSpan.style.cursor = "default";
@@ -8103,6 +8240,7 @@ function copyCtrlMidiBindingsSk() {
 
 const ctrlKeysState = {
     octave: 4,      // base octave (C4 = 60)
+    octaves: (typeof window !== 'undefined' && window.innerWidth <= 680) ? 1 : 2,
     velocity: 100,
     hold: false,
     pcKeys: false,
@@ -8203,17 +8341,34 @@ function renderCtrlKeysTab(keysEl) {
 
     const octLbl = document.createElement('span');
     octLbl.className = 'ctrl-keys-oct';
-    octLbl.textContent = `C${ctrlKeysState.octave}..B${ctrlKeysState.octave + 1}`;
+    const numOcts = ctrlKeysState.octaves === 1 ? 1 : 2;
+    octLbl.textContent = numOcts === 1
+        ? `C${ctrlKeysState.octave}..B${ctrlKeysState.octave}`
+        : `C${ctrlKeysState.octave}..B${ctrlKeysState.octave + 1}`;
 
     const octUp = document.createElement('button');
     octUp.type = 'button';
     octUp.className = 'editor-btn';
     octUp.textContent = 'Oct +';
-    octUp.disabled = ctrlKeysState.octave >= 6;
+    octUp.disabled = ctrlKeysState.octave >= (numOcts === 1 ? 7 : 6);
     octUp.addEventListener('click', (e) => {
         e.stopPropagation();
         releaseAllVirtualMidiNotes();
-        ctrlKeysState.octave = Math.min(6, ctrlKeysState.octave + 1);
+        const maxOct = ctrlKeysState.octaves === 1 ? 7 : 6;
+        ctrlKeysState.octave = Math.min(maxOct, ctrlKeysState.octave + 1);
+        renderCtrlKeysTab(keysEl);
+    });
+
+    const spanBtn = document.createElement('button');
+    spanBtn.type = 'button';
+    spanBtn.className = 'editor-btn' + (numOcts === 1 ? ' active' : '');
+    spanBtn.textContent = numOcts === 1 ? '1 Oct' : '2 Oct';
+    spanBtn.title = 'Toggle wide 1-octave (thumb-friendly) vs 2-octave keyboard';
+    spanBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        releaseAllVirtualMidiNotes();
+        ctrlKeysState.octaves = (ctrlKeysState.octaves === 1) ? 2 : 1;
+        if (ctrlKeysState.octaves === 2 && ctrlKeysState.octave > 6) ctrlKeysState.octave = 6;
         renderCtrlKeysTab(keysEl);
     });
 
@@ -8284,6 +8439,7 @@ function renderCtrlKeysTab(keysEl) {
     bar.appendChild(octDown);
     bar.appendChild(octLbl);
     bar.appendChild(octUp);
+    bar.appendChild(spanBtn);
     bar.appendChild(velSel);
     bar.appendChild(holdBtn);
     bar.appendChild(pcBtn);
@@ -8291,9 +8447,9 @@ function renderCtrlKeysTab(keysEl) {
     bar.appendChild(polyBtn);
     keysEl.appendChild(bar);
 
-    // 2-octave keyboard (C..B x 2)
+    // 1- or 2-octave keyboard (C..B x numOcts)
     const wrap = document.createElement('div');
-    wrap.className = 'ctrl-piano-wrap';
+    wrap.className = 'ctrl-piano-wrap' + (numOcts === 1 ? ' is-1oct' : '');
     const whites = document.createElement('div');
     whites.className = 'ctrl-piano-whites';
     wrap.appendChild(whites);
@@ -8304,8 +8460,9 @@ function renderCtrlKeysTab(keysEl) {
         { semi: 1, pos: 0.72 }, { semi: 3, pos: 1.78 },
         { semi: 6, pos: 3.70 }, { semi: 8, pos: 4.75 }, { semi: 10, pos: 5.80 }
     ];
+    const totalWhites = numOcts * 7;
 
-    for (let oct = 0; oct < 2; oct++) {
+    for (let oct = 0; oct < numOcts; oct++) {
         WHITE_SEMITONES.forEach((semi) => {
             const rel = oct * 12 + semi;
             const note = baseNote + rel;
@@ -8320,14 +8477,14 @@ function renderCtrlKeysTab(keysEl) {
             whites.appendChild(k);
         });
     }
-    for (let oct = 0; oct < 2; oct++) {
+    for (let oct = 0; oct < numOcts; oct++) {
         BLACK_MAP.forEach(({ semi, pos }) => {
             const rel = oct * 12 + semi;
             const note = baseNote + rel;
             const k = document.createElement('div');
             k.className = 'ctrl-key-black' + (ctrlKeysState.activeNotes.has(note) ? ' is-down' : '');
             k.dataset.midiNote = String(note);
-            const leftPct = (((oct * 7) + pos) / 14) * 100;
+            const leftPct = (((oct * 7) + pos) / totalWhites) * 100;
             k.style.left = `${leftPct.toFixed(2)}%`;
             if (ctrlKeysState.pcKeys && SEMITONE_PC_LABELS[rel]) {
                 k.textContent = SEMITONE_PC_LABELS[rel];
@@ -10146,9 +10303,13 @@ function showAudioUnlockBanner(msg, onUnlock) {
         banner.classList.remove('visible');
         banner.removeEventListener('click', handler);
         if (typeof ensureBooted === 'function') ensureBooted();
-        if (workletAudioContext && workletAudioContext.state === 'suspended') {
+        if (workletAudioContext && (workletAudioContext.state === 'suspended' || workletAudioContext.state === 'interrupted')) {
+            if ('audioSession' in navigator) {
+                try { navigator.audioSession.type = 'playback'; } catch (_) {}
+            }
             try { await workletAudioContext.resume(); } catch (_) {}
         }
+        if (typeof unlockAudio === 'function') unlockAudio();
         if (typeof onUnlock === 'function') onUnlock();
     };
     banner.addEventListener('click', handler, { once: true });
@@ -15849,6 +16010,7 @@ const stepRecState = {
     octave: 4,            // C4 = 60
     velMode: 'midi',      // 'midi' | '1' | '.88' | '.75'
     qwerty: true,
+    showMiniKeys: (typeof window !== 'undefined' && (window.matchMedia && window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 680)),
     audition: true,
     advance: 1,
     autoGrow: true,
@@ -16018,6 +16180,9 @@ function renderStepRecUi() {
     const accBtn = document.getElementById('step-rec-acc-btn');
     const sendBtn = document.getElementById('step-rec-send-btn');
     const titleEl = document.getElementById('step-ed-title');
+    const keysBtn = document.getElementById('step-rec-keys-btn');
+    if (keysBtn) keysBtn.classList.toggle('active', !!stepRecState.showMiniKeys);
+    if (typeof renderStepRecMiniKeys === 'function') renderStepRecMiniKeys();
 
     const isPat = (stepRecState.mode === 'pattern');
     const isStreamSendable = (stepRecState.mode === 'ss_notes' || stepRecState.mode === 'ss_midi' || stepRecState.mode === 'ss_hz');
@@ -16306,9 +16471,52 @@ function handleStepRecKeyUp(e) {
     return true;
 }
 
+function renderStepRecMiniKeys() {
+    const wrap = document.getElementById('step-rec-mini-keys');
+    if (!wrap) return;
+    wrap.classList.toggle('is-visible', !!stepRecState.showMiniKeys);
+    if (!stepRecState.showMiniKeys) return;
+    const baseOct = stepRecState.octave | 0;
+    if (wrap.dataset.oct === String(baseOct) && wrap.children.length > 0) return;
+    wrap.dataset.oct = String(baseOct);
+    wrap.innerHTML = '';
+
+    const whites = document.createElement('div');
+    whites.className = 'ctrl-piano-whites';
+    wrap.appendChild(whites);
+
+    const baseNote = (baseOct + 1) * 12;
+    const WHITE_SEMITONES = [0, 2, 4, 5, 7, 9, 11, 12];
+    const WHITE_NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'];
+    const BLACK_MAP = [
+        { semi: 1, pos: 0.68 }, { semi: 3, pos: 1.72 },
+        { semi: 6, pos: 3.66 }, { semi: 8, pos: 4.70 }, { semi: 10, pos: 5.74 }
+    ];
+
+    WHITE_SEMITONES.forEach((semi, idx) => {
+        const note = Math.min(127, baseNote + semi);
+        const k = document.createElement('div');
+        k.className = 'ctrl-key-white';
+        k.dataset.recMidi = String(note);
+        const octNum = semi === 12 ? baseOct + 1 : baseOct;
+        k.textContent = (semi === 0 || semi === 12) ? `C${octNum}` : WHITE_NAMES[idx];
+        whites.appendChild(k);
+    });
+    BLACK_MAP.forEach(({ semi, pos }) => {
+        const note = Math.min(127, baseNote + semi);
+        const k = document.createElement('div');
+        k.className = 'ctrl-key-black';
+        k.dataset.recMidi = String(note);
+        k.style.left = `${((pos / 8) * 100).toFixed(2)}%`;
+        wrap.appendChild(k);
+    });
+}
+
 (function initStepRecDrawer() {
     const hdrBtn = document.getElementById('step-ed-rec-btn');
     const armBtn = document.getElementById('step-rec-arm-btn');
+    const keysBtn = document.getElementById('step-rec-keys-btn');
+    const miniKeysWrap = document.getElementById('step-rec-mini-keys');
     const modeSel = document.getElementById('step-rec-mode');
     const voiceIn = document.getElementById('step-rec-voice');
     const octDn = document.getElementById('step-rec-oct-dn');
@@ -16352,6 +16560,41 @@ function handleStepRecKeyUp(e) {
         e.stopPropagation();
         setStepRecArmed(!stepRecState.armed);
     });
+    if (keysBtn) keysBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stepRecState.showMiniKeys = !stepRecState.showMiniKeys;
+        renderStepRecUi();
+    });
+    if (miniKeysWrap) {
+        const activePtrs = new Map();
+        const keyAt = (x, y) => {
+            const el = document.elementFromPoint(x, y);
+            const k = el ? el.closest('[data-rec-midi]') : null;
+            return k && miniKeysWrap.contains(k) ? k : null;
+        };
+        miniKeysWrap.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const k = keyAt(e.clientX, e.clientY);
+            if (!k) return;
+            if (!stepRecState.armed) setStepRecArmed(true);
+            const note = parseInt(k.dataset.recMidi, 10);
+            if (!Number.isFinite(note)) return;
+            k.classList.add('is-down');
+            activePtrs.set(e.pointerId, { note, el: k });
+            try { miniKeysWrap.setPointerCapture(e.pointerId); } catch (_) {}
+            handleStepRecMidiNote(note, 112, true);
+        });
+        const releasePtr = (e) => {
+            const info = activePtrs.get(e.pointerId);
+            if (!info) return;
+            activePtrs.delete(e.pointerId);
+            if (info.el) info.el.classList.remove('is-down');
+            handleStepRecMidiNote(info.note, 0, false);
+        };
+        miniKeysWrap.addEventListener('pointerup', releasePtr);
+        miniKeysWrap.addEventListener('pointercancel', releasePtr);
+    }
     if (modeSel) modeSel.addEventListener('change', () => setStepRecMode(modeSel.value));
     if (voiceIn) voiceIn.addEventListener('change', () => {
         stepRecState.voice = Math.max(0, Math.min(127, parseInt(voiceIn.value, 10) || 0));
@@ -16905,6 +17148,63 @@ document.addEventListener('pointerdown', (e) => {
     if (panel) bringPanelToFront(panel);
 }, true);
 
+// Mobile single-sheet guard: on narrow phones (<= 680px), opening a top-level sheet
+// cleanly dismisses sibling top-level sheets so windows don't pile invisibly.
+function closeMobileSiblingSheets(keepId) {
+    if (typeof window === 'undefined' || window.innerWidth > 680) return;
+    const topSheets = ['racks-panel', 'seq-panel', 'scope-panel', 'slider-bar', 'help-panel', 'log-panel'];
+    if (!topSheets.includes(keepId)) return;
+    for (const sid of topSheets) {
+        if (sid === keepId) continue;
+        if (sid === 'seq-panel' && typeof liveSeqState !== 'undefined' && liveSeqState.open) {
+            liveSeqState.open = false;
+            const p = document.getElementById('seq-panel');
+            const b = document.getElementById('seq-toggle');
+            if (p) p.classList.remove('seq-open');
+            if (b) b.classList.remove('active');
+            if (typeof syncLiveSeqPollTimer === 'function') syncLiveSeqPollTimer();
+        } else if (sid === 'racks-panel' && typeof liveRacksState !== 'undefined' && liveRacksState.open) {
+            liveRacksState.open = false;
+            const p = document.getElementById('racks-panel');
+            const b = document.getElementById('racks-toggle');
+            if (p) p.classList.remove('racks-open');
+            if (b) b.classList.remove('active');
+            if (typeof syncLiveSeqPollTimer === 'function') syncLiveSeqPollTimer();
+        } else if (sid === 'scope-panel' && typeof scopeOpen !== 'undefined' && scopeOpen) {
+            if (typeof setScopeOpen === 'function') setScopeOpen(false);
+        } else if (sid === 'slider-bar') {
+            const p = document.getElementById('slider-bar');
+            const b = document.getElementById('slider-toggle');
+            if (p && !p.classList.contains('slider-hidden')) {
+                p.classList.add('slider-hidden');
+                if (b) { b.classList.remove('active'); b.setAttribute('aria-expanded', 'false'); }
+            }
+        } else if (sid === 'help-panel' && typeof helpState !== 'undefined' && helpState.open) {
+            if (typeof setHelpOpen === 'function') setHelpOpen(false);
+        } else if (sid === 'log-panel' && typeof logPanelState !== 'undefined' && logPanelState.open) {
+            if (typeof setLogPanelOpen === 'function') setLogPanelOpen(false);
+        }
+    }
+}
+
+// Keep --vvh synced to window.visualViewport on iOS Safari so software keyboard never buries the UI
+(function initIosVisualViewportSync() {
+    if (typeof window === 'undefined' || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    let raf = 0;
+    const sync = () => {
+        raf = 0;
+        const h = Math.round(vv.height);
+        if (h > 180) {
+            document.documentElement.style.setProperty('--vvh', `${h}px`);
+        }
+    };
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(sync); };
+    vv.addEventListener('resize', schedule);
+    window.addEventListener('orientationchange', schedule);
+    sync();
+})();
+
 // Also bring any floating panel to front whenever it opens via class/style toggle
 (function initPanelOpenBringToFront() {
     const ids = ['racks-panel', 'seq-panel', 'step-editor-panel', 'scene-editor-panel', 'scope-panel', 'help-panel', 'log-panel', 'slider-bar', 'attached-files-tray', 'editor-pane', 'repl-pane'];
@@ -16925,7 +17225,10 @@ document.addEventListener('pointerdown', (e) => {
                 (el.id === 'editor-pane' && el.classList.contains('editor-floating') && !el.classList.contains('editor-hidden')) ||
                 (el.id === 'repl-pane' && el.classList.contains('repl-floating') && !el.classList.contains('repl-hidden'))
             );
-            if (visible) bringPanelToFront(el);
+            if (visible) {
+                closeMobileSiblingSheets(el.id);
+                bringPanelToFront(el);
+            }
         }
     });
     for (const id of ids) {
