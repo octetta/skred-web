@@ -257,6 +257,132 @@ body {
     touch-action: manipulation;
 }
 
+#repl-pane {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--term-bg);
+}
+
+#repl-pane.repl-hidden {
+    display: none !important;
+}
+
+#repl-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 10px;
+    background: var(--editor-toolbar-bg);
+    border-bottom: 1px solid var(--editor-border);
+    font-size: 10.5px;
+    color: var(--editor-toolbar-text);
+    flex-shrink: 0;
+    user-select: none;
+}
+
+#repl-toolbar .repl-title {
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--editor-title-color, var(--editor-toolbar-text));
+}
+
+#repl-toolbar .repl-hint {
+    font-size: 9.5px;
+    color: var(--color-dim);
+    margin-right: auto;
+}
+
+#repl-toolbar .repl-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+#repl-hide-btn {
+    display: none;
+}
+
+#repl-pane.repl-floating {
+    position: fixed !important;
+    left: 20px;
+    bottom: 52px;
+    width: 620px;
+    height: 340px;
+    min-width: 300px;
+    min-height: 170px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 76px);
+    resize: both;
+    overflow: hidden;
+    border: 1px solid var(--tray-border);
+    border-radius: 8px;
+    box-shadow: 0 16px 40px var(--bar-shadow);
+    z-index: 1150;
+}
+
+#repl-pane.repl-floating #repl-toolbar {
+    cursor: grab;
+    touch-action: none;
+    padding: 5px 10px;
+}
+
+#repl-pane.repl-floating #repl-toolbar:active {
+    cursor: grabbing;
+}
+
+#repl-pane.repl-floating #repl-hide-btn {
+    display: inline-block;
+}
+
+#repl-pane.repl-floating #output {
+    padding: 12px 14px;
+}
+
+#app-split-container.repl-is-floating #split-divider {
+    display: none !important;
+}
+
+#app-split-container.repl-is-floating:not(.editor-is-floating):not(.editor-is-hidden) #editor-pane {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    max-height: none !important;
+}
+
+#app-split-container.repl-is-floating:not(.editor-is-floating):not(.editor-is-hidden) #terminal-container {
+    flex: 0 0 auto;
+}
+
+#repl-desktop-backdrop {
+    display: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--color-dim);
+    font-size: 11px;
+    user-select: none;
+    opacity: 0.72;
+}
+
+#app-split-container.repl-is-floating.editor-is-hidden #repl-desktop-backdrop,
+#app-split-container.repl-is-floating.editor-is-floating #repl-desktop-backdrop {
+    display: flex;
+}
+
+#repl-toggle {
+    display: none;
+}
+
+#repl-toggle.repl-toggle-visible {
+    display: inline-flex;
+}
+
 #output {
     flex-grow: 1;
     overflow-y: auto;
@@ -1663,7 +1789,7 @@ body {
         display: none;
     }
 
-    #help-toggle, #more-toggle, #racks-toggle, #seq-toggle, #panic-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #ai-toggle {
+    #help-toggle, #more-toggle, #racks-toggle, #seq-toggle, #panic-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #repl-toggle, #ai-toggle {
         min-height: 28px;
         padding: 4px 7px;
         font-size: 10px;
@@ -1675,10 +1801,11 @@ body {
         right: 8px;
     }
 
-    #racks-panel, #help-panel, #seq-panel, #step-editor-panel, #scene-editor-panel {
+    #racks-panel, #help-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #repl-pane.repl-floating {
         left: 6px !important;
         right: 6px !important;
         top: 6px !important;
+        bottom: auto !important;
         width: auto !important;
         min-width: 0;
         max-width: none;
@@ -4455,6 +4582,7 @@ body.stage-mode #stage-hud {
 
 body.stage-mode #split-divider,
 body.stage-mode #terminal-container,
+body.stage-mode #repl-pane,
 body.stage-mode #editor-toolbar,
 body.stage-mode #more-menu,
 body.stage-mode #help-panel,
@@ -4545,26 +4673,41 @@ body.stage-mode #editor-textarea {
         </div>
 
         <div id="terminal-container">
-            <div id="output"><div class="terminal-spacer"></div><div class="logo-banner"><img src="osko.png" alt="Osko Mascot" class="osko-mascot"></div>Welcome to sk3
+            <div id="repl-desktop-backdrop" aria-hidden="true">
+                <span style="letter-spacing:0.08em;font-weight:700;">SK3 WORKSPACE</span>
+                <span style="font-size:10px;">Drag &amp; arrange floating windows &middot; Click <strong>REPL</strong> below to show/focus terminal</span>
+            </div>
+            <div id="repl-pane" aria-label="Skode REPL Terminal">
+                <div id="repl-toolbar">
+                    <span class="repl-title">REPL</span>
+                    <span class="repl-hint">Tab complete &middot; Ctrl+E editor</span>
+                    <div class="repl-actions">
+                        <button type="button" id="repl-float-btn" class="editor-btn" title="Undock / Dock REPL as a floating window">FLOAT</button>
+                        <button type="button" id="repl-clear-btn" class="editor-btn" title="Clear REPL output">CLEAR</button>
+                        <button type="button" id="repl-hide-btn" class="editor-btn" title="Hide floating REPL (reopen via REPL button in status bar)">&times;</button>
+                    </div>
+                </div>
+                <div id="output"><div class="terminal-spacer"></div><div class="logo-banner"><img src="osko.png" alt="Osko Mascot" class="osko-mascot"></div>Welcome to sk3
 Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>) for commands, <span class="system">'-help'</span> for shell commands, or click <span class="system">Racks</span> below.</div>
 
-            <div id="audio-unlock-banner" role="button" tabindex="0" aria-label="Tap to start audio and play">
-                <span id="audio-unlock-msg">Demo loaded — tap to start browser audio</span>
-                <button id="audio-unlock-btn" type="button">START AUDIO</button>
-            </div>
+                <div id="audio-unlock-banner" role="button" tabindex="0" aria-label="Tap to start audio and play">
+                    <span id="audio-unlock-msg">Demo loaded — tap to start browser audio</span>
+                    <button id="audio-unlock-btn" type="button">START AUDIO</button>
+                </div>
 
-            <div class="input-line">
-                <span class="prompt">#&nbsp;</span>
-                <input type="text" id="cmdInput" autofocus spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" inputmode="text">
-            </div>
+                <div class="input-line">
+                    <span class="prompt">#&nbsp;</span>
+                    <input type="text" id="cmdInput" autofocus spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" inputmode="text">
+                </div>
 
-            <div id="function-bar" class="func-hidden" aria-label="Terminal navigation strip">
-                <div class="func-buttons-wrap">
-                    <button id="btnLeft" title="Move cursor left">&lt;</button>
-                    <button id="histUp" title="Previous command">UP</button>
-                    <button id="histDown" title="Next command">DN</button>
-                    <button id="btnRight" title="Move cursor right">&gt;</button>
-                    <button id="func-bar-close-btn" title="Hide nav strip (reopen via ... menu)">&times;</button>
+                <div id="function-bar" class="func-hidden" aria-label="Terminal navigation strip">
+                    <div class="func-buttons-wrap">
+                        <button id="btnLeft" title="Move cursor left">&lt;</button>
+                        <button id="histUp" title="Previous command">UP</button>
+                        <button id="histDown" title="Next command">DN</button>
+                        <button id="btnRight" title="Move cursor right">&gt;</button>
+                        <button id="func-bar-close-btn" title="Hide nav strip (reopen via ... menu)">&times;</button>
+                    </div>
                 </div>
             </div>
 
@@ -5067,6 +5210,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                     <button id="scope-toggle" title="Oscilloscope &amp; Waveform Browser" aria-label="Oscilloscope and Waves">Scope</button>
                     <button id="slider-toggle" title="Performance Sliders &amp; Macro Pads" aria-label="Controls" aria-expanded="false">Controls</button>
                     <button id="split-toggle" title="Toggle editor split (Ctrl+E)" aria-label="Toggle editor split">Edit</button>
+                    <button id="repl-toggle" title="Show / Hide floating REPL window" aria-label="Toggle floating REPL">REPL</button>
                     <button id="ai-toggle" style="display:none" title="AI Copilot" aria-label="AI Copilot">AI</button>
                     <button id="clip-toggle" style="display:none" title="Share / load code" aria-label="Share / load code">Share</button>
                     <span class="status-sep" aria-hidden="true"></span>
@@ -9477,14 +9621,38 @@ if (sliderDockBtn) sliderDockBtn.addEventListener('click', (e) => {
     const edToolbar = document.getElementById('editor-toolbar');
     const edPane = document.getElementById('editor-pane');
     const edDiv = document.getElementById('split-divider');
+    const appSplit = document.getElementById('app-split-container');
+    const replPane = document.getElementById('repl-pane');
+    const replToolbar = document.getElementById('repl-toolbar');
+    const replFloatBtn = document.getElementById('repl-float-btn');
+    const replClearBtn = document.getElementById('repl-clear-btn');
+    const replHideBtn = document.getElementById('repl-hide-btn');
+    const replToggleBtn = document.getElementById('repl-toggle');
+
+    function syncWorkspaceDockClasses() {
+        if (!appSplit) return;
+        const replFloating = !!(replPane && replPane.classList.contains('repl-floating'));
+        const replHidden = !!(replPane && replPane.classList.contains('repl-hidden'));
+        const edFloating = !!(edPane && edPane.classList.contains('editor-floating'));
+        const edHidden = !!(edPane && edPane.classList.contains('editor-hidden'));
+        appSplit.classList.toggle('repl-is-floating', replFloating);
+        appSplit.classList.toggle('editor-is-floating', edFloating);
+        appSplit.classList.toggle('editor-is-hidden', edHidden);
+        if (edDiv) {
+            edDiv.style.display = (edFloating || replFloating) ? 'none' : '';
+        }
+        if (replToggleBtn) {
+            replToggleBtn.classList.toggle('repl-toggle-visible', replFloating || replHidden);
+            replToggleBtn.classList.toggle('active', replFloating && !replHidden);
+        }
+    }
+    window._syncWorkspaceDockClasses = syncWorkspaceDockClasses;
+
     if (edFloatBtn && edPane) {
         edFloatBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             const isFloating = edPane.classList.toggle('editor-floating');
             edFloatBtn.textContent = isFloating ? 'DOCK' : 'FLOAT';
-            if (edDiv) {
-                edDiv.style.display = isFloating ? 'none' : '';
-            }
             if (!isFloating) {
                 edPane.style.left = '';
                 edPane.style.top = '';
@@ -9492,8 +9660,77 @@ if (sliderDockBtn) sliderDockBtn.addEventListener('click', (e) => {
                 edPane.style.width = '';
                 edPane.style.height = (localStorage.getItem('skred_editor_height') || '220') + 'px';
             }
+            syncWorkspaceDockClasses();
         });
         makeDraggable(edPane, edToolbar, () => edPane.classList.contains('editor-floating'));
+    }
+
+    function setReplFloating(floating, savePref) {
+        if (!replPane) return;
+        const isFloating = !!floating;
+        replPane.classList.toggle('repl-floating', isFloating);
+        if (!isFloating) {
+            replPane.classList.remove('repl-hidden');
+            replPane.style.left = '';
+            replPane.style.top = '';
+            replPane.style.right = '';
+            replPane.style.bottom = '';
+            replPane.style.width = '';
+            replPane.style.height = '';
+            replPane.style.zIndex = '';
+        } else if (typeof bringPanelToFront === 'function') {
+            bringPanelToFront(replPane);
+        }
+        if (replFloatBtn) replFloatBtn.textContent = isFloating ? 'DOCK' : 'FLOAT';
+        if (savePref) {
+            try { localStorage.setItem('skred_repl_floating', isFloating ? '1' : '0'); } catch (_) {}
+        }
+        syncWorkspaceDockClasses();
+    }
+
+    if (replPane && replFloatBtn) {
+        replFloatBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setReplFloating(!replPane.classList.contains('repl-floating'), true);
+        });
+        makeDraggable(replPane, replToolbar, () => replPane.classList.contains('repl-floating'));
+        if (replClearBtn) {
+            replClearBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (typeof output !== 'undefined' && output) output.innerHTML = '';
+                if (typeof cmdInput !== 'undefined' && cmdInput) cmdInput.focus();
+            });
+        }
+        if (replHideBtn) {
+            replHideBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                replPane.classList.add('repl-hidden');
+                syncWorkspaceDockClasses();
+            });
+        }
+        if (replToggleBtn) {
+            replToggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isHidden = replPane.classList.contains('repl-hidden');
+                if (isHidden) {
+                    replPane.classList.remove('repl-hidden');
+                    if (typeof bringPanelToFront === 'function') bringPanelToFront(replPane);
+                    if (typeof cmdInput !== 'undefined' && cmdInput) cmdInput.focus();
+                } else {
+                    replPane.classList.add('repl-hidden');
+                }
+                syncWorkspaceDockClasses();
+            });
+        }
+        try {
+            if (localStorage.getItem('skred_repl_floating') === '1') {
+                setReplFloating(true, false);
+            } else {
+                syncWorkspaceDockClasses();
+            }
+        } catch (_) {
+            syncWorkspaceDockClasses();
+        }
     }
 })();
 
@@ -9634,7 +9871,12 @@ document.addEventListener('click', (e) => {
     if (e.target.closest('#more-menu')) return;
     if (e.target.closest('#git-demo-modal')) return;
     if (e.target.closest('#ai-copilot-drawer')) return;
+    if (e.target.closest('#repl-toolbar')) return;
+    if (e.target.closest('#repl-desktop-backdrop')) return;
     if (e.target.closest('button, input, textarea, select, option, label, a')) return;
+    const rp = document.getElementById('repl-pane');
+    if (rp && rp.classList.contains('repl-hidden')) return;
+    if (rp && rp.classList.contains('repl-floating') && !e.target.closest('#repl-pane')) return;
     cmdInput.focus();
 });
 
@@ -11158,6 +11400,14 @@ function initEditorSplit() {
         if ((e.ctrlKey || e.metaKey) && (e.key === 'e' || e.key === 'E')) {
             e.preventDefault();
             if (document.activeElement === editorTextarea) {
+                const rp = document.getElementById('repl-pane');
+                if (rp && rp.classList.contains('repl-hidden')) {
+                    rp.classList.remove('repl-hidden');
+                    if (typeof window._syncWorkspaceDockClasses === 'function') window._syncWorkspaceDockClasses();
+                }
+                if (rp && rp.classList.contains('repl-floating') && typeof bringPanelToFront === 'function') {
+                    bringPanelToFront(rp);
+                }
                 cmdInput.focus();
             } else {
                 if (editorPane.classList.contains('editor-hidden')) {
@@ -11187,8 +11437,10 @@ function toggleEditorSplit(forceOpen) {
         splitDivider.classList.add('divider-hidden');
         if (splitToggle) splitToggle.classList.remove('active');
         localStorage.setItem('skred_editor_open', '0');
-        cmdInput.focus();
+        const rp = document.getElementById('repl-pane');
+        if (!rp || !rp.classList.contains('repl-hidden')) cmdInput.focus();
     }
+    if (typeof window._syncWorkspaceDockClasses === 'function') window._syncWorkspaceDockClasses();
 }
 
 function executeEditorCode() {
@@ -16435,7 +16687,7 @@ function openSceneEditor(sceneId) {
 
 // --- Global Click-to-Front Z-Order Manager for All Floating Panels ---
 let topPanelZ = 1230;
-const FLOATING_PANEL_SELECTOR = '#racks-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #scope-panel, #help-panel, #log-panel, #slider-bar.slider-floating, #attached-files-tray.tray-floating, #editor-pane.editor-floating, #ai-copilot-drawer';
+const FLOATING_PANEL_SELECTOR = '#racks-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #scope-panel, #help-panel, #log-panel, #slider-bar.slider-floating, #attached-files-tray.tray-floating, #editor-pane.editor-floating, #repl-pane.repl-floating, #ai-copilot-drawer';
 
 function bringPanelToFront(el) {
     if (!el || !el.style) return;
@@ -16453,7 +16705,7 @@ document.addEventListener('pointerdown', (e) => {
 
 // Also bring any floating panel to front whenever it opens via class/style toggle
 (function initPanelOpenBringToFront() {
-    const ids = ['racks-panel', 'seq-panel', 'step-editor-panel', 'scene-editor-panel', 'scope-panel', 'help-panel', 'log-panel', 'slider-bar', 'attached-files-tray', 'editor-pane'];
+    const ids = ['racks-panel', 'seq-panel', 'step-editor-panel', 'scene-editor-panel', 'scope-panel', 'help-panel', 'log-panel', 'slider-bar', 'attached-files-tray', 'editor-pane', 'repl-pane'];
     const obs = new MutationObserver((muts) => {
         for (const m of muts) {
             const el = m.target;
@@ -16468,7 +16720,8 @@ document.addEventListener('pointerdown', (e) => {
                 el.classList.contains('log-open') ||
                 (el.id === 'slider-bar' && el.classList.contains('slider-floating') && !el.classList.contains('slider-hidden')) ||
                 (el.id === 'attached-files-tray' && el.classList.contains('tray-floating') && el.classList.contains('tray-visible')) ||
-                (el.id === 'editor-pane' && el.classList.contains('editor-floating'))
+                (el.id === 'editor-pane' && el.classList.contains('editor-floating')) ||
+                (el.id === 'repl-pane' && el.classList.contains('repl-floating') && !el.classList.contains('repl-hidden'))
             );
             if (visible) bringPanelToFront(el);
         }
