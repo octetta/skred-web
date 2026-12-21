@@ -3383,6 +3383,192 @@ body {
     display: flex;
 }
 
+#step-editor-panel.rec-armed {
+    border-color: var(--color-error);
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35), 0 16px 40px var(--bar-shadow);
+}
+
+#step-editor-panel.step-ed-stream-only .step-ed-pat-only {
+    display: none !important;
+}
+
+.step-rec-arm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+}
+
+.step-rec-arm-pill .rec-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-error);
+    opacity: 0.55;
+    display: inline-block;
+}
+
+.step-rec-arm-pill.is-armed {
+    border-color: var(--color-error) !important;
+    background: rgba(239, 68, 68, 0.2) !important;
+    color: var(--color-error) !important;
+}
+
+.step-rec-arm-pill.is-armed .rec-dot {
+    opacity: 1;
+    animation: recDotPulse 1s ease-in-out infinite;
+}
+
+@keyframes recDotPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.28; }
+}
+
+#step-rec-drawer {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 7px 8px;
+    border-radius: 6px;
+    background: var(--bar-bg);
+    border: 1px solid var(--editor-btn-border);
+    flex-shrink: 0;
+}
+
+#step-rec-drawer.is-open {
+    display: flex;
+}
+
+.step-rec-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 10.5px;
+    color: var(--editor-btn-text);
+}
+
+.step-rec-fld {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    color: var(--color-dim);
+}
+
+.step-rec-fld input[type="number"],
+.step-rec-fld select {
+    background: var(--input-bg);
+    color: var(--input-text);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 4px;
+    font-family: var(--main-font);
+    font-size: 10px;
+    padding: 2px 4px;
+    outline: none;
+}
+
+.step-rec-fld input[type="number"]:focus,
+.step-rec-fld select:focus {
+    border-color: var(--color-system);
+}
+
+.step-rec-oct-grp {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.step-rec-oct-grp .editor-btn {
+    padding: 2px 5px;
+    font-size: 10px;
+}
+
+#step-rec-oct-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--color-info);
+    min-width: 22px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.step-rec-chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    color: var(--editor-btn-text);
+    cursor: pointer;
+    user-select: none;
+}
+
+.step-rec-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+    max-height: 112px;
+    overflow-y: auto;
+    padding: 4px 6px;
+    border-radius: 4px;
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+}
+
+.step-rec-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--color-system);
+    font-family: var(--main-font);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.step-rec-chip.is-rest,
+.step-rec-chip.is-tie {
+    border-color: var(--editor-btn-border);
+    background: var(--editor-btn-bg);
+    color: var(--color-dim);
+}
+
+.step-rec-chip:hover {
+    border-color: var(--color-error);
+    color: var(--color-error);
+}
+
+.step-rec-empty-hint {
+    font-size: 10px;
+    color: var(--color-dim);
+}
+
+#step-rec-output {
+    flex: 1 1 180px;
+    min-width: 0;
+    background: var(--input-bg);
+    color: var(--input-text);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 4px;
+    font-family: var(--main-font);
+    font-size: 10.5px;
+    padding: 4px 6px;
+    outline: none;
+}
+
+.step-rec-send-primary {
+    border-color: var(--color-system) !important;
+    background: var(--accent-soft) !important;
+    color: var(--color-system) !important;
+    font-weight: 600;
+}
+
 .step-ed-header {
     display: flex;
     flex-shrink: 0;
@@ -4528,6 +4714,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                             <button type="button" id="seq-pause-btn" class="seq-transport-btn" title="Pause / Resume playback in place" aria-label="Pause or Resume">&#9208;</button>
                             <button type="button" id="seq-stop-btn" class="seq-transport-btn is-stop" title="Stop all patterns, release voices, and clear queues (Z0 O DQ)" aria-label="Stop">&#9632;</button>
                         </div>
+                        <button id="seq-rec-btn" class="editor-btn step-rec-arm-pill" title="Open MIDI/QWERTY Step &amp; /SS Stream Recorder"><span class="rec-dot" aria-hidden="true"></span>Rec</button>
                         <button id="seq-refresh-btn" class="editor-btn" title="Refresh scenes and patterns">SYNC</button>
                         <button id="seq-close-btn" class="editor-btn" title="Close live grid">&times;</button>
                     </div>
@@ -4598,21 +4785,98 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 </div>
             </div>
 
-            <div id="step-editor-panel" aria-label="Visual Pattern Step Editor">
+            <div id="step-editor-panel" tabindex="-1" aria-label="Visual Pattern Step Editor">
                 <div class="step-ed-header">
                     <span id="step-ed-title">STEP EDITOR</span>
                     <div class="scope-actions">
-                        <label class="step-ed-len-wrap" title="Pattern length (1..4096)">Len
+                        <button type="button" id="step-ed-rec-btn" class="editor-btn step-rec-arm-pill" title="Toggle MIDI / QWERTY Step Recorder (Pattern steps or /SS streams)"><span class="rec-dot" aria-hidden="true"></span>Rec</button>
+                        <label class="step-ed-len-wrap step-ed-pat-only" title="Pattern length (1..4096)">Len
                             <input type="number" id="step-ed-len-input" min="1" max="4096" value="16" aria-label="Pattern length">
                         </label>
-                        <button type="button" id="step-ed-add1-btn" class="editor-btn" title="Append 1 rest step">+1</button>
-                        <button type="button" id="step-ed-add4-btn" class="editor-btn" title="Append 4 rest steps">+4</button>
-                        <button type="button" id="step-ed-sync-btn" class="editor-btn" title="Reload steps from engine">SYNC</button>
+                        <button type="button" id="step-ed-add1-btn" class="editor-btn step-ed-pat-only" title="Append 1 rest step">+1</button>
+                        <button type="button" id="step-ed-add4-btn" class="editor-btn step-ed-pat-only" title="Append 4 rest steps">+4</button>
+                        <button type="button" id="step-ed-sync-btn" class="editor-btn step-ed-pat-only" title="Reload steps from engine">SYNC</button>
                         <button type="button" id="step-ed-close-btn" class="editor-btn" title="Close step editor">&times;</button>
                     </div>
                 </div>
-                <div id="step-ed-grid" class="step-ed-grid" tabindex="0" aria-label="Pattern steps (use arrow keys to navigate)"></div>
-                <div class="step-ed-bar">
+                <div id="step-rec-drawer" aria-label="MIDI and QWERTY Step Recorder">
+                    <div class="step-rec-row">
+                        <button type="button" id="step-rec-arm-btn" class="editor-btn step-rec-arm-pill" title="Arm / Disarm live MIDI &amp; QWERTY note capture (Esc to disarm)"><span class="rec-dot" aria-hidden="true"></span><span id="step-rec-arm-lbl">REC</span></button>
+                        <label class="step-rec-fld" title="Record into pattern steps or capture a /SS stream, note string, or data array">Mode
+                            <select id="step-rec-mode" aria-label="Step recorder target mode">
+                                <option value="pattern">Pattern Steps</option>
+                                <option value="ss_notes">Stream [notes] n&gt;d /SS</option>
+                                <option value="ss_midi">Stream (midi) /SS</option>
+                                <option value="ss_hz">Stream (hz) /SS</option>
+                                <option value="str_notes">String [notes]</option>
+                                <option value="arr_midi">Array (midi)</option>
+                            </select>
+                        </label>
+                        <label class="step-rec-fld" title="Target voice index for pattern steps and audition">v
+                            <input type="number" id="step-rec-voice" min="0" max="127" value="0" style="width:42px;" aria-label="Step recorder voice">
+                        </label>
+                        <span class="step-rec-oct-grp" title="QWERTY keyboard base octave ([ / ] keys)">
+                            <button type="button" id="step-rec-oct-dn" class="editor-btn">-</button>
+                            <span id="step-rec-oct-lbl">C4</span>
+                            <button type="button" id="step-rec-oct-up" class="editor-btn">+</button>
+                        </span>
+                        <label class="step-rec-fld" id="step-rec-vel-wrap" title="Velocity written to pattern steps">Vel
+                            <select id="step-rec-vel" aria-label="Step velocity mode">
+                                <option value="midi">MIDI</option>
+                                <option value="1">l1</option>
+                                <option value=".88">l.88</option>
+                                <option value=".75">l.75</option>
+                            </select>
+                        </label>
+                        <label class="step-rec-chk" title="Capture computer keyboard notes (A W S E D F T G Y H U J K O L P ; ') while armed">
+                            <input type="checkbox" id="step-rec-qwerty" checked> QWERTY
+                        </label>
+                        <label class="step-rec-chk" title="Audition recorded notes live on the selected voice">
+                            <input type="checkbox" id="step-rec-audition" checked> Hear
+                        </label>
+                    </div>
+                    <div id="step-rec-pat-row" class="step-rec-row">
+                        <label class="step-rec-fld" title="Steps to advance cursor after each note">Adv
+                            <select id="step-rec-adv" aria-label="Step advance size">
+                                <option value="1">+1</option>
+                                <option value="2">+2</option>
+                                <option value="4">+4</option>
+                                <option value="0">+0</option>
+                            </select>
+                        </label>
+                        <label class="step-rec-chk" title="Auto-append steps if recording past the end of the pattern">
+                            <input type="checkbox" id="step-rec-grow" checked> Grow
+                        </label>
+                        <button type="button" id="step-rec-pat-rest" class="editor-btn" title="Insert rest and advance (Space)">Rest</button>
+                        <button type="button" id="step-rec-pat-tie" class="editor-btn" title="Skip step without overwriting (.)">Tie</button>
+                        <button type="button" id="step-rec-pat-off" class="editor-btn" title="Write voice release (l0) and advance (0)">Off (l0)</button>
+                        <button type="button" id="step-rec-pat-back" class="editor-btn" title="Step back and clear previous step (Backspace)">Back</button>
+                        <button type="button" id="step-rec-pat-copy" class="editor-btn" style="margin-left:auto;" title="Copy this pattern as .sk code">Copy .sk</button>
+                        <button type="button" id="step-rec-pat-insert" class="editor-btn" title="Insert this pattern's .sk code into Editor">&rarr; Editor</button>
+                    </div>
+                    <div id="step-rec-stream-box" style="display:none;flex-direction:column;gap:5px;">
+                        <div class="step-rec-row">
+                            <label class="step-rec-fld" id="step-rec-ss-wrap" title="Target stream slot for /SS (0..127)">/SS
+                                <input type="number" id="step-rec-stream-id" min="0" max="127" value="0" style="width:44px;" aria-label="Stream slot">
+                            </label>
+                            <button type="button" id="step-rec-acc-btn" class="editor-btn" title="Toggle flats (Bb) vs sharps (A#) in note names">Flats (Bb)</button>
+                            <button type="button" id="step-rec-ss-rest" class="editor-btn" title="Append rest (-) to stream (Space)">Rest (-)</button>
+                            <button type="button" id="step-rec-ss-tie" class="editor-btn" title="Append tie (.) to stream (.)">Tie (.)</button>
+                            <button type="button" id="step-rec-ss-undo" class="editor-btn" title="Remove last item (Backspace)">Undo</button>
+                            <button type="button" id="step-rec-ss-clear" class="editor-btn" title="Clear captured stream">Clear</button>
+                            <span id="step-rec-ss-count" style="margin-left:auto;font-size:10px;color:var(--color-dim);font-variant-numeric:tabular-nums;">0 items</span>
+                        </div>
+                        <div id="step-rec-chips" class="step-rec-chips"></div>
+                        <div class="step-rec-row">
+                            <input type="text" id="step-rec-output" readonly placeholder="[ C4 E4 G4 ] n>d /SS 0" aria-label="Generated Skode stream or array">
+                            <button type="button" id="step-rec-send-btn" class="editor-btn step-rec-send-primary" title="Execute /SS command live in engine and reset stream pointer (/SP)">Send /SS</button>
+                            <button type="button" id="step-rec-insert-btn" class="editor-btn" title="Insert generated Skode at cursor in Code Editor">&rarr; Editor</button>
+                            <button type="button" id="step-rec-copy-btn" class="editor-btn" title="Copy generated Skode to clipboard">Copy</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="step-ed-grid" class="step-ed-grid step-ed-pat-only" tabindex="0" aria-label="Pattern steps (use arrow keys to navigate)"></div>
+                <div class="step-ed-bar step-ed-pat-only">
                     <span id="step-ed-badge">Step 0</span>
                     <input type="text" id="step-ed-input" placeholder="Skode step (e.g. v0 n60 l1; leave blank for rest, - to stop)" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="none">
                     <button type="button" id="step-ed-apply-btn" class="editor-btn" title="Commit step atomically (Enter)">Apply</button>
@@ -6450,6 +6714,15 @@ function handleIncomingMidiMessage(data) {
         }
     }
 
+    // 1b. Capture for MIDI / QWERTY Step Recorder if armed
+    if (typeof stepRecState !== 'undefined' && stepRecState.armed && (hi === 0x90 || hi === 0x80)) {
+        const isOn = (hi === 0x90 && d2 > 0);
+        if (typeof handleStepRecMidiNote === 'function') {
+            handleStepRecMidiNote(d1, isOn ? d2 : 0, isOn);
+        }
+        return;
+    }
+
     // 2. Apply learned Controls Sliders & Pads
     let consumed = false;
     if (typeof ctrlState !== 'undefined') {
@@ -7823,12 +8096,23 @@ function renderCtrlKeysTab(keysEl) {
         }
     });
 
+    const stepRecBtn = document.createElement('button');
+    stepRecBtn.type = 'button';
+    stepRecBtn.className = 'editor-btn step-rec-arm-pill' + ((typeof stepRecState !== 'undefined' && stepRecState.armed) ? ' is-armed' : '');
+    stepRecBtn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span>Step Rec';
+    stepRecBtn.title = 'Open MIDI / QWERTY Step Recorder (Pattern steps or /SS streams)';
+    stepRecBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof openStepRecorder === 'function') openStepRecorder();
+    });
+
     bar.appendChild(octDown);
     bar.appendChild(octLbl);
     bar.appendChild(octUp);
     bar.appendChild(velSel);
     bar.appendChild(holdBtn);
     bar.appendChild(pcBtn);
+    bar.appendChild(stepRecBtn);
     bar.appendChild(polyBtn);
     keysEl.appendChild(bar);
 
@@ -9020,6 +9304,9 @@ document.addEventListener('keydown', (e) => {
         setCtrlMidiLearning(false);
         return;
     }
+    if (typeof handleStepRecKeyDown === 'function' && handleStepRecKeyDown(e)) {
+        return;
+    }
     if (!ctrlKeysState.pcKeys || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = document.activeElement ? document.activeElement.tagName : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -9032,6 +9319,9 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('keyup', (e) => {
+    if (typeof handleStepRecKeyUp === 'function' && handleStepRecKeyUp(e)) {
+        return;
+    }
     if (!ctrlKeysState.pcKeys) return;
     const semi = PC_KEY_SEMITONES[(e.key || '').toLowerCase()];
     if (semi !== undefined) {
@@ -13852,12 +14142,17 @@ function pollMainThreadControlEvents() {
     const playBtn = document.getElementById('seq-play-btn');
     const pauseBtn = document.getElementById('seq-pause-btn');
     const stopBtn = document.getElementById('seq-stop-btn');
+    const seqRecBtn = document.getElementById('seq-rec-btn');
     const newSceneBtn = document.getElementById('seq-new-scene-btn');
     const newPatternBtn = document.getElementById('seq-new-pattern-btn');
 
     if (toggleBtn) toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!liveSeqState.open); });
     if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(false); });
     if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.stopPropagation(); requestSeqSnapshot(); });
+    if (seqRecBtn) seqRecBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof openStepRecorder === 'function') openStepRecorder();
+    });
     if (newSceneBtn) newSceneBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         let nextFree = 0;
@@ -14836,10 +15131,19 @@ function handlePatternStepsMsg(data) {
     stepEditorState.steps = Array.isArray(data.steps) ? data.steps.slice() : [];
     if (typeof data.physId === 'number' && data.physId >= 0) stepEditorState.physId = data.physId;
     if (typeof data.pointer === 'number') stepEditorState.playhead = data.pointer;
-    // Seed brush from first active step if brush is still default
+    // Seed brush & step-recorder voice from first active step
     const firstActive = stepEditorState.steps.find(s => !isStepRest(s));
     if (firstActive && (stepEditorState.brush === 'v0 l1' || !stepEditorState.brush)) {
         stepEditorState.brush = firstActive.trim();
+    }
+    if (firstActive && typeof stepRecState !== 'undefined' && !stepRecState.userPickedVoice) {
+        const vm = firstActive.match(/\bv(\d+)\b/i);
+        if (vm) {
+            const vNum = Math.max(0, Math.min(127, parseInt(vm[1], 10) || 0));
+            stepRecState.voice = vNum;
+            const vIn = document.getElementById('step-rec-voice');
+            if (vIn) vIn.value = String(vNum);
+        }
     }
     if (stepEditorState.selectedStep >= stepEditorState.steps.length) {
         stepEditorState.selectedStep = Math.max(0, stepEditorState.steps.length - 1);
@@ -14884,8 +15188,16 @@ function openStepEditor(ctrId, pattern, label, physId) {
     setStepEditorStatus('', false);
     const panel = document.getElementById('step-editor-panel');
     if (panel) {
+        panel.classList.remove('step-ed-stream-only');
         panel.classList.add('step-ed-open');
         if (typeof bringPanelToFront === 'function') bringPanelToFront(panel);
+    }
+    if (typeof stepRecState !== 'undefined') {
+        stepRecState.userPickedVoice = false;
+        if (stepRecState.mode !== 'pattern' && !stepRecState.drawerOpen) {
+            stepRecState.mode = 'pattern';
+        }
+        if (typeof renderStepRecUi === 'function') renderStepRecUi();
     }
     if (stepEditorState.physId >= 0 && (running || workletReady)) {
         sendSkredCommand(`y${stepEditorState.physId} yc1`);
@@ -14974,6 +15286,7 @@ function openStepEditor(ctrId, pattern, label, physId) {
     if (closeBtn) closeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         stepEditorState.open = false;
+        if (typeof setStepRecArmed === 'function') setStepRecArmed(false);
         if (panel) panel.classList.remove('step-ed-open');
     });
     if (syncBtn) syncBtn.addEventListener('click', (e) => {
@@ -15021,11 +15334,13 @@ function openStepEditor(ctrId, pattern, label, physId) {
     });
     if (panel) panel.addEventListener('keydown', (e) => {
         const tag = e.target && e.target.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const recCapturing = (typeof stepRecState !== 'undefined' && stepRecState.armed && stepRecState.qwerty);
         if (e.key === 'ArrowLeft') { e.preventDefault(); moveStepSelection(-1); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); moveStepSelection(1); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); moveStepSelection(-getStepGridCols()); }
         else if (e.key === 'ArrowDown') { e.preventDefault(); moveStepSelection(getStepGridCols()); }
+        else if (recCapturing) return;
         else if (e.key === ' ') { e.preventDefault(); toggleStepHitRest(stepEditorState.selectedStep); }
         else if (e.key === 'Enter') { e.preventDefault(); if (inp) { inp.focus(); inp.select(); } }
         else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelectedStep(); }
@@ -15070,6 +15385,646 @@ function openStepEditor(ctrId, pattern, label, physId) {
         hdr.addEventListener('pointerup', end);
         hdr.addEventListener('pointercancel', end);
     }
+})();
+
+// --- MIDI & QWERTY Step Recorder (Pattern Steps + /SS Streams / Arrays / Strings) ---
+const STEP_REC_NOTE_FLATS  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const STEP_REC_NOTE_SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+const stepRecState = {
+    drawerOpen: false,
+    armed: false,
+    mode: 'pattern',      // 'pattern' | 'ss_notes' | 'ss_midi' | 'ss_hz' | 'str_notes' | 'arr_midi'
+    voice: 0,
+    userPickedVoice: false,
+    octave: 4,            // C4 = 60
+    velMode: 'midi',      // 'midi' | '1' | '.88' | '.75'
+    qwerty: true,
+    audition: true,
+    advance: 1,
+    autoGrow: true,
+    streamSlot: 0,
+    useFlats: true,
+    items: [],            // { kind: 'note'|'rest'|'tie', midi?: number, vel?: number }
+    heldNotes: new Set(),
+    heldKeys: new Map()   // lowerKey -> midi
+};
+
+function midiToNoteName(midi, useFlats) {
+    const n = Math.max(0, Math.min(127, midi | 0));
+    const names = useFlats ? STEP_REC_NOTE_FLATS : STEP_REC_NOTE_SHARPS;
+    const oct = Math.floor(n / 12) - 1;
+    return `${names[n % 12]}${oct}`;
+}
+
+function midiToHzStr(midi) {
+    const hz = 440 * Math.pow(2, ((midi | 0) - 69) / 12);
+    return hz.toFixed(2).replace(/\.00$/, '');
+}
+
+function formatStepRecVelocity(vel7) {
+    if (stepRecState.velMode !== 'midi') return stepRecState.velMode;
+    const v = Math.max(1, Math.min(127, vel7 | 0));
+    if (v >= 124) return '1';
+    return (v / 127).toFixed(2).replace(/^0/, '');
+}
+
+function insertTextIntoCodeEditor(snippet) {
+    const ed = document.getElementById('editor-textarea');
+    if (!ed || !snippet) return false;
+    if (typeof editorPane !== 'undefined' && editorPane && editorPane.classList.contains('editor-hidden')) {
+        if (typeof toggleEditorSplit === 'function') toggleEditorSplit(true);
+    }
+    const start = (typeof ed.selectionStart === 'number') ? ed.selectionStart : ed.value.length;
+    const end = (typeof ed.selectionEnd === 'number') ? ed.selectionEnd : ed.value.length;
+    const before = ed.value.slice(0, start);
+    const after = ed.value.slice(end);
+    const needLeadNl = before.length > 0 && !before.endsWith('\n');
+    const needTrailNl = after.length > 0 && !after.startsWith('\n');
+    const block = (needLeadNl ? '\n' : '') + snippet + (needTrailNl ? '\n' : '\n');
+    ed.value = before + block + after;
+    const nextPos = before.length + block.length;
+    ed.selectionStart = ed.selectionEnd = nextPos;
+    ed.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+}
+
+function buildStepRecStreamOutput() {
+    const items = stepRecState.items;
+    const mode = stepRecState.mode;
+    const slot = Math.max(0, Math.min(127, stepRecState.streamSlot | 0));
+    if (mode === 'ss_notes' || mode === 'str_notes') {
+        const toks = items.map(it => {
+            if (it.kind === 'rest') return '-';
+            if (it.kind === 'tie') return '.';
+            return midiToNoteName(it.midi, stepRecState.useFlats);
+        });
+        const str = `[ ${toks.join(' ')} ]`;
+        return mode === 'ss_notes' ? `${str} n>d /SS ${slot}` : str;
+    }
+    if (mode === 'ss_midi' || mode === 'arr_midi') {
+        const toks = items.map(it => {
+            if (it.kind === 'rest') return '-';
+            if (it.kind === 'tie') return '.';
+            return String(it.midi | 0);
+        });
+        const arr = `( ${toks.join(' ')} )`;
+        return mode === 'ss_midi' ? `${arr} /SS ${slot}` : arr;
+    }
+    if (mode === 'ss_hz') {
+        const toks = items.map(it => {
+            if (it.kind === 'rest') return '-';
+            if (it.kind === 'tie') return '.';
+            return midiToHzStr(it.midi);
+        });
+        return `( ${toks.join(' ')} ) /SS ${slot}`;
+    }
+    return '';
+}
+
+function buildStepEditorPatternSkode() {
+    const pid = stepEditorState.pattern >= 0 ? stepEditorState.pattern : 0;
+    const steps = stepEditorState.steps || [];
+    const lines = [`y${pid} yl ${steps.length}`];
+    const pat = liveSeqState.patterns.get(pid);
+    if (pat && pat.title) {
+        lines.push(`[${pat.title.replace(/[\[\]\r\n]/g, ' ').trim()}] yt`);
+    }
+    // Group identical step texts into concise Skode x0,4,8 lines
+    const byText = new Map();
+    for (let i = 0; i < steps.length; i++) {
+        const t = (steps[i] || '').trim();
+        if (!t || t === '.') continue;
+        if (!byText.has(t)) byText.set(t, []);
+        byText.get(t).push(i);
+    }
+    for (const [txt, idxs] of byText.entries()) {
+        lines.push(`[${txt}] x${idxs.join(',')}`);
+    }
+    return lines.join('\n');
+}
+
+function renderStepRecChips() {
+    const box = document.getElementById('step-rec-chips');
+    const out = document.getElementById('step-rec-output');
+    const cnt = document.getElementById('step-rec-ss-count');
+    if (cnt) cnt.textContent = `${stepRecState.items.length} item${stepRecState.items.length === 1 ? '' : 's'}`;
+    if (out) out.value = stepRecState.items.length > 0 ? buildStepRecStreamOutput() : '';
+    if (!box) return;
+    box.innerHTML = '';
+    if (stepRecState.items.length === 0) {
+        const hint = document.createElement('span');
+        hint.className = 'step-rec-empty-hint';
+        hint.textContent = 'Play MIDI keyboard, Controls \u2192 Keys, or QWERTY (A W S E D F T G Y H U J K) \u00B7 [ / ] shifts octave';
+        box.appendChild(hint);
+        return;
+    }
+    stepRecState.items.forEach((it, idx) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'step-rec-chip' + (it.kind === 'rest' ? ' is-rest' : (it.kind === 'tie' ? ' is-tie' : ''));
+        if (it.kind === 'rest') {
+            chip.textContent = '-';
+            chip.title = `#${idx}: Rest (-) — click to remove`;
+        } else if (it.kind === 'tie') {
+            chip.textContent = '.';
+            chip.title = `#${idx}: Tie (.) — click to remove`;
+        } else {
+            const nm = midiToNoteName(it.midi, stepRecState.useFlats);
+            chip.textContent = (stepRecState.mode === 'ss_midi' || stepRecState.mode === 'arr_midi')
+                ? `${nm} (${it.midi})`
+                : (stepRecState.mode === 'ss_hz' ? `${nm} (${midiToHzStr(it.midi)})` : nm);
+            chip.title = `#${idx}: ${nm} (MIDI ${it.midi}, ${midiToHzStr(it.midi)} Hz) — click to remove`;
+        }
+        chip.addEventListener('click', (e) => {
+            e.stopPropagation();
+            stepRecState.items.splice(idx, 1);
+            renderStepRecChips();
+        });
+        box.appendChild(chip);
+    });
+    box.scrollTop = box.scrollHeight;
+}
+
+function renderStepRecUi() {
+    const panel = document.getElementById('step-editor-panel');
+    const drawer = document.getElementById('step-rec-drawer');
+    const hdrBtn = document.getElementById('step-ed-rec-btn');
+    const armBtn = document.getElementById('step-rec-arm-btn');
+    const armLbl = document.getElementById('step-rec-arm-lbl');
+    const seqBtn = document.getElementById('seq-rec-btn');
+    const modeSel = document.getElementById('step-rec-mode');
+    const voiceIn = document.getElementById('step-rec-voice');
+    const octLbl = document.getElementById('step-rec-oct-lbl');
+    const velWrap = document.getElementById('step-rec-vel-wrap');
+    const velSel = document.getElementById('step-rec-vel');
+    const qwChk = document.getElementById('step-rec-qwerty');
+    const audChk = document.getElementById('step-rec-audition');
+    const advSel = document.getElementById('step-rec-adv');
+    const growChk = document.getElementById('step-rec-grow');
+    const patRow = document.getElementById('step-rec-pat-row');
+    const ssBox = document.getElementById('step-rec-stream-box');
+    const ssWrap = document.getElementById('step-rec-ss-wrap');
+    const ssIn = document.getElementById('step-rec-stream-id');
+    const accBtn = document.getElementById('step-rec-acc-btn');
+    const sendBtn = document.getElementById('step-rec-send-btn');
+    const titleEl = document.getElementById('step-ed-title');
+
+    const isPat = (stepRecState.mode === 'pattern');
+    const isStreamSendable = (stepRecState.mode === 'ss_notes' || stepRecState.mode === 'ss_midi' || stepRecState.mode === 'ss_hz');
+    const isNoteNames = (stepRecState.mode === 'ss_notes' || stepRecState.mode === 'str_notes');
+
+    if (panel) {
+        panel.classList.toggle('rec-armed', stepRecState.armed);
+        panel.classList.toggle('step-ed-stream-only', !isPat && stepEditorState.pattern < 0);
+    }
+    if (drawer) drawer.classList.toggle('is-open', stepRecState.drawerOpen);
+    if (hdrBtn) hdrBtn.classList.toggle('is-armed', stepRecState.armed);
+    if (armBtn) armBtn.classList.toggle('is-armed', stepRecState.armed);
+    if (armLbl) armLbl.textContent = stepRecState.armed ? 'ARMED' : 'REC';
+    if (seqBtn) seqBtn.classList.toggle('is-armed', stepRecState.armed);
+
+    if (modeSel) modeSel.value = stepRecState.mode;
+    if (voiceIn) voiceIn.value = String(stepRecState.voice);
+    if (octLbl) octLbl.textContent = `C${stepRecState.octave}`;
+    if (velWrap) velWrap.style.display = isPat ? '' : 'none';
+    if (velSel) velSel.value = stepRecState.velMode;
+    if (qwChk) qwChk.checked = stepRecState.qwerty;
+    if (audChk) audChk.checked = stepRecState.audition;
+    if (advSel) advSel.value = String(stepRecState.advance);
+    if (growChk) growChk.checked = stepRecState.autoGrow;
+
+    if (patRow) patRow.style.display = isPat ? '' : 'none';
+    if (ssBox) ssBox.style.display = isPat ? 'none' : 'flex';
+    if (ssWrap) ssWrap.style.display = isStreamSendable ? '' : 'none';
+    if (ssIn) ssIn.value = String(stepRecState.streamSlot);
+    if (accBtn) {
+        accBtn.style.display = isNoteNames ? '' : 'none';
+        accBtn.textContent = stepRecState.useFlats ? 'Flats (Bb)' : 'Sharps (A#)';
+    }
+    if (sendBtn) sendBtn.style.display = isStreamSendable ? '' : 'none';
+
+    if (titleEl && !isPat && stepEditorState.pattern < 0) {
+        titleEl.textContent = 'STEP RECORDER \u00B7 /SS & ARRAYS';
+    }
+    if (!isPat) renderStepRecChips();
+}
+
+function releaseStepRecAudition() {
+    if (stepRecState.heldNotes.size === 0) return;
+    stepRecState.heldNotes.clear();
+    stepRecState.heldKeys.clear();
+    if (stepRecState.audition && (running || workletReady)) {
+        sendSkredCommand(`v${stepRecState.voice} l0`);
+    }
+}
+
+function setStepRecArmed(armed) {
+    stepRecState.armed = !!armed;
+    if (stepRecState.armed) {
+        stepRecState.drawerOpen = true;
+        if (typeof unlockAudio === 'function') unlockAudio();
+        if (workletAudioContext && workletAudioContext.state === 'suspended') {
+            workletAudioContext.resume().catch(() => {});
+        }
+        ensureBooted();
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) {
+            try { ae.blur(); } catch (_) {}
+        }
+        const gridEl = document.getElementById('step-ed-grid');
+        const panelEl = document.getElementById('step-editor-panel');
+        requestAnimationFrame(() => {
+            if (stepRecState.mode === 'pattern' && gridEl && gridEl.offsetParent !== null) {
+                gridEl.focus({ preventScroll: true });
+            } else if (panelEl) {
+                panelEl.focus({ preventScroll: true });
+            }
+        });
+        setStepEditorStatus(
+            stepRecState.mode === 'pattern'
+                ? `REC ARMED on v${stepRecState.voice} \u2014 play MIDI or QWERTY (A..K, Space=Rest, .=Tie, 0=Off, Esc=Stop)`
+                : `REC ARMED (${stepRecState.mode}) \u2014 play MIDI or QWERTY (A..K, Space=Rest, .=Tie, Esc=Stop)`,
+            false
+        );
+    } else {
+        releaseStepRecAudition();
+        setStepEditorStatus('Step recording disarmed', false);
+    }
+    renderStepRecUi();
+}
+
+function setStepRecMode(nextMode) {
+    stepRecState.mode = nextMode || 'pattern';
+    if (stepRecState.mode === 'pattern' && stepEditorState.pattern < 0) {
+        // Attach to first existing pattern or create y0
+        const ids = Array.from(liveSeqState.patterns.keys()).sort((a, b) => a - b);
+        const pid = ids.length > 0 ? ids[0] : 0;
+        if (ids.length === 0 && ensureBooted()) {
+            sendPatternSetLength(-1, pid, 16);
+        }
+        const pat = liveSeqState.patterns.get(pid);
+        const lbl = pat && pat.title ? `y${pid} \u00B7 ${pat.title}` : `global y${pid}`;
+        openStepEditor(-1, pid, lbl, pid);
+    }
+    renderStepRecUi();
+}
+
+function openStepRecorder(preferredMode) {
+    const panel = document.getElementById('step-editor-panel');
+    stepRecState.drawerOpen = true;
+    if (preferredMode) {
+        stepRecState.mode = preferredMode;
+    } else if (!stepEditorState.open || stepEditorState.pattern < 0) {
+        // If no pattern is currently open, default to Stream /SS capture mode
+        stepRecState.mode = (stepRecState.mode === 'pattern') ? 'ss_notes' : stepRecState.mode;
+    }
+    if (stepRecState.mode === 'pattern' && stepEditorState.pattern >= 0) {
+        if (panel) panel.classList.remove('step-ed-stream-only');
+    } else if (stepEditorState.pattern < 0 && panel) {
+        panel.classList.add('step-ed-stream-only');
+    }
+    stepEditorState.open = true;
+    if (panel) {
+        panel.classList.add('step-ed-open');
+        if (typeof bringPanelToFront === 'function') bringPanelToFront(panel);
+    }
+    setStepRecArmed(true);
+}
+
+function stepRecAdvanceCursor(delta) {
+    const len = stepEditorState.steps.length;
+    if (!len) return;
+    const cur = stepEditorState.selectedStep;
+    let next = cur + delta;
+    if (delta > 0 && next >= len) {
+        if (stepRecState.autoGrow && len < 4096) {
+            const targetLen = Math.min(4096, next + 1);
+            stepEditorState.selectedStep = next;
+            sendPatternSetLength(stepEditorState.ctrId, stepEditorState.pattern, targetLen);
+            return;
+        }
+        next = next % len;
+    } else if (next < 0) {
+        next = Math.max(0, next);
+    }
+    selectStepInEditor(next);
+    const grid = document.getElementById('step-ed-grid');
+    if (grid) {
+        const cell = grid.querySelector(`.step-cell[data-step="${next}"]`);
+        if (cell) cell.scrollIntoView({ block: 'nearest' });
+    }
+}
+
+function stepRecCommitPatternStep(stepText, statusMsg) {
+    if (stepEditorState.pattern < 0) return;
+    const s = stepEditorState.selectedStep;
+    if (stepText && !isStepRest(stepText) && !isStepCtrl(stepText)) {
+        stepEditorState.brush = stepText;
+        updateStepEditorBrushLabel();
+    }
+    // Optimistically update local array so rapid tapping feels instant
+    if (s >= 0 && s < stepEditorState.steps.length) {
+        stepEditorState.steps[s] = stepText;
+    }
+    sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, [{ step: s, text: stepText }]);
+    if (stepRecState.advance > 0) {
+        stepRecAdvanceCursor(stepRecState.advance);
+    }
+    if (statusMsg) setStepEditorStatus(statusMsg, false);
+}
+
+function handleStepRecMidiNote(midi, vel7, isNoteOn) {
+    if (!stepRecState.armed) return;
+    const n = Math.max(0, Math.min(127, midi | 0));
+    const v = stepRecState.voice | 0;
+    if (isNoteOn) {
+        stepRecState.heldNotes.add(n);
+        if (stepRecState.audition && ensureBooted()) {
+            const lv = formatStepRecVelocity(vel7 || 100);
+            sendSkredCommand(`v${v} n${n} l${lv}`);
+        }
+        const nm = midiToNoteName(n, stepRecState.useFlats);
+        if (stepRecState.mode === 'pattern') {
+            const lv = formatStepRecVelocity(vel7 || 100);
+            const cmd = `v${v} n${n} l${lv}`;
+            stepRecCommitPatternStep(cmd, `Rec step ${stepEditorState.selectedStep}: ${nm} (${cmd})`);
+        } else {
+            stepRecState.items.push({ kind: 'note', midi: n, vel: vel7 || 100 });
+            renderStepRecChips();
+            setStepEditorStatus(`Captured ${nm} (MIDI ${n}) \u2014 ${stepRecState.items.length} items`, false);
+        }
+    } else {
+        stepRecState.heldNotes.delete(n);
+        if (stepRecState.audition && stepRecState.heldNotes.size === 0 && (running || workletReady)) {
+            sendSkredCommand(`v${v} l0`);
+        }
+    }
+}
+
+function handleStepRecKeyDown(e) {
+    if (!stepRecState.armed) return false;
+    if (e.key === 'Escape') {
+        e.preventDefault();
+        setStepRecArmed(false);
+        return true;
+    }
+    if (!stepRecState.qwerty || e.ctrlKey || e.metaKey || e.altKey) return false;
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return false;
+
+    const k = (e.key || '').toLowerCase();
+    if (k === '[') {
+        e.preventDefault();
+        stepRecState.octave = Math.max(1, stepRecState.octave - 1);
+        renderStepRecUi();
+        return true;
+    }
+    if (k === ']') {
+        e.preventDefault();
+        stepRecState.octave = Math.min(7, stepRecState.octave + 1);
+        renderStepRecUi();
+        return true;
+    }
+    if (e.key === ' ') {
+        e.preventDefault();
+        if (stepRecState.mode === 'pattern') {
+            stepRecCommitPatternStep('', `Rest at step ${stepEditorState.selectedStep}`);
+        } else {
+            stepRecState.items.push({ kind: 'rest' });
+            renderStepRecChips();
+            setStepEditorStatus(`Added rest (-) \u2014 ${stepRecState.items.length} items`, false);
+        }
+        return true;
+    }
+    if (e.key === '.') {
+        e.preventDefault();
+        if (stepRecState.mode === 'pattern') {
+            stepRecAdvanceCursor(Math.max(1, stepRecState.advance));
+            setStepEditorStatus(`Tie / skipped to step ${stepEditorState.selectedStep}`, false);
+        } else {
+            stepRecState.items.push({ kind: 'tie' });
+            renderStepRecChips();
+            setStepEditorStatus(`Added tie (.) \u2014 ${stepRecState.items.length} items`, false);
+        }
+        return true;
+    }
+    if (e.key === '0' && stepRecState.mode === 'pattern') {
+        e.preventDefault();
+        const cmd = `v${stepRecState.voice} l0`;
+        stepRecCommitPatternStep(cmd, `Gate off (${cmd}) at step ${stepEditorState.selectedStep}`);
+        return true;
+    }
+    if (e.key === 'Backspace') {
+        e.preventDefault();
+        if (stepRecState.mode === 'pattern') {
+            const prev = Math.max(0, stepEditorState.selectedStep - Math.max(1, stepRecState.advance));
+            selectStepInEditor(prev);
+            sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, [{ step: prev, text: '' }]);
+            setStepEditorStatus(`Cleared step ${prev}`, false);
+        } else if (stepRecState.items.length > 0) {
+            stepRecState.items.pop();
+            renderStepRecChips();
+            setStepEditorStatus(`Removed last item (${stepRecState.items.length} left)`, false);
+        }
+        return true;
+    }
+
+    const semi = PC_KEY_SEMITONES[k];
+    if (semi !== undefined) {
+        e.preventDefault();
+        if (e.repeat || stepRecState.heldKeys.has(k)) return true;
+        const note = Math.max(0, Math.min(127, (stepRecState.octave + 1) * 12 + semi));
+        stepRecState.heldKeys.set(k, note);
+        handleStepRecMidiNote(note, 112, true);
+        return true;
+    }
+    return false;
+}
+
+function handleStepRecKeyUp(e) {
+    if (!stepRecState.heldKeys.size) return false;
+    const k = (e.key || '').toLowerCase();
+    if (!stepRecState.heldKeys.has(k)) return false;
+    const note = stepRecState.heldKeys.get(k);
+    stepRecState.heldKeys.delete(k);
+    handleStepRecMidiNote(note, 0, false);
+    return true;
+}
+
+(function initStepRecDrawer() {
+    const hdrBtn = document.getElementById('step-ed-rec-btn');
+    const armBtn = document.getElementById('step-rec-arm-btn');
+    const modeSel = document.getElementById('step-rec-mode');
+    const voiceIn = document.getElementById('step-rec-voice');
+    const octDn = document.getElementById('step-rec-oct-dn');
+    const octUp = document.getElementById('step-rec-oct-up');
+    const velSel = document.getElementById('step-rec-vel');
+    const qwChk = document.getElementById('step-rec-qwerty');
+    const audChk = document.getElementById('step-rec-audition');
+    const advSel = document.getElementById('step-rec-adv');
+    const growChk = document.getElementById('step-rec-grow');
+
+    const patRest = document.getElementById('step-rec-pat-rest');
+    const patTie = document.getElementById('step-rec-pat-tie');
+    const patOff = document.getElementById('step-rec-pat-off');
+    const patBack = document.getElementById('step-rec-pat-back');
+    const patCopy = document.getElementById('step-rec-pat-copy');
+    const patIns = document.getElementById('step-rec-pat-insert');
+
+    const ssIn = document.getElementById('step-rec-stream-id');
+    const accBtn = document.getElementById('step-rec-acc-btn');
+    const ssRest = document.getElementById('step-rec-ss-rest');
+    const ssTie = document.getElementById('step-rec-ss-tie');
+    const ssUndo = document.getElementById('step-rec-ss-undo');
+    const ssClear = document.getElementById('step-rec-ss-clear');
+    const sendBtn = document.getElementById('step-rec-send-btn');
+    const insBtn = document.getElementById('step-rec-insert-btn');
+    const copyBtn = document.getElementById('step-rec-copy-btn');
+
+    if (hdrBtn) hdrBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!stepRecState.drawerOpen) {
+            stepRecState.drawerOpen = true;
+            setStepRecArmed(true);
+        } else if (stepRecState.armed) {
+            setStepRecArmed(false);
+        } else {
+            stepRecState.drawerOpen = false;
+            renderStepRecUi();
+        }
+    });
+    if (armBtn) armBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setStepRecArmed(!stepRecState.armed);
+    });
+    if (modeSel) modeSel.addEventListener('change', () => setStepRecMode(modeSel.value));
+    if (voiceIn) voiceIn.addEventListener('change', () => {
+        stepRecState.voice = Math.max(0, Math.min(127, parseInt(voiceIn.value, 10) || 0));
+        stepRecState.userPickedVoice = true;
+        voiceIn.value = String(stepRecState.voice);
+    });
+    if (octDn) octDn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stepRecState.octave = Math.max(1, stepRecState.octave - 1);
+        renderStepRecUi();
+    });
+    if (octUp) octUp.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stepRecState.octave = Math.min(7, stepRecState.octave + 1);
+        renderStepRecUi();
+    });
+    if (velSel) velSel.addEventListener('change', () => { stepRecState.velMode = velSel.value; });
+    if (qwChk) qwChk.addEventListener('change', () => { stepRecState.qwerty = !!qwChk.checked; });
+    if (audChk) audChk.addEventListener('change', () => {
+        stepRecState.audition = !!audChk.checked;
+        if (!stepRecState.audition) releaseStepRecAudition();
+    });
+    if (advSel) advSel.addEventListener('change', () => { stepRecState.advance = Math.max(0, parseInt(advSel.value, 10) || 0); });
+    if (growChk) growChk.addEventListener('change', () => { stepRecState.autoGrow = !!growChk.checked; });
+
+    if (patRest) patRest.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stepRecCommitPatternStep('', `Rest at step ${stepEditorState.selectedStep}`);
+    });
+    if (patTie) patTie.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stepRecAdvanceCursor(Math.max(1, stepRecState.advance));
+        setStepEditorStatus(`Skipped to step ${stepEditorState.selectedStep}`, false);
+    });
+    if (patOff) patOff.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cmd = `v${stepRecState.voice} l0`;
+        stepRecCommitPatternStep(cmd, `Gate off (${cmd}) at step ${stepEditorState.selectedStep}`);
+    });
+    if (patBack) patBack.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const prev = Math.max(0, stepEditorState.selectedStep - Math.max(1, stepRecState.advance));
+        selectStepInEditor(prev);
+        sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, [{ step: prev, text: '' }]);
+        setStepEditorStatus(`Cleared step ${prev}`, false);
+    });
+    if (patCopy) patCopy.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sk = buildStepEditorPatternSkode();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(sk).then(() => setStepEditorStatus(`Copied y${stepEditorState.pattern} .sk snippet`, false)).catch(() => {});
+        }
+    });
+    if (patIns) patIns.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (insertTextIntoCodeEditor(buildStepEditorPatternSkode())) {
+            setStepEditorStatus(`Inserted y${stepEditorState.pattern} into Editor`, false);
+        }
+    });
+
+    if (ssIn) ssIn.addEventListener('change', () => {
+        stepRecState.streamSlot = Math.max(0, Math.min(127, parseInt(ssIn.value, 10) || 0));
+        ssIn.value = String(stepRecState.streamSlot);
+        renderStepRecChips();
+    });
+    if (accBtn) accBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stepRecState.useFlats = !stepRecState.useFlats;
+        renderStepRecUi();
+    });
+    if (ssRest) ssRest.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stepRecState.items.push({ kind: 'rest' });
+        renderStepRecChips();
+    });
+    if (ssTie) ssTie.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stepRecState.items.push({ kind: 'tie' });
+        renderStepRecChips();
+    });
+    if (ssUndo) ssUndo.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stepRecState.items.pop();
+        renderStepRecChips();
+    });
+    if (ssClear) ssClear.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stepRecState.items = [];
+        renderStepRecChips();
+        setStepEditorStatus('Cleared captured stream', false);
+    });
+    if (sendBtn) sendBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (stepRecState.items.length === 0) {
+            setStepEditorStatus('Record some notes first before sending /SS', true);
+            return;
+        }
+        if (!ensureBooted()) return;
+        const cmd = buildStepRecStreamOutput();
+        const slot = stepRecState.streamSlot | 0;
+        sendSkredCommand(`${cmd}\n/SP ${slot},0`);
+        setStepEditorStatus(`Sent to stream &${slot} (${stepRecState.items.length} items) & reset /SP ${slot},0`, false);
+    });
+    if (insBtn) insBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cmd = buildStepRecStreamOutput();
+        if (!cmd || stepRecState.items.length === 0) {
+            setStepEditorStatus('Record some notes first', true);
+            return;
+        }
+        if (insertTextIntoCodeEditor(cmd)) {
+            setStepEditorStatus('Inserted into Code Editor', false);
+        }
+    });
+    if (copyBtn) copyBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cmd = buildStepRecStreamOutput();
+        if (!cmd || stepRecState.items.length === 0) {
+            setStepEditorStatus('Record some notes first', true);
+            return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmd).then(() => setStepEditorStatus('Copied to clipboard', false)).catch(() => {});
+        }
+    });
+    window.addEventListener('blur', releaseStepRecAudition);
+    renderStepRecUi();
 })();
 
 // --- Visual Scene Editor ---
