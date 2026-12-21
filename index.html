@@ -375,12 +375,8 @@ body {
     display: flex;
 }
 
-#repl-toggle {
-    display: none;
-}
-
-#repl-toggle.repl-toggle-visible {
-    display: inline-flex;
+#repl-toggle:not(.repl-toggle-visible) {
+    display: none !important;
 }
 
 #output {
@@ -1358,7 +1354,7 @@ body {
     white-space: nowrap;
 }
 
-#help-toggle, #more-toggle, #racks-toggle, #seq-toggle, #panic-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #ai-toggle {
+#help-toggle, #more-toggle, #racks-toggle, #seq-toggle, #panic-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #repl-toggle, #ai-toggle {
     background: var(--editor-btn-bg);
     border: 1px solid var(--editor-btn-border);
     border-radius: 5px;
@@ -1377,7 +1373,7 @@ body {
     transition: filter 0.12s, border-color 0.12s, color 0.12s;
 }
 
-#help-toggle:hover, #more-toggle:hover, #racks-toggle:hover, #seq-toggle:hover, #panic-toggle:hover, #scope-toggle:hover, #slider-toggle:hover, #clip-toggle:hover, #split-toggle:hover, #ai-toggle:hover {
+#help-toggle:hover, #more-toggle:hover, #racks-toggle:hover, #seq-toggle:hover, #panic-toggle:hover, #scope-toggle:hover, #slider-toggle:hover, #clip-toggle:hover, #split-toggle:hover, #repl-toggle:hover, #ai-toggle:hover {
     filter: brightness(1.08);
     border-color: var(--color-info);
 }
@@ -1390,7 +1386,7 @@ body {
     border-color: var(--color-error);
     background: rgba(248, 113, 113, 0.14);
 }
-#help-toggle.active, #more-toggle.active, #racks-toggle.active, #seq-toggle.active, #scope-toggle.active, #slider-toggle.active, #clip-toggle.active, #split-toggle.active, #ai-toggle.active {
+#help-toggle.active, #more-toggle.active, #racks-toggle.active, #seq-toggle.active, #scope-toggle.active, #slider-toggle.active, #clip-toggle.active, #split-toggle.active, #repl-toggle.active, #ai-toggle.active {
     color: var(--color-system);
     border-color: var(--color-system);
 }
@@ -1816,6 +1812,10 @@ body {
 
     .scene-ed-lanes {
         grid-template-columns: 1fr !important;
+    }
+
+    #repl-toolbar .repl-hint {
+        display: none;
     }
 
     #slider-bar {
@@ -2987,6 +2987,8 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 5px;
     font-size: 11px;
     font-weight: 600;
     color: var(--editor-toolbar-text);
@@ -3701,7 +3703,8 @@ body {
     flex-shrink: 0;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
     font-size: 11px;
     font-weight: 600;
     color: var(--editor-toolbar-text);
@@ -9867,6 +9870,7 @@ document.addEventListener('click', (e) => {
     if (e.target.closest('#step-editor-panel')) return;
     if (e.target.closest('#scene-editor-panel')) return;
     if (e.target.closest('#help-panel')) return;
+    if (e.target.closest('#log-panel')) return;
     if (e.target.closest('#scope-panel')) return;
     if (e.target.closest('#more-menu')) return;
     if (e.target.closest('#git-demo-modal')) return;
@@ -15095,7 +15099,7 @@ async function loadLocalRackFile(file) {
 const stepEditorState = {
     open: false,
     ctrId: -1,
-    pattern: 0,
+    pattern: -1,
     physId: -1,
     label: '',
     steps: [],
@@ -15828,7 +15832,7 @@ function renderStepRecUi() {
 
     if (panel) {
         panel.classList.toggle('rec-armed', stepRecState.armed);
-        panel.classList.toggle('step-ed-stream-only', !isPat && stepEditorState.pattern < 0);
+        panel.classList.toggle('step-ed-stream-only', !isPat);
     }
     if (drawer) drawer.classList.toggle('is-open', stepRecState.drawerOpen);
     if (hdrBtn) hdrBtn.classList.toggle('is-armed', stepRecState.armed);
@@ -15856,8 +15860,12 @@ function renderStepRecUi() {
     }
     if (sendBtn) sendBtn.style.display = isStreamSendable ? '' : 'none';
 
-    if (titleEl && !isPat && stepEditorState.pattern < 0) {
-        titleEl.textContent = 'STEP RECORDER \u00B7 /SS & ARRAYS';
+    if (titleEl) {
+        if (!isPat) {
+            titleEl.textContent = 'STEP RECORDER \u00B7 /SS & ARRAYS';
+        } else if (stepEditorState.pattern >= 0) {
+            titleEl.textContent = `STEP EDITOR \u00B7 ${stepEditorState.label || ('y' + stepEditorState.pattern)}`;
+        }
     }
     if (!isPat) renderStepRecChips();
 }
@@ -16720,7 +16728,7 @@ document.addEventListener('pointerdown', (e) => {
                 el.classList.contains('log-open') ||
                 (el.id === 'slider-bar' && el.classList.contains('slider-floating') && !el.classList.contains('slider-hidden')) ||
                 (el.id === 'attached-files-tray' && el.classList.contains('tray-floating') && el.classList.contains('tray-visible')) ||
-                (el.id === 'editor-pane' && el.classList.contains('editor-floating')) ||
+                (el.id === 'editor-pane' && el.classList.contains('editor-floating') && !el.classList.contains('editor-hidden')) ||
                 (el.id === 'repl-pane' && el.classList.contains('repl-floating') && !el.classList.contains('repl-hidden'))
             );
             if (visible) bringPanelToFront(el);
@@ -17077,7 +17085,9 @@ if (scopeZoutBtn) scopeZoutBtn.addEventListener('click', () => {
         });
     });
     document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented) return;
         if (e.key === 'Escape' && logPanelState.open) {
+            e.preventDefault();
             setLogPanelOpen(false);
         }
     });
@@ -17926,7 +17936,8 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
         if (e.key === 'F1') {
             e.preventDefault();
             setHelpOpen(!helpState.open);
-        } else if (e.key === 'Escape' && moreMenu && moreMenu.classList.contains('more-open')) {
+        } else if (!e.defaultPrevented && e.key === 'Escape' && moreMenu && moreMenu.classList.contains('more-open')) {
+            e.preventDefault();
             setMoreOpen(false);
         }
     });
