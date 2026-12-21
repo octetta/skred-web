@@ -3886,6 +3886,32 @@ body {
     border-color: var(--color-system);
 }
 
+.pat-mute-chip {
+    flex-shrink: 0;
+    min-width: 24px;
+    padding: 0 6px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: var(--main-font);
+    border-radius: 5px;
+    border: 1px solid var(--editor-btn-border);
+    background: var(--editor-btn-bg);
+    color: var(--color-dim);
+    cursor: pointer;
+    line-height: 1;
+}
+
+.pat-mute-chip:hover {
+    color: var(--color-warn);
+    border-color: var(--color-warn);
+}
+
+.pat-mute-chip.is-muted-active {
+    color: var(--color-warn);
+    border-color: var(--color-warn);
+    background: rgba(245, 158, 11, 0.18);
+}
+
 .seq-pat-wrap {
     display: flex;
     align-items: stretch;
@@ -4814,6 +4840,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <div class="more-menu-sep"></div>
                 <button id="theme-toggle" class="more-menu-item" role="menuitem" title="Toggle Light / Dark theme">Theme: Light</button>
                 <button id="font-toggle-btn" class="more-menu-item" role="menuitem" title="Toggle Normal / Large UI text size">Text Size: Large</button>
+                <button id="reset-windows-btn" class="more-menu-item" role="menuitem" title="Re-dock REPL/Editor/Files and reset all floating window positions &amp; sizes">Reset Windows</button>
             </div>
 
             <div id="racks-panel" aria-label="6.1 Modular Racks">
@@ -5031,6 +5058,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                     <button type="button" id="step-ed-paste-btn" class="editor-btn" title="Paste brush into selected step (V)">Paste</button>
                     <button type="button" id="step-ed-dup-btn" class="editor-btn" title="Insert duplicate of selected step after it (D)">Dup</button>
                     <button type="button" id="step-ed-del-btn" class="editor-btn" title="Delete selected step and shift remaining steps left (Del)">Del</button>
+                    <button type="button" id="step-ed-undo-btn" class="editor-btn" title="Undo last step edit (Ctrl+Z)" disabled>Undo</button>
                 </div>
                 <div class="step-ed-footer">
                     <span id="step-ed-brush">Brush: -</span>
@@ -9735,6 +9763,50 @@ if (sliderDockBtn) sliderDockBtn.addEventListener('click', (e) => {
             syncWorkspaceDockClasses();
         }
     }
+
+    const resetWindowsBtn = document.getElementById('reset-windows-btn');
+    if (resetWindowsBtn) {
+        resetWindowsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (replPane) setReplFloating(false, true);
+            if (edPane) {
+                edPane.classList.remove('editor-floating');
+                if (edFloatBtn) edFloatBtn.textContent = 'FLOAT';
+                edPane.style.left = '';
+                edPane.style.top = '';
+                edPane.style.right = '';
+                edPane.style.width = '';
+                edPane.style.height = (localStorage.getItem('skred_editor_height') || '220') + 'px';
+            }
+            if (trayEl) {
+                trayEl.classList.remove('tray-floating');
+                if (trayFloatBtn) trayFloatBtn.textContent = 'FLOAT';
+            }
+            const panelIds = [
+                'racks-panel', 'seq-panel', 'step-editor-panel', 'scene-editor-panel',
+                'scope-panel', 'help-panel', 'log-panel', 'slider-bar',
+                'attached-files-tray', 'repl-pane'
+            ];
+            for (const id of panelIds) {
+                const el = document.getElementById(id);
+                if (!el) continue;
+                el.style.left = '';
+                el.style.top = '';
+                el.style.right = '';
+                el.style.bottom = '';
+                el.style.width = '';
+                el.style.height = '';
+                el.style.zIndex = '';
+            }
+            if (edPane) edPane.style.zIndex = '';
+            syncWorkspaceDockClasses();
+            const mm = document.getElementById('more-menu');
+            if (mm) mm.classList.remove('more-open');
+            const mt = document.getElementById('more-toggle');
+            if (mt) mt.setAttribute('aria-expanded', 'false');
+            printToTerminal('System: Reset all window positions, sizes, and docked layout.', 'system');
+        });
+    }
 })();
 
 const panicToggleBtn = document.getElementById('panic-toggle');
@@ -13897,6 +13969,22 @@ function renderSeqPanel() {
                     const lbl = pat && pat.title ? `y${id} · ${pat.title}` : `global y${id}`;
                     openStepEditor(-1, id, lbl, id);
                 });
+                const muteBtn = document.createElement('button');
+                muteBtn.type = 'button';
+                muteBtn.className = 'pat-mute-chip';
+                muteBtn.dataset.patMuteId = String(id);
+                muteBtn.textContent = 'M';
+                muteBtn.title = `Mute / Unmute pattern y${id}`;
+                muteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const pat = liveSeqState.patterns.get(id);
+                    if (!pat) return;
+                    const nextMuted = pat.muted ? 0 : 1;
+                    pat.muted = nextMuted;
+                    renderSeqPanel();
+                    sendSkredCommand(`y${id} ym${nextMuted}`);
+                    setTimeout(requestSeqSnapshot, 80);
+                });
                 const editBtn = document.createElement('button');
                 editBtn.type = 'button';
                 editBtn.className = 'pat-edit-chip';
@@ -13909,6 +13997,7 @@ function renderSeqPanel() {
                     openStepEditor(-1, id, lbl, id);
                 });
                 wrap.appendChild(btn);
+                wrap.appendChild(muteBtn);
                 wrap.appendChild(editBtn);
                 pGrid.appendChild(wrap);
             }
@@ -13917,6 +14006,13 @@ function renderSeqPanel() {
             const pat = liveSeqState.patterns.get(id);
             const btn = pGrid.querySelector(`button[data-pat-id="${id}"]`);
             if (!btn) continue;
+            const muteBtn = pGrid.querySelector(`button[data-pat-mute-id="${id}"]`);
+            if (muteBtn) {
+                muteBtn.classList.toggle('is-muted-active', !!pat.muted);
+                muteBtn.title = pat.muted
+                    ? `Unmute pattern y${id} (ym0)`
+                    : `Mute pattern y${id} silently (ym1)`;
+            }
             const ui = getPatternUiState(pat);
             const meta = formatPatternStepsMeta(pat);
             const label = pat.title || `Pattern ${id}`;
@@ -15106,8 +15202,80 @@ const stepEditorState = {
     selectedStep: 0,
     playhead: -1,
     brush: 'v0 l1',
-    savedStepText: new Map()
+    savedStepText: new Map(),
+    undoStack: [],
+    redoStack: []
 };
+
+function updateStepEditorUndoButtons() {
+    const uBtn = document.getElementById('step-ed-undo-btn');
+    if (uBtn) {
+        uBtn.disabled = stepEditorState.undoStack.length === 0;
+        uBtn.title = stepEditorState.undoStack.length > 0
+            ? `Undo last step edit (${stepEditorState.undoStack.length} available, Ctrl+Z)`
+            : 'Nothing to undo (Ctrl+Z)';
+    }
+}
+
+function pushStepEditorUndo() {
+    if (stepEditorState.pattern < 0 || !Array.isArray(stepEditorState.steps)) return;
+    stepEditorState.undoStack.push({
+        steps: stepEditorState.steps.slice(),
+        selectedStep: stepEditorState.selectedStep
+    });
+    if (stepEditorState.undoStack.length > 40) stepEditorState.undoStack.shift();
+    stepEditorState.redoStack = [];
+    updateStepEditorUndoButtons();
+}
+
+function applyStepEditorUndoSnapshot(target, statusLabel) {
+    if (!target || stepEditorState.pattern < 0) return;
+    const prevSteps = stepEditorState.steps.slice();
+    const nextSteps = target.steps.slice();
+    const lenChanged = nextSteps.length !== prevSteps.length;
+    if (lenChanged) {
+        sendPatternSetLength(stepEditorState.ctrId, stepEditorState.pattern, nextSteps.length, { skipUndo: true });
+    }
+    const edits = [];
+    for (let i = 0; i < nextSteps.length; i++) {
+        const prevTxt = (i < prevSteps.length ? prevSteps[i] : '') || '';
+        const nextTxt = nextSteps[i] || '';
+        if (lenChanged || prevTxt !== nextTxt) {
+            edits.push({ step: i, text: nextTxt });
+        }
+    }
+    stepEditorState.steps = nextSteps;
+    stepEditorState.selectedStep = Math.max(0, Math.min(Math.max(0, nextSteps.length - 1), target.selectedStep | 0));
+    if (edits.length > 0) {
+        sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, edits, { skipUndo: true });
+    }
+    renderStepEditorGrid();
+    updateStepEditorUndoButtons();
+    setStepEditorStatus(statusLabel, false);
+}
+
+function undoStepEditor() {
+    if (stepEditorState.undoStack.length === 0 || stepEditorState.pattern < 0) return false;
+    stepEditorState.redoStack.push({
+        steps: stepEditorState.steps.slice(),
+        selectedStep: stepEditorState.selectedStep
+    });
+    if (stepEditorState.redoStack.length > 40) stepEditorState.redoStack.shift();
+    const snap = stepEditorState.undoStack.pop();
+    applyStepEditorUndoSnapshot(snap, `Undid step edit (${stepEditorState.undoStack.length} left)`);
+    return true;
+}
+
+function redoStepEditor() {
+    if (stepEditorState.redoStack.length === 0 || stepEditorState.pattern < 0) return false;
+    stepEditorState.undoStack.push({
+        steps: stepEditorState.steps.slice(),
+        selectedStep: stepEditorState.selectedStep
+    });
+    const snap = stepEditorState.redoStack.pop();
+    applyStepEditorUndoSnapshot(snap, 'Redid step edit');
+    return true;
+}
 
 function setStepEditorStatus(msg, isError) {
     const el = document.getElementById('step-ed-status');
@@ -15181,10 +15349,13 @@ function requestPatternSteps(ctrId, pattern) {
     }
 }
 
-function sendPatternEdits(ctrId, pattern, edits) {
+function sendPatternEdits(ctrId, pattern, edits, opts) {
     if (!Array.isArray(edits) || edits.length === 0) return;
     if (typeof unlockAudio === 'function') unlockAudio();
     if (!ensureBooted()) return;
+    if (!(opts && opts.skipUndo) && ctrId === stepEditorState.ctrId && pattern === stepEditorState.pattern) {
+        pushStepEditorUndo();
+    }
     if (useWorklet && workletReady && workletNode) {
         workletNode.port.postMessage({ type: 'pattern_edit', ctrId: ctrId | 0, pattern: pattern | 0, edits });
         return;
@@ -15227,10 +15398,13 @@ function sendPatternEdits(ctrId, pattern, edits) {
     }
 }
 
-function sendPatternSetLength(ctrId, pattern, length) {
+function sendPatternSetLength(ctrId, pattern, length, opts) {
     const len = Math.max(1, Math.min(4096, Number(length) | 0));
     if (typeof unlockAudio === 'function') unlockAudio();
     if (!ensureBooted()) return;
+    if (!(opts && opts.skipUndo) && ctrId === stepEditorState.ctrId && pattern === stepEditorState.pattern) {
+        pushStepEditorUndo();
+    }
     if (useWorklet && workletReady && workletNode) {
         workletNode.port.postMessage({ type: 'pattern_set_length', ctrId: ctrId | 0, pattern: pattern | 0, length: len });
         return;
@@ -15243,10 +15417,13 @@ function sendPatternSetLength(ctrId, pattern, length) {
     }
 }
 
-function sendPatternDeleteStep(ctrId, pattern, step) {
+function sendPatternDeleteStep(ctrId, pattern, step, opts) {
     if (step < 0 || step >= stepEditorState.steps.length) return;
     if (typeof unlockAudio === 'function') unlockAudio();
     if (!ensureBooted()) return;
+    if (!(opts && opts.skipUndo) && ctrId === stepEditorState.ctrId && pattern === stepEditorState.pattern) {
+        pushStepEditorUndo();
+    }
     if (useWorklet && workletReady && workletNode) {
         workletNode.port.postMessage({ type: 'pattern_delete_step', ctrId: ctrId | 0, pattern: pattern | 0, step: step | 0 });
         return;
@@ -15259,10 +15436,13 @@ function sendPatternDeleteStep(ctrId, pattern, step) {
     }
 }
 
-function sendPatternInsertStep(ctrId, pattern, step, text) {
+function sendPatternInsertStep(ctrId, pattern, step, text, opts) {
     const txt = (typeof text === 'string') ? text.trim() : '';
     if (typeof unlockAudio === 'function') unlockAudio();
     if (!ensureBooted()) return;
+    if (!(opts && opts.skipUndo) && ctrId === stepEditorState.ctrId && pattern === stepEditorState.pattern) {
+        pushStepEditorUndo();
+    }
     if (useWorklet && workletReady && workletNode) {
         workletNode.port.postMessage({ type: 'pattern_insert_step', ctrId: ctrId | 0, pattern: pattern | 0, step: step | 0, text: txt });
         return;
@@ -15440,7 +15620,10 @@ function openStepEditor(ctrId, pattern, label, physId) {
     stepEditorState.selectedStep = 0;
     stepEditorState.playhead = -1;
     stepEditorState.savedStepText.clear();
+    stepEditorState.undoStack = [];
+    stepEditorState.redoStack = [];
     stepEditorState.brush = 'v0 l1';
+    updateStepEditorUndoButtons();
     setStepEditorStatus('', false);
     const panel = document.getElementById('step-editor-panel');
     if (panel) {
@@ -15478,6 +15661,7 @@ function openStepEditor(ctrId, pattern, label, physId) {
     const pasteBtn = document.getElementById('step-ed-paste-btn');
     const dupBtn = document.getElementById('step-ed-dup-btn');
     const delBtn = document.getElementById('step-ed-del-btn');
+    const undoBtn = document.getElementById('step-ed-undo-btn');
     const inp = document.getElementById('step-ed-input');
 
     function applyCurrentInput() {
@@ -15591,6 +15775,14 @@ function openStepEditor(ctrId, pattern, label, physId) {
     if (panel) panel.addEventListener('keydown', (e) => {
         const tag = e.target && e.target.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+            const lk = (e.key || '').toLowerCase();
+            if (lk === 'z' && !e.shiftKey) {
+                if (undoStepEditor()) { e.preventDefault(); return; }
+            } else if (lk === 'y' || (lk === 'z' && e.shiftKey)) {
+                if (redoStepEditor()) { e.preventDefault(); return; }
+            }
+        }
         const recCapturing = (typeof stepRecState !== 'undefined' && stepRecState.armed && stepRecState.qwerty);
         if (e.key === 'ArrowLeft') { e.preventDefault(); moveStepSelection(-1); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); moveStepSelection(1); }
@@ -15622,6 +15814,7 @@ function openStepEditor(ctrId, pattern, label, physId) {
     });
     if (dupBtn) dupBtn.addEventListener('click', (e) => { e.stopPropagation(); duplicateSelectedStep(); });
     if (delBtn) delBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteSelectedStep(); });
+    if (undoBtn) undoBtn.addEventListener('click', (e) => { e.stopPropagation(); undoStepEditor(); });
 
     if (panel && hdr) {
         let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
@@ -15983,11 +16176,12 @@ function stepRecCommitPatternStep(stepText, statusMsg) {
         stepEditorState.brush = stepText;
         updateStepEditorBrushLabel();
     }
-    // Optimistically update local array so rapid tapping feels instant
+    // Capture undo snapshot BEFORE optimistic local update
+    pushStepEditorUndo();
     if (s >= 0 && s < stepEditorState.steps.length) {
         stepEditorState.steps[s] = stepText;
     }
-    sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, [{ step: s, text: stepText }]);
+    sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, [{ step: s, text: stepText }], { skipUndo: true });
     if (stepRecState.advance > 0) {
         stepRecAdvanceCursor(stepRecState.advance);
     }
