@@ -1822,6 +1822,7 @@ body {
 
     .pat-edit-chip,
     .pat-mute-chip,
+    .pat-solo-chip,
     .scene-ed-lane-edit {
         min-height: 34px;
         min-width: 34px;
@@ -1876,7 +1877,7 @@ body {
         right: calc(8px + env(safe-area-inset-right));
     }
 
-    #racks-panel, #help-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #log-panel, #repl-pane.repl-floating {
+    #racks-panel, #help-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #seq-export-panel, #log-panel, #repl-pane.repl-floating {
         left: calc(6px + env(safe-area-inset-left)) !important;
         right: calc(6px + env(safe-area-inset-right)) !important;
         top: calc(6px + env(safe-area-inset-top)) !important;
@@ -3119,13 +3120,352 @@ body {
 }
 
 #seq-scenes-grid .seq-pad {
+    position: relative;
+    overflow: hidden;
     display: grid;
     grid-template-columns: auto auto 1fr auto;
     grid-template-rows: auto auto;
     align-items: center;
     column-gap: 6px;
     row-gap: 3px;
+    padding: 5px 8px 7px;
+}
+
+.seq-pad-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: rgba(148, 163, 184, 0.14);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.seq-pad.is-active .seq-pad-progress {
+    opacity: 1;
+}
+
+.seq-pad-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--color-system);
+    transition: width 0.06s linear;
+}
+
+/* Live Transport / Position Bar inside Grid */
+.seq-position-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--editor-btn-border);
+    background: var(--bar-bg);
+    flex-shrink: 0;
+}
+
+.seq-pos-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    font-size: 10px;
+}
+
+.seq-beat-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-dim);
+    opacity: 0.35;
+    flex-shrink: 0;
+    transition: transform 0.07s ease-out, opacity 0.07s ease-out, background-color 0.07s ease-out, box-shadow 0.07s ease-out;
+}
+
+.seq-beat-dot.is-beat {
+    background: var(--color-system);
+    opacity: 1;
+    transform: scale(1.18);
+    box-shadow: 0 0 6px var(--accent-glow);
+}
+
+.seq-beat-dot.is-downbeat {
+    background: var(--color-warn);
+    opacity: 1;
+    transform: scale(1.38);
+    box-shadow: 0 0 9px rgba(245, 158, 11, 0.65);
+}
+
+.seq-pos-primary {
+    font-weight: 700;
+    color: var(--input-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.seq-pos-metrics {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-dim);
+}
+
+.seq-pos-pill {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(148, 163, 184, 0.14);
+    color: var(--input-text);
+    font-weight: 600;
+    font-size: 9.5px;
+}
+
+.seq-pos-pill.is-chain {
+    color: var(--color-warn);
+    background: rgba(245, 158, 11, 0.14);
+}
+
+.seq-pos-track {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+}
+
+.seq-pos-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--color-system), var(--color-info));
+    transition: width 0.06s linear;
+}
+
+/* Visual Song Chain / Arrangement Ribbon */
+.seq-chain-wrap {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--editor-btn-border);
+    background: var(--bar-bg);
+}
+
+.seq-chain-wrap.has-chain {
+    display: flex;
+}
+
+.seq-chain-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 9.5px;
+    color: var(--color-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+}
+
+.seq-chain-summary {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-system);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.seq-chain-strip {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 2px 0 3px;
+    scrollbar-width: thin;
+}
+
+.seq-chain-node {
+    position: relative;
+    overflow: hidden;
+    flex: 0 0 auto;
+    min-width: 72px;
+    max-width: 150px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    padding: 4px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--editor-btn-border);
+    background: var(--tray-bg);
+    color: var(--color-dim);
+    font-family: var(--main-font);
+    font-size: 9.5px;
+    text-align: left;
+    cursor: grab;
+    user-select: none;
+    transition: border-color 0.1s, transform 0.1s, background-color 0.1s;
+}
+
+.seq-chain-node:active {
+    cursor: grabbing;
+}
+
+.seq-chain-node:hover {
+    border-color: var(--color-system);
+    color: var(--input-text);
+}
+
+.seq-chain-node.is-past {
+    border-color: rgba(148, 163, 184, 0.25);
+    background: rgba(148, 163, 184, 0.09);
+    color: var(--color-dim);
+}
+
+.seq-chain-node.is-active {
+    border-color: var(--color-system);
+    color: var(--input-text);
+    box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.seq-chain-node.is-queued {
+    border-color: var(--color-warn);
+    color: var(--color-warn);
+}
+
+.seq-chain-node.is-drag-over {
+    border-color: var(--color-info);
+    box-shadow: -3px 0 0 var(--color-info);
+    transform: translateX(2px);
+}
+
+.seq-chain-node.is-dragging {
+    opacity: 0.45;
+}
+
+.seq-chain-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: var(--accent-soft);
+    pointer-events: none;
+    transition: width 0.07s linear;
+}
+
+.seq-chain-node-top,
+.seq-chain-node-bot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    min-width: 0;
+}
+
+.seq-chain-node-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--input-text);
+}
+
+.seq-chain-node-rep {
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: rgba(148, 163, 184, 0.16);
+    color: var(--color-dim);
+    flex-shrink: 0;
+}
+
+.seq-chain-node.is-active .seq-chain-node-rep {
+    background: var(--accent-border);
+    color: var(--color-system);
+}
+
+.seq-chain-node-bot {
+    font-size: 8.5px;
+    color: var(--color-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+.seq-chain-arrow {
+    align-self: center;
+    color: var(--color-dim);
+    font-size: 9px;
+    opacity: 0.55;
+    flex-shrink: 0;
+    user-select: none;
+}
+
+/* Full UI -> .sk Export Floating Panel */
+#seq-export-panel {
+    position: fixed;
+    left: 44px;
+    top: 66px;
+    width: 560px;
+    height: 440px;
+    min-width: 320px;
+    min-height: 260px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 80px);
+    resize: both;
+    overflow: hidden;
+    background: var(--tray-bg);
+    border: 1px solid var(--tray-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    z-index: 1225;
+    box-shadow: 0 16px 40px var(--bar-shadow);
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+}
+
+#seq-export-panel.seq-export-open {
+    display: flex;
+}
+
+#seq-export-textarea {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 160px;
+    box-sizing: border-box;
+    resize: none;
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 5px;
+    background: var(--input-bg);
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 11px;
+    line-height: 1.45;
+    padding: 8px;
+    outline: none;
+    white-space: pre;
+    overflow: auto;
+}
+
+.seq-export-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 10px;
+    color: var(--color-dim);
 }
 
 #seq-scenes-grid .seq-pad-dot {
@@ -3997,6 +4337,32 @@ body {
     background: rgba(245, 158, 11, 0.18);
 }
 
+.pat-solo-chip {
+    flex-shrink: 0;
+    min-width: 24px;
+    padding: 0 6px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: var(--main-font);
+    border-radius: 5px;
+    border: 1px solid var(--editor-btn-border);
+    background: var(--editor-btn-bg);
+    color: var(--color-dim);
+    cursor: pointer;
+    line-height: 1;
+}
+
+.pat-solo-chip:hover {
+    color: var(--color-info);
+    border-color: var(--color-info);
+}
+
+.pat-solo-chip.is-solo-active {
+    color: var(--color-info);
+    border-color: var(--color-info);
+    background: rgba(56, 189, 248, 0.22);
+}
+
 .seq-pat-wrap {
     display: flex;
     align-items: stretch;
@@ -4706,6 +5072,7 @@ body.stage-mode #racks-panel,
 body.stage-mode #seq-panel,
 body.stage-mode #step-editor-panel,
 body.stage-mode #scene-editor-panel,
+body.stage-mode #seq-export-panel,
 body.stage-mode #slider-bar,
 body.stage-mode #attached-files-tray {
     display: none !important;
@@ -4973,8 +5340,23 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                             <button type="button" id="seq-stop-btn" class="seq-transport-btn is-stop" title="Stop all patterns, release voices, and clear queues (Z0 O DQ)" aria-label="Stop">&#9632;</button>
                         </div>
                         <button id="seq-rec-btn" class="editor-btn step-rec-arm-pill" title="Open MIDI/QWERTY Step &amp; /SS Stream Recorder"><span class="rec-dot" aria-hidden="true"></span>Rec</button>
+                        <button id="seq-export-btn" class="editor-btn" title="Export all patterns, steps, scenes, and chains as .sk code">Export .sk</button>
                         <button id="seq-refresh-btn" class="editor-btn" title="Refresh scenes and patterns">SYNC</button>
                         <button id="seq-close-btn" class="editor-btn" title="Close live grid">&times;</button>
+                    </div>
+                </div>
+                <div id="seq-position-bar" class="seq-position-bar" aria-live="off">
+                    <div class="seq-pos-top">
+                        <span id="seq-beat-dot" class="seq-beat-dot" aria-hidden="true"></span>
+                        <span id="seq-pos-primary" class="seq-pos-primary">Stopped</span>
+                        <div class="seq-pos-metrics">
+                            <span id="seq-pos-bar-pill" class="seq-pos-pill">Bar --</span>
+                            <span id="seq-pos-loop-pill" class="seq-pos-pill">Loop --</span>
+                            <span id="seq-pos-next-pill" class="seq-pos-pill is-chain" style="display:none;"></span>
+                        </div>
+                    </div>
+                    <div class="seq-pos-track">
+                        <div id="seq-pos-fill" class="seq-pos-fill"></div>
                     </div>
                 </div>
                 <div class="seq-tabs">
@@ -4984,6 +5366,13 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 </div>
                 <div class="seq-body">
                     <div id="seq-scenes-section">
+                        <div id="seq-chain-wrap" class="seq-chain-wrap">
+                            <div class="seq-chain-hdr">
+                                <span>Song Chain (click=cue &middot; Shift=now &middot; drag=reorder)</span>
+                                <span id="seq-chain-summary" class="seq-chain-summary"></span>
+                            </div>
+                            <div id="seq-chain-strip" class="seq-chain-strip"></div>
+                        </div>
                         <div class="seq-section-label">
                             <span>Scenes (click = cue &middot; Shift = now)</span>
                             <button type="button" id="seq-new-scene-btn" class="editor-btn" title="Create or edit a scene">+ Scene</button>
@@ -5040,6 +5429,25 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 <div class="scene-ed-footer">
                     <span id="scene-ed-status">Edit lanes &amp; chain, then click Apply</span>
                     <span>Esc to close</span>
+                </div>
+            </div>
+
+            <div id="seq-export-panel" aria-label="Export Arrangement to Skode">
+                <div class="scene-ed-header">
+                    <span id="seq-export-heading">EXPORT PATTERNS &amp; SCENES (.SK)</span>
+                    <div class="scope-actions">
+                        <button type="button" id="seq-export-refresh-btn" class="editor-btn" title="Re-read all patterns and scenes from engine">Refresh</button>
+                        <button type="button" id="seq-export-close-btn" class="editor-btn" title="Close export dialog">&times;</button>
+                    </div>
+                </div>
+                <textarea id="seq-export-textarea" readonly spellcheck="false" placeholder="Reading live patterns and scenes from engine..."></textarea>
+                <div class="seq-export-footer">
+                    <span id="seq-export-status">Ready</span>
+                    <div class="scope-actions">
+                        <button type="button" id="seq-export-copy-btn" class="editor-btn" title="Copy generated .sk to clipboard">Copy</button>
+                        <button type="button" id="seq-export-dl-btn" class="editor-btn" title="Download generated .sk file">Download .sk</button>
+                        <button type="button" id="seq-export-editor-btn" class="editor-btn" title="Append generated .sk to the Code Editor">&rarr; Editor</button>
+                    </div>
                 </div>
             </div>
 
@@ -9941,7 +10349,7 @@ if (sliderDockBtn) sliderDockBtn.addEventListener('click', (e) => {
             }
             const panelIds = [
                 'racks-panel', 'seq-panel', 'step-editor-panel', 'scene-editor-panel',
-                'scope-panel', 'help-panel', 'log-panel', 'slider-bar',
+                'seq-export-panel', 'scope-panel', 'help-panel', 'log-panel', 'slider-bar',
                 'attached-files-tray', 'repl-pane'
             ];
             for (const id of panelIds) {
@@ -10098,6 +10506,7 @@ document.addEventListener('click', (e) => {
     if (e.target.closest('#seq-panel')) return;
     if (e.target.closest('#step-editor-panel')) return;
     if (e.target.closest('#scene-editor-panel')) return;
+    if (e.target.closest('#seq-export-panel')) return;
     if (e.target.closest('#help-panel')) return;
     if (e.target.closest('#log-panel')) return;
     if (e.target.closest('#scope-panel')) return;
@@ -13839,7 +14248,16 @@ function setScopeMode(mode) {
 const liveSeqState = {
     activeScene: -1,
     queuedScene: -1,
+    inferredScene: -1,
     step: -1,
+    clockPat: -1,
+    clockStep: -1,
+    lastClockStep: -1,
+    sceneLoopIdx: 0,
+    patSteps: new Map(),
+    soloSet: new Set(),
+    preSoloMutes: new Map(),
+    chainNodes: [],
     scenes: new Map(),
     patterns: new Map(),
     view: 'scenes',
@@ -13847,13 +14265,454 @@ const liveSeqState = {
     open: false
 };
 
+function getEffectiveActiveSceneId() {
+    if (liveSeqState.activeScene >= 0 && liveSeqState.scenes.has(liveSeqState.activeScene)) {
+        return liveSeqState.activeScene;
+    }
+    if (liveSeqState.inferredScene >= 0 && liveSeqState.scenes.has(liveSeqState.inferredScene)) {
+        return liveSeqState.inferredScene;
+    }
+    return -1;
+}
+
+function getActiveClockInfo() {
+    const scId = getEffectiveActiveSceneId();
+    const sc = scId >= 0 ? liveSeqState.scenes.get(scId) : null;
+    let clockPat = -1;
+    if (sc && Array.isArray(sc.patterns) && sc.patterns.length > 0) {
+        clockPat = sc.patterns[0];
+    } else if (liveSeqState.clockPat >= 0) {
+        const cp = liveSeqState.patterns.get(liveSeqState.clockPat);
+        if (cp && (cp.running === 1 || cp.running === 2)) clockPat = liveSeqState.clockPat;
+    }
+    if (clockPat < 0) {
+        for (const p of liveSeqState.patterns.values()) {
+            if (p.running === 1 || p.running === 2) { clockPat = p.id; break; }
+        }
+    }
+    const pat = clockPat >= 0 ? liveSeqState.patterns.get(clockPat) : null;
+    const len = pat && pat.steps > 0 ? (pat.steps | 0) : 16;
+    const step = (clockPat >= 0 && liveSeqState.patSteps.has(clockPat))
+        ? (liveSeqState.patSteps.get(clockPat) | 0)
+        : (liveSeqState.clockStep >= 0 ? liveSeqState.clockStep : -1);
+    const loopsTotal = (sc && typeof sc.loops === 'number' && sc.loops > 0) ? (sc.loops | 0) : 0;
+    const loopIdx = loopsTotal > 0 ? Math.min(liveSeqState.sceneLoopIdx, loopsTotal - 1) : liveSeqState.sceneLoopIdx;
+    return { scId, sc, clockPat, pat, len, step, loopsTotal, loopIdx };
+}
+
+function buildSceneChainOrder() {
+    const chainedIds = [];
+    const incoming = new Set();
+    for (const [id, sc] of liveSeqState.scenes.entries()) {
+        if (sc && typeof sc.loops === 'number' && sc.loops > 0) {
+            chainedIds.push(id);
+            if (typeof sc.nextScene === 'number' && sc.nextScene >= 0 && liveSeqState.scenes.has(sc.nextScene)) {
+                incoming.add(sc.nextScene);
+            }
+        }
+    }
+    if (chainedIds.length === 0) return [];
+    chainedIds.sort((a, b) => a - b);
+    // Prefer a root with no incoming edge (preferring Sc 0 if it is a root)
+    const roots = chainedIds.filter(id => !incoming.has(id));
+    const startId = roots.length > 0 ? roots[0] : chainedIds[0];
+
+    const visited = new Set();
+    const nodes = [];
+    let cur = startId;
+    let barCursor = 0;
+    while (cur >= 0 && !visited.has(cur) && liveSeqState.scenes.has(cur) && nodes.length < 64) {
+        visited.add(cur);
+        const sc = liveSeqState.scenes.get(cur);
+        const loops = (typeof sc.loops === 'number' && sc.loops > 0) ? (sc.loops | 0) : 0;
+        const nextSc = (typeof sc.nextScene === 'number') ? (sc.nextScene | 0) : -1;
+        const lane0 = (Array.isArray(sc.patterns) && sc.patterns.length > 0) ? sc.patterns[0] : -1;
+        const pat0 = lane0 >= 0 ? liveSeqState.patterns.get(lane0) : null;
+        const steps0 = (pat0 && pat0.steps > 0) ? (pat0.steps | 0) : 16;
+        const barsPerLoop = Math.max(0.25, steps0 / 16);
+        const effLoops = loops > 0 ? loops : 1;
+        const totalBars = barsPerLoop * effLoops;
+        nodes.push({
+            id: cur,
+            title: sc.title || `Scene ${cur}`,
+            loops,
+            nextScene: nextSc,
+            steps0,
+            barsPerLoop,
+            totalBars,
+            startBar: barCursor
+        });
+        barCursor += totalBars;
+        if (loops <= 0 || nextSc < 0) break;
+        cur = nextSc;
+    }
+    return nodes;
+}
+
+function reorderSceneChain(fromIdx, toIdx) {
+    const nodes = liveSeqState.chainNodes;
+    if (!Array.isArray(nodes) || nodes.length < 2) return;
+    if (fromIdx < 0 || fromIdx >= nodes.length || toIdx < 0 || toIdx >= nodes.length || fromIdx === toIdx) return;
+    const oldTailNext = nodes[nodes.length - 1].nextScene;
+    const oldHeadId = nodes[0].id;
+    const loopedBack = (oldTailNext === oldHeadId);
+
+    const moved = nodes.slice();
+    const [item] = moved.splice(fromIdx, 1);
+    moved.splice(toIdx, 0, item);
+
+    const cmds = [];
+    for (let i = 0; i < moved.length; i++) {
+        const cur = moved[i];
+        const loops = Math.max(1, cur.loops | 0);
+        let nextId;
+        if (i < moved.length - 1) {
+            nextId = moved[i + 1].id;
+        } else {
+            nextId = loopedBack ? moved[0].id : -1;
+        }
+        const sc = liveSeqState.scenes.get(cur.id);
+        if (sc) {
+            sc.loops = loops;
+            sc.nextScene = nextId;
+        }
+        cmds.push(`${cur.id} ${loops} ${nextId} scene/chain`);
+    }
+    if (cmds.length > 0 && ensureBooted()) {
+        sendSkredCommand(cmds.join('\n'));
+        _lastSeqSnapSig = '';
+        renderSeqPanel();
+        setTimeout(requestSeqSnapshot, 100);
+    }
+}
+
+let _seqChainDragIdx = -1;
+
+function renderSceneChainRibbon() {
+    const wrap = document.getElementById('seq-chain-wrap');
+    const strip = document.getElementById('seq-chain-strip');
+    const summaryEl = document.getElementById('seq-chain-summary');
+    if (!wrap || !strip) return;
+
+    const nodes = buildSceneChainOrder();
+    liveSeqState.chainNodes = nodes;
+    if (nodes.length < 2 && !(nodes.length === 1 && nodes[0].loops > 0)) {
+        wrap.classList.remove('has-chain');
+        return;
+    }
+    wrap.classList.add('has-chain');
+
+    const activeScId = getEffectiveActiveSceneId();
+    const activeIdx = nodes.findIndex(n => n.id === activeScId);
+    const totalSongBars = nodes.reduce((acc, n) => acc + n.totalBars, 0);
+    const fmtBars = (b) => Number.isInteger(b) ? String(b) : b.toFixed(1);
+
+    const key = nodes.map(n => `${n.id}:${n.title}:${n.loops}:${n.nextScene}:${n.steps0}`).join('|');
+    if (strip.dataset.chainKey !== key) {
+        strip.innerHTML = '';
+        strip.dataset.chainKey = key;
+        nodes.forEach((node, idx) => {
+            if (idx > 0) {
+                const arrow = document.createElement('span');
+                arrow.className = 'seq-chain-arrow';
+                arrow.textContent = '\u2192';
+                strip.appendChild(arrow);
+            }
+            const el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'seq-chain-node';
+            el.draggable = true;
+            el.dataset.chainIdx = String(idx);
+            el.dataset.sceneId = String(node.id);
+            const widthPx = Math.max(74, Math.min(148, Math.round(62 + Math.sqrt(node.totalBars) * 16)));
+            el.style.minWidth = `${widthPx}px`;
+            el.title = `Sc ${node.id}: ${node.title} (${fmtBars(node.totalBars)} bars, ${node.loops > 0 ? '\u00D7' + node.loops : '\u221E'})\nClick = cue \u00B7 Shift+click = jump now \u00B7 Dbl-click = edit \u00B7 Drag = reorder`;
+
+            const fill = document.createElement('span');
+            fill.className = 'seq-chain-fill';
+            const top = document.createElement('span');
+            top.className = 'seq-chain-node-top';
+            const title = document.createElement('span');
+            title.className = 'seq-chain-node-title';
+            title.textContent = `${node.id} ${node.title}`;
+            const rep = document.createElement('span');
+            rep.className = 'seq-chain-node-rep';
+            rep.textContent = node.loops > 0 ? `\u00D7${node.loops}` : '\u221E';
+            top.appendChild(title);
+            top.appendChild(rep);
+
+            const bot = document.createElement('span');
+            bot.className = 'seq-chain-node-bot';
+            const barsSpan = document.createElement('span');
+            barsSpan.textContent = `${fmtBars(node.totalBars)}b`;
+            const endTag = document.createElement('span');
+            endTag.textContent = (idx === nodes.length - 1)
+                ? (node.nextScene < 0 ? 'END' : (node.nextScene === nodes[0].id ? '\u21BA' : `\u2192${node.nextScene}`))
+                : `b${Math.floor(node.startBar) + 1}`;
+            bot.appendChild(barsSpan);
+            bot.appendChild(endTag);
+
+            el.appendChild(fill);
+            el.appendChild(top);
+            el.appendChild(bot);
+
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!ensureBooted()) return;
+                sendSkredCommand(e.shiftKey ? `scene/now ${node.id}` : `scene/cue ${node.id}`);
+                setTimeout(requestSeqSnapshot, 80);
+            });
+            el.addEventListener('dblclick', (e) => {
+                e.stopPropagation();
+                openSceneEditor(node.id);
+            });
+            el.addEventListener('dragstart', (e) => {
+                _seqChainDragIdx = idx;
+                el.classList.add('is-dragging');
+                if (e.dataTransfer) {
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', String(idx));
+                }
+            });
+            el.addEventListener('dragend', () => {
+                _seqChainDragIdx = -1;
+                strip.querySelectorAll('.seq-chain-node').forEach(n => {
+                    n.classList.remove('is-dragging', 'is-drag-over');
+                });
+            });
+            el.addEventListener('dragover', (e) => {
+                if (_seqChainDragIdx < 0 || _seqChainDragIdx === idx) return;
+                e.preventDefault();
+                if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+                el.classList.add('is-drag-over');
+            });
+            el.addEventListener('dragleave', () => {
+                el.classList.remove('is-drag-over');
+            });
+            el.addEventListener('drop', (e) => {
+                e.preventDefault();
+                el.classList.remove('is-drag-over');
+                const from = _seqChainDragIdx;
+                _seqChainDragIdx = -1;
+                if (from >= 0 && from !== idx) {
+                    reorderSceneChain(from, idx);
+                }
+            });
+            strip.appendChild(el);
+        });
+    }
+
+    // Update active/past/queued classes
+    strip.querySelectorAll('.seq-chain-node').forEach(el => {
+        const idx = Number(el.dataset.chainIdx);
+        const sid = Number(el.dataset.sceneId);
+        const isAct = (sid === activeScId);
+        const isPast = (activeIdx >= 0 && idx < activeIdx);
+        const isQueued = (!isAct && sid === liveSeqState.queuedScene);
+        el.classList.toggle('is-active', isAct);
+        el.classList.toggle('is-past', isPast);
+        el.classList.toggle('is-queued', isQueued);
+        const fill = el.querySelector('.seq-chain-fill');
+        if (fill && !isAct) {
+            fill.style.width = isPast ? '100%' : '0%';
+        }
+    });
+
+    if (summaryEl) {
+        summaryEl.textContent = `${nodes.length} scenes \u00B7 ${fmtBars(totalSongBars)} bars`;
+    }
+}
+
+function updateSeqPositionUi(pulseStep) {
+    const primaryEl = document.getElementById('seq-pos-primary');
+    const barPill = document.getElementById('seq-pos-bar-pill');
+    const loopPill = document.getElementById('seq-pos-loop-pill');
+    const nextPill = document.getElementById('seq-pos-next-pill');
+    const fillEl = document.getElementById('seq-pos-fill');
+    const dotEl = document.getElementById('seq-beat-dot');
+    const { anyRunning, anyPaused } = getSeqTransportState();
+    const clk = getActiveClockInfo();
+
+    // Beat pulse LED
+    if (dotEl && typeof pulseStep === 'number' && pulseStep >= 0 && anyRunning && !anyPaused) {
+        if (pulseStep % 16 === 0) {
+            dotEl.classList.remove('is-beat');
+            dotEl.classList.add('is-downbeat');
+            clearTimeout(dotEl._bt);
+            dotEl._bt = setTimeout(() => dotEl.classList.remove('is-downbeat'), 130);
+        } else if (pulseStep % 4 === 0) {
+            dotEl.classList.remove('is-downbeat');
+            dotEl.classList.add('is-beat');
+            clearTimeout(dotEl._bt);
+            dotEl._bt = setTimeout(() => dotEl.classList.remove('is-beat'), 100);
+        }
+    }
+
+    let pct = 0;
+    const hasStep = clk.step >= 0 && clk.len > 0;
+    const totalBarsInLoop = Math.max(1, Math.ceil(clk.len / 16));
+    const curBarInLoop = hasStep ? Math.min(totalBarsInLoop, Math.floor(clk.step / 16) + 1) : 1;
+    const curBeat = hasStep ? (Math.floor((clk.step % 16) / 4) + 1) : 1;
+
+    if (anyRunning || anyPaused) {
+        if (hasStep) {
+            if (clk.loopsTotal > 0) {
+                pct = Math.max(0, Math.min(100, ((clk.loopIdx * clk.len + (clk.step + 1)) / (clk.loopsTotal * clk.len)) * 100));
+            } else {
+                pct = Math.max(0, Math.min(100, ((clk.step + 1) / clk.len) * 100));
+            }
+        }
+        if (primaryEl) {
+            const prefix = anyPaused ? 'PAUSED \u00B7 ' : '';
+            if (clk.sc) {
+                primaryEl.textContent = `${prefix}Sc ${clk.scId} \u00B7 ${clk.sc.title || 'Scene ' + clk.scId}`;
+            } else if (clk.clockPat >= 0) {
+                const pTitle = clk.pat && clk.pat.title ? ` \u00B7 ${clk.pat.title}` : '';
+                primaryEl.textContent = `${prefix}y${clk.clockPat}${pTitle}`;
+            } else {
+                primaryEl.textContent = anyPaused ? 'Paused' : 'Playing';
+            }
+        }
+        if (barPill) {
+            barPill.textContent = hasStep
+                ? `Bar ${curBarInLoop}/${totalBarsInLoop} \u00B7 B${curBeat}`
+                : `Bar 1/${totalBarsInLoop}`;
+        }
+        if (loopPill) {
+            if (clk.sc) {
+                loopPill.textContent = clk.loopsTotal > 0
+                    ? `Loop ${clk.loopIdx + 1}/${clk.loopsTotal}`
+                    : `Loop ${clk.loopIdx + 1}/\u221E`;
+            } else {
+                loopPill.textContent = hasStep
+                    ? `St ${String(clk.step + 1).padStart(2, '0')}/${clk.len}`
+                    : 'Loop --';
+            }
+        }
+        if (nextPill) {
+            if (liveSeqState.queuedScene >= 0) {
+                nextPill.style.display = '';
+                nextPill.textContent = `CUE Sc ${liveSeqState.queuedScene}`;
+            } else if (clk.sc && clk.loopsTotal > 0) {
+                nextPill.style.display = '';
+                nextPill.textContent = (typeof clk.sc.nextScene === 'number' && clk.sc.nextScene >= 0)
+                    ? `\u2192 Sc ${clk.sc.nextScene}`
+                    : '\u2192 STOP';
+            } else {
+                nextPill.style.display = 'none';
+            }
+        }
+    } else {
+        if (primaryEl) primaryEl.textContent = 'Stopped';
+        if (barPill) barPill.textContent = 'Bar --';
+        if (loopPill) loopPill.textContent = 'Loop --';
+        if (nextPill) nextPill.style.display = 'none';
+        if (dotEl) dotEl.classList.remove('is-beat', 'is-downbeat');
+    }
+
+    if (fillEl) fillEl.style.width = `${pct.toFixed(1)}%`;
+
+    // Update active Scene card's bottom progress bar directly (no full re-render)
+    const sGrid = document.getElementById('seq-scenes-grid');
+    if (sGrid) {
+        sGrid.querySelectorAll('.seq-pad-progress-fill').forEach(f => {
+            const btn = f.closest('button[data-scene-id]');
+            const sid = btn ? Number(btn.dataset.sceneId) : -1;
+            f.style.width = (sid >= 0 && sid === clk.scId && (anyRunning || anyPaused))
+                ? `${pct.toFixed(1)}%`
+                : '0%';
+        });
+    }
+
+    // Update active Song Chain ribbon node fill & song-level bar counter
+    const nodes = liveSeqState.chainNodes;
+    if (Array.isArray(nodes) && nodes.length > 0) {
+        const totalSongBars = nodes.reduce((acc, n) => acc + n.totalBars, 0);
+        const activeNode = nodes.find(n => n.id === clk.scId);
+        const strip = document.getElementById('seq-chain-strip');
+        if (strip && activeNode) {
+            const nodeEl = strip.querySelector(`.seq-chain-node[data-scene-id="${clk.scId}"]`);
+            if (nodeEl) {
+                const nf = nodeEl.querySelector('.seq-chain-fill');
+                if (nf) nf.style.width = `${pct.toFixed(1)}%`;
+            }
+        }
+        const summaryEl = document.getElementById('seq-chain-summary');
+        if (summaryEl && totalSongBars > 0) {
+            const fmtB = (b) => Number.isInteger(b) ? String(b) : b.toFixed(1);
+            if (activeNode && (anyRunning || anyPaused)) {
+                const elapsedInScene = (pct / 100) * activeNode.totalBars;
+                const songBar = Math.min(totalSongBars, Math.floor(activeNode.startBar + elapsedInScene) + 1);
+                const songPct = Math.min(100, Math.round(((activeNode.startBar + elapsedInScene) / totalSongBars) * 100));
+                summaryEl.textContent = `Bar ${songBar}/${fmtB(totalSongBars)} \u00B7 ${songPct}%`;
+            } else {
+                summaryEl.textContent = `${nodes.length} scenes \u00B7 ${fmtB(totalSongBars)} bars`;
+            }
+        }
+    }
+}
+
+function togglePatternSolo(id) {
+    const patIds = Array.from(liveSeqState.patterns.keys());
+    if (patIds.length === 0) return;
+    const cmds = [];
+    if (liveSeqState.soloSet.has(id)) {
+        liveSeqState.soloSet.delete(id);
+        if (liveSeqState.soloSet.size === 0) {
+            // Restore pre-solo mute states
+            for (const pid of patIds) {
+                const pat = liveSeqState.patterns.get(pid);
+                if (!pat) continue;
+                const prev = liveSeqState.preSoloMutes.has(pid) ? liveSeqState.preSoloMutes.get(pid) : 0;
+                if ((pat.muted ? 1 : 0) !== prev) {
+                    pat.muted = prev;
+                    cmds.push(`y${pid} ym${prev}`);
+                }
+            }
+            liveSeqState.preSoloMutes.clear();
+        } else {
+            const pat = liveSeqState.patterns.get(id);
+            if (pat) {
+                pat.muted = 1;
+                cmds.push(`y${id} ym1`);
+            }
+        }
+    } else {
+        if (liveSeqState.soloSet.size === 0) {
+            liveSeqState.preSoloMutes.clear();
+            for (const pid of patIds) {
+                const pat = liveSeqState.patterns.get(pid);
+                if (pat) liveSeqState.preSoloMutes.set(pid, pat.muted ? 1 : 0);
+            }
+        }
+        liveSeqState.soloSet.add(id);
+        for (const pid of patIds) {
+            const pat = liveSeqState.patterns.get(pid);
+            if (!pat) continue;
+            const targetMute = liveSeqState.soloSet.has(pid) ? 0 : 1;
+            if ((pat.muted ? 1 : 0) !== targetMute) {
+                pat.muted = targetMute;
+                cmds.push(`y${pid} ym${targetMute}`);
+            }
+        }
+    }
+    renderSeqPanel();
+    if (cmds.length > 0 && ensureBooted()) {
+        sendSkredCommand(cmds.join(' '));
+        setTimeout(requestSeqSnapshot, 80);
+    }
+}
+
 function updateSeqCenterBadge() {
     if (typeof centerSpan === "undefined" || !centerSpan) return;
-    if (liveSeqState.activeScene >= 0) {
-        const sc = liveSeqState.scenes.get(liveSeqState.activeScene);
-        const name = sc && sc.title ? ` (${sc.title})` : "";
-        const st = liveSeqState.step >= 0 ? ` · ${String(liveSeqState.step).padStart(2, '0')}` : "";
-        centerSpan.innerText = `Scene ${liveSeqState.activeScene}${name}${st}`;
+    const clk = getActiveClockInfo();
+    if (clk.sc) {
+        const name = clk.sc.title ? ` (${clk.sc.title})` : "";
+        const loopTag = clk.loopsTotal > 0 ? ` \u00B7 L${clk.loopIdx + 1}/${clk.loopsTotal}` : "";
+        const barTag = (clk.step >= 0 && clk.len > 0)
+            ? ` \u00B7 B${Math.floor(clk.step / 16) + 1}/${Math.max(1, Math.ceil(clk.len / 16))}`
+            : (liveSeqState.step >= 0 ? ` \u00B7 ${String(liveSeqState.step).padStart(2, '0')}` : "");
+        centerSpan.innerText = `Sc ${clk.scId}${name}${loopTag}${barTag}`;
     } else if (liveSeqState.step >= 0) {
         centerSpan.innerText = `Step ${String(liveSeqState.step).padStart(2, '0')}`;
     }
@@ -13934,7 +14793,7 @@ function formatPatternStepsMeta(pat) {
 }
 
 function updatePadButton(btn, opts) {
-    const { idText, labelText, metaText, hasContent, cls, badgeText, muted, titleText } = opts;
+    const { idText, labelText, metaText, hasContent, cls, badgeText, muted, titleText, isScene } = opts;
     btn.className = 'seq-pad'
         + (cls ? ' ' + cls : '')
         + (muted ? ' is-muted' : '')
@@ -13962,6 +14821,14 @@ function updatePadButton(btn, opts) {
         btn.appendChild(lbl);
         btn.appendChild(meta);
         btn.appendChild(badge);
+        if (isScene) {
+            const prog = document.createElement('span');
+            prog.className = 'seq-pad-progress';
+            const fill = document.createElement('span');
+            fill.className = 'seq-pad-progress-fill';
+            prog.appendChild(fill);
+            btn.appendChild(prog);
+        }
     }
     dot.className = 'seq-pad-dot' + (hasContent ? ' filled' : '');
     idEl.textContent = idText;
@@ -14041,6 +14908,7 @@ function renderSeqPanel() {
                 }
             }
         }
+        liveSeqState.inferredScene = inferredScene;
         for (const id of sceneIds) {
             const sc = liveSeqState.scenes.get(id);
             const btn = sGrid.querySelector(`button[data-scene-id="${id}"]`);
@@ -14076,10 +14944,12 @@ function renderSeqPanel() {
                 cls,
                 badgeText: badge,
                 muted: false,
+                isScene: true,
                 titleText: `Scene ${id}${sc.title ? ': ' + sc.title : ''}${tipPats}${tipChain} [${badge}] (Click = cue, Shift+click = now, Right-click = edit)`
             });
         }
     }
+    renderSceneChainRibbon();
 
     const patIds = Array.from(liveSeqState.patterns.keys()).sort((a, b) => a - b);
     if (patIds.length === 0) {
@@ -14141,10 +15011,23 @@ function renderSeqPanel() {
                     const pat = liveSeqState.patterns.get(id);
                     if (!pat) return;
                     const nextMuted = pat.muted ? 0 : 1;
+                    if (nextMuted === 1 && liveSeqState.soloSet.has(id)) {
+                        liveSeqState.soloSet.delete(id);
+                    }
                     pat.muted = nextMuted;
                     renderSeqPanel();
                     sendSkredCommand(`y${id} ym${nextMuted}`);
                     setTimeout(requestSeqSnapshot, 80);
+                });
+                const soloBtn = document.createElement('button');
+                soloBtn.type = 'button';
+                soloBtn.className = 'pat-solo-chip';
+                soloBtn.dataset.patSoloId = String(id);
+                soloBtn.textContent = 'S';
+                soloBtn.title = `Solo pattern y${id} (mute all others; click again to restore)`;
+                soloBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    togglePatternSolo(id);
                 });
                 const editBtn = document.createElement('button');
                 editBtn.type = 'button';
@@ -14159,6 +15042,7 @@ function renderSeqPanel() {
                 });
                 wrap.appendChild(btn);
                 wrap.appendChild(muteBtn);
+                wrap.appendChild(soloBtn);
                 wrap.appendChild(editBtn);
                 pGrid.appendChild(wrap);
             }
@@ -14173,6 +15057,14 @@ function renderSeqPanel() {
                 muteBtn.title = pat.muted
                     ? `Unmute pattern y${id} (ym0)`
                     : `Mute pattern y${id} silently (ym1)`;
+            }
+            const soloBtn = pGrid.querySelector(`button[data-pat-solo-id="${id}"]`);
+            if (soloBtn) {
+                const isSolo = liveSeqState.soloSet.has(id);
+                soloBtn.classList.toggle('is-solo-active', isSolo);
+                soloBtn.title = isSolo
+                    ? `Unsolo pattern y${id} (restore mix)`
+                    : `Solo pattern y${id} (click multiple S chips to solo a group)`;
             }
             const ui = getPatternUiState(pat);
             const meta = formatPatternStepsMeta(pat);
@@ -14192,6 +15084,7 @@ function renderSeqPanel() {
             });
         }
     }
+    updateSeqPositionUi();
 }
 
 let _seqSnapshotTimer = null;
@@ -14401,8 +15294,14 @@ function handleSeqSnapshot(snap) {
     if (sig === _lastSeqSnapSig) return;
     _lastSeqSnapSig = sig;
 
+    const prevActiveScene = liveSeqState.activeScene;
     liveSeqState.activeScene = snap.activeScene;
     liveSeqState.queuedScene = snap.queuedScene;
+    if (snap.activeScene !== prevActiveScene) {
+        liveSeqState.sceneLoopIdx = 0;
+        liveSeqState.lastClockStep = -1;
+        liveSeqState.clockStep = -1;
+    }
     liveSeqState.scenes.clear();
     for (const sc of (snap.scenes || [])) liveSeqState.scenes.set(sc.id, sc);
     liveSeqState.patterns.clear();
@@ -14416,6 +15315,17 @@ function handleSeqSnapshot(snap) {
             muted: pat.muted ? 1 : 0,
             title: pat.title || ''
         });
+    }
+    // Prune stale solo IDs if patterns were cleared/reloaded
+    for (const sid of Array.from(liveSeqState.soloSet)) {
+        if (!liveSeqState.patterns.has(sid)) liveSeqState.soloSet.delete(sid);
+    }
+    const { anyRunning: snapRun, anyPaused: snapPause } = getSeqTransportState();
+    if (!snapRun && !snapPause) {
+        liveSeqState.sceneLoopIdx = 0;
+        liveSeqState.lastClockStep = -1;
+        liveSeqState.clockStep = -1;
+        liveSeqState.patSteps.clear();
     }
     if (Array.isArray(snap.racks)) {
         liveRacksState.racks = snap.racks;
@@ -14461,6 +15371,11 @@ function handleControlEvents(events) {
             }
         }
         if (evType === 17) { // SCENE_CHANGE
+            if (liveSeqState.activeScene !== evPat) {
+                liveSeqState.sceneLoopIdx = 0;
+                liveSeqState.lastClockStep = -1;
+                liveSeqState.clockStep = -1;
+            }
             liveSeqState.activeScene = evPat;
             liveSeqState.queuedScene = -1;
             seqDirty = true;
@@ -14498,6 +15413,22 @@ function handleControlEvents(events) {
             if (pat) { pat.muted = evStep ? 1 : 0; seqDirty = true; }
         } else if (evType === 9) { // PATTERN_STEP
             liveSeqState.step = evStep;
+            liveSeqState.patSteps.set(evPat, evStep);
+            const clkInfo = getActiveClockInfo();
+            if (clkInfo.clockPat === evPat) {
+                if (liveSeqState.clockPat !== evPat) {
+                    liveSeqState.clockPat = evPat;
+                    liveSeqState.lastClockStep = evStep;
+                } else if (liveSeqState.lastClockStep >= 0 && evStep < liveSeqState.lastClockStep) {
+                    liveSeqState.sceneLoopIdx++;
+                    if (clkInfo.loopsTotal > 0 && liveSeqState.sceneLoopIdx >= clkInfo.loopsTotal) {
+                        liveSeqState.sceneLoopIdx = clkInfo.loopsTotal - 1;
+                    }
+                }
+                liveSeqState.lastClockStep = evStep;
+                liveSeqState.clockStep = evStep;
+                if (liveSeqState.open) updateSeqPositionUi(evStep);
+            }
             stepOnly = true;
             if (typeof updateStepEditorPlayhead === 'function') {
                 updateStepEditorPlayhead(evPat, evStep);
@@ -14656,6 +15587,7 @@ function pollMainThreadControlEvents() {
     const pauseBtn = document.getElementById('seq-pause-btn');
     const stopBtn = document.getElementById('seq-stop-btn');
     const seqRecBtn = document.getElementById('seq-rec-btn');
+    const seqExportBtn = document.getElementById('seq-export-btn');
     const newSceneBtn = document.getElementById('seq-new-scene-btn');
     const newPatternBtn = document.getElementById('seq-new-pattern-btn');
 
@@ -14665,6 +15597,10 @@ function pollMainThreadControlEvents() {
     if (seqRecBtn) seqRecBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (typeof openStepRecorder === 'function') openStepRecorder();
+    });
+    if (seqExportBtn) seqExportBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof openSeqExportPanel === 'function') openSeqExportPanel();
     });
     if (newSceneBtn) newSceneBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -14706,12 +15642,14 @@ function pollMainThreadControlEvents() {
             const target = (liveSeqState.activeScene >= 0 && liveSeqState.scenes.has(liveSeqState.activeScene))
                 ? liveSeqState.activeScene
                 : ids[0];
-            sendSkredCommand(`Z! scene/now ${target}`);
+            sendSkredCommand(`yc1 Z! scene/now ${target}`);
         } else if (liveSeqState.patterns.size > 0) {
-            sendSkredCommand('Z0 Z! Z1');
+            sendSkredCommand('yc1 Z0 Z! Z1');
         } else {
-            sendSkredCommand('Z1');
+            sendSkredCommand('yc1 Z1');
         }
+        liveSeqState.sceneLoopIdx = 0;
+        liveSeqState.lastClockStep = -1;
         setTimeout(requestSeqSnapshot, 80);
     });
     if (pauseBtn) pauseBtn.addEventListener('click', (e) => {
@@ -14728,7 +15666,12 @@ function pollMainThreadControlEvents() {
     if (stopBtn) stopBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (!ensureBooted()) return;
+        liveSeqState.sceneLoopIdx = 0;
+        liveSeqState.lastClockStep = -1;
+        liveSeqState.clockStep = -1;
+        liveSeqState.patSteps.clear();
         sendSkredCommand('Z0 O DQ');
+        updateSeqPositionUi();
         setTimeout(requestSeqSnapshot, 80);
     });
 
@@ -15722,8 +16665,46 @@ function renderStepEditorGrid() {
     selectStepInEditor(stepEditorState.selectedStep);
 }
 
+const _patternStepWaiters = new Map();
+
+function fetchPatternStepsAsync(ctrId, pattern, timeoutMs = 2000) {
+    return new Promise((resolve) => {
+        const key = `${ctrId | 0}:${pattern | 0}`;
+        let list = _patternStepWaiters.get(key);
+        if (!list) {
+            list = [];
+            _patternStepWaiters.set(key, list);
+        }
+        const timer = setTimeout(() => {
+            const arr = _patternStepWaiters.get(key);
+            if (arr) {
+                const idx = arr.indexOf(entry);
+                if (idx >= 0) arr.splice(idx, 1);
+                if (arr.length === 0) _patternStepWaiters.delete(key);
+            }
+            resolve(null);
+        }, timeoutMs);
+        const entry = {
+            resolve: (data) => {
+                clearTimeout(timer);
+                resolve(data);
+            }
+        };
+        list.push(entry);
+        requestPatternSteps(ctrId, pattern);
+    });
+}
+
 function handlePatternStepsMsg(data) {
     if (!data) return;
+    const wKey = `${data.ctrId | 0}:${data.pattern | 0}`;
+    const waiters = _patternStepWaiters.get(wKey);
+    if (waiters && waiters.length > 0) {
+        _patternStepWaiters.delete(wKey);
+        for (const w of waiters) {
+            try { w.resolve(data); } catch (_) {}
+        }
+    }
     if (data.ctrId !== stepEditorState.ctrId || data.pattern !== stepEditorState.pattern) return;
     stepEditorState.steps = Array.isArray(data.steps) ? data.steps.slice() : [];
     if (typeof data.physId === 'number' && data.physId >= 0) stepEditorState.physId = data.physId;
@@ -17130,9 +18111,211 @@ function openSceneEditor(sceneId) {
     }
 })();
 
+// --- Full UI -> .sk Export (Patterns, Steps, Scenes, and Chains) ---
+function formatExportStepsForPattern(steps) {
+    if (!Array.isArray(steps) || steps.length === 0) return [];
+    // Group identical non-empty step texts into compact x0,4,8,12 lines while preserving first-seen order
+    const order = [];
+    const byText = new Map();
+    for (let i = 0; i < steps.length; i++) {
+        const raw = (typeof steps[i] === 'string') ? steps[i].trim() : '';
+        if (!raw) continue;
+        if (!byText.has(raw)) {
+            byText.set(raw, []);
+            order.push(raw);
+        }
+        byText.get(raw).push(i);
+    }
+    const out = [];
+    for (const txt of order) {
+        const idxs = byText.get(txt);
+        const safe = txt.replace(/[\r\n]+/g, ' ');
+        for (let k = 0; k < idxs.length; k += 16) {
+            const slice = idxs.slice(k, k + 16);
+            out.push(`[${safe}] x${slice.join(',')}`);
+        }
+    }
+    return out;
+}
+
+async function buildFullArrangementSkode() {
+    const patIds = Array.from(liveSeqState.patterns.keys()).sort((a, b) => a - b);
+    const sceneIds = Array.from(liveSeqState.scenes.keys()).sort((a, b) => a - b);
+    const lines = [];
+    const stamp = new Date().toISOString().replace('T', ' ').slice(0, 19);
+    lines.push(`# skred-web Arrangement Export (${stamp} UTC)`);
+    lines.push(`# Patterns: ${patIds.length} | Scenes: ${sceneIds.length}`);
+    lines.push('');
+
+    if (patIds.length > 0) {
+        lines.push('# --- PATTERNS ---');
+        const stepResults = await Promise.all(patIds.map(pid => fetchPatternStepsAsync(-1, pid, 2000)));
+        for (let i = 0; i < patIds.length; i++) {
+            const pid = patIds[i];
+            const meta = liveSeqState.patterns.get(pid);
+            const res = stepResults[i];
+            const steps = (res && Array.isArray(res.steps)) ? res.steps : [];
+            const len = steps.length > 0 ? steps.length : (meta && meta.steps > 0 ? meta.steps : 16);
+            const title = ((res && res.title) || (meta && meta.title) || '').replace(/[\[\]\r\n]/g, '').trim();
+            lines.push(`y${pid} yl ${len}`);
+            if (title) lines.push(`[${title}] yt`);
+            const stepLines = formatExportStepsForPattern(steps);
+            for (const sl of stepLines) lines.push(sl);
+            if (meta && meta.muted) lines.push(`y${pid} ym1`);
+            lines.push('');
+        }
+    }
+
+    if (sceneIds.length > 0) {
+        lines.push('# --- SCENES & CHAINS ---');
+        for (const sid of sceneIds) {
+            const sc = liveSeqState.scenes.get(sid);
+            if (!sc) continue;
+            const pats = Array.isArray(sc.patterns) ? sc.patterns.filter(p => p >= 0) : [];
+            const title = (sc.title || '').replace(/[\[\]\r\n]/g, '').trim();
+            const loops = (typeof sc.loops === 'number' && sc.loops > 0) ? (sc.loops | 0) : 0;
+            const nextSc = (typeof sc.nextScene === 'number') ? (sc.nextScene | 0) : -1;
+            lines.push(`( ${pats.join(' ')} ) scene/def ${sid}`);
+            if (title) lines.push(`[${title}] scene/text ${sid}`);
+            if (loops > 0) lines.push(`${sid} ${loops} ${nextSc} scene/chain`);
+            lines.push('');
+        }
+    }
+
+    if (patIds.length === 0 && sceneIds.length === 0) {
+        lines.push('# No patterns or scenes are currently defined in the engine.');
+    }
+    return {
+        code: lines.join('\n').trimEnd() + '\n',
+        patCount: patIds.length,
+        sceneCount: sceneIds.length
+    };
+}
+
+async function refreshSeqExportPanel() {
+    const ta = document.getElementById('seq-export-textarea');
+    const st = document.getElementById('seq-export-status');
+    if (!ta) return;
+    if (st) st.textContent = 'Reading patterns & scenes from engine...';
+    ta.value = '# Exporting live patterns & scenes...';
+    if (!ensureBooted()) {
+        if (st) st.textContent = 'Engine not started yet';
+        ta.value = '# Start audio or load a patch first.';
+        return;
+    }
+    try {
+        const res = await buildFullArrangementSkode();
+        ta.value = res.code;
+        if (st) st.textContent = `Exported ${res.patCount} pattern${res.patCount === 1 ? '' : 's'}, ${res.sceneCount} scene${res.sceneCount === 1 ? '' : 's'} (${res.code.split('\n').length} lines)`;
+    } catch (err) {
+        if (st) st.textContent = 'Export failed: ' + (err && err.message ? err.message : String(err));
+    }
+}
+
+function openSeqExportPanel() {
+    const panel = document.getElementById('seq-export-panel');
+    if (!panel) return;
+    panel.classList.add('seq-export-open');
+    if (typeof bringPanelToFront === 'function') bringPanelToFront(panel);
+    refreshSeqExportPanel();
+}
+
+(function initSeqExportPanel() {
+    const panel = document.getElementById('seq-export-panel');
+    const hdr = panel ? panel.querySelector('.scene-ed-header') : null;
+    const ta = document.getElementById('seq-export-textarea');
+    const st = document.getElementById('seq-export-status');
+    const closeBtn = document.getElementById('seq-export-close-btn');
+    const refreshBtn = document.getElementById('seq-export-refresh-btn');
+    const copyBtn = document.getElementById('seq-export-copy-btn');
+    const dlBtn = document.getElementById('seq-export-dl-btn');
+    const editorBtn = document.getElementById('seq-export-editor-btn');
+
+    if (closeBtn) closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (panel) panel.classList.remove('seq-export-open');
+    });
+    if (refreshBtn) refreshBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        refreshSeqExportPanel();
+    });
+    if (copyBtn) copyBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!ta || !ta.value) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ta.value).then(() => {
+                if (st) st.textContent = 'Copied .sk arrangement to clipboard';
+            }).catch(() => {
+                ta.select();
+                document.execCommand('copy');
+                if (st) st.textContent = 'Copied .sk arrangement';
+            });
+        } else {
+            ta.select();
+            document.execCommand('copy');
+            if (st) st.textContent = 'Copied .sk arrangement';
+        }
+    });
+    if (dlBtn) dlBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!ta || !ta.value) return;
+        const blob = new Blob([ta.value], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'skred-arrangement.sk';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        if (st) st.textContent = 'Downloaded skred-arrangement.sk';
+    });
+    if (editorBtn) editorBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!ta || !ta.value) return;
+        const edTa = document.getElementById('editor-textarea');
+        const edPane = document.getElementById('editor-pane');
+        const edBtn = document.getElementById('editor-toggle');
+        if (edTa) {
+            const cur = edTa.value.trimEnd();
+            edTa.value = cur ? (cur + '\n\n' + ta.value) : ta.value;
+            edTa.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        if (edPane && edPane.classList.contains('editor-hidden')) {
+            if (edBtn) edBtn.click();
+            else edPane.classList.remove('editor-hidden');
+        }
+        if (st) st.textContent = 'Inserted into Code Editor';
+    });
+    if (panel) panel.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            panel.classList.remove('seq-export-open');
+        }
+    });
+    if (panel && hdr) {
+        let dragging = false, sx = 0, sy = 0, sl = 0, stY = 0;
+        hdr.addEventListener('pointerdown', (e) => {
+            if (e.target && e.target.closest('button')) return;
+            const r = panel.getBoundingClientRect();
+            dragging = true; sx = e.clientX; sy = e.clientY; sl = r.left; stY = r.top;
+            panel.style.left = sl + 'px'; panel.style.top = stY + 'px'; panel.style.right = 'auto';
+            hdr.setPointerCapture(e.pointerId);
+        });
+        hdr.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            panel.style.left = Math.min(Math.max(0, window.innerWidth - panel.offsetWidth), Math.max(0, sl + e.clientX - sx)) + 'px';
+            panel.style.top = Math.min(Math.max(0, window.innerHeight - panel.offsetHeight), Math.max(0, stY + e.clientY - sy)) + 'px';
+        });
+        const end = (e) => { if (!dragging) return; dragging = false; try { hdr.releasePointerCapture(e.pointerId); } catch (_) {} };
+        hdr.addEventListener('pointerup', end);
+        hdr.addEventListener('pointercancel', end);
+    }
+})();
+
 // --- Global Click-to-Front Z-Order Manager for All Floating Panels ---
 let topPanelZ = 1230;
-const FLOATING_PANEL_SELECTOR = '#racks-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #scope-panel, #help-panel, #log-panel, #slider-bar.slider-floating, #attached-files-tray.tray-floating, #editor-pane.editor-floating, #repl-pane.repl-floating, #ai-copilot-drawer';
+const FLOATING_PANEL_SELECTOR = '#racks-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #seq-export-panel, #scope-panel, #help-panel, #log-panel, #slider-bar.slider-floating, #attached-files-tray.tray-floating, #editor-pane.editor-floating, #repl-pane.repl-floating, #ai-copilot-drawer';
 
 function bringPanelToFront(el) {
     if (!el || !el.style) return;
@@ -17207,7 +18390,7 @@ function closeMobileSiblingSheets(keepId) {
 
 // Also bring any floating panel to front whenever it opens via class/style toggle
 (function initPanelOpenBringToFront() {
-    const ids = ['racks-panel', 'seq-panel', 'step-editor-panel', 'scene-editor-panel', 'scope-panel', 'help-panel', 'log-panel', 'slider-bar', 'attached-files-tray', 'editor-pane', 'repl-pane'];
+    const ids = ['racks-panel', 'seq-panel', 'step-editor-panel', 'scene-editor-panel', 'seq-export-panel', 'scope-panel', 'help-panel', 'log-panel', 'slider-bar', 'attached-files-tray', 'editor-pane', 'repl-pane'];
     const obs = new MutationObserver((muts) => {
         for (const m of muts) {
             const el = m.target;
@@ -17217,6 +18400,7 @@ function closeMobileSiblingSheets(keepId) {
                 el.classList.contains('seq-open') ||
                 el.classList.contains('step-ed-open') ||
                 el.classList.contains('scene-ed-open') ||
+                el.classList.contains('seq-export-open') ||
                 el.classList.contains('scope-open') ||
                 el.classList.contains('help-open') ||
                 el.classList.contains('log-open') ||
