@@ -4979,6 +4979,112 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
+/* --- Controls: Automation Lanes Tab --- */
+.ctrl-auto-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 11px;
+}
+.ctrl-auto-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.ctrl-auto-lbl {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--color-dim);
+}
+.ctrl-auto-select,
+.ctrl-auto-num {
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 4px;
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 10.5px;
+    padding: 2px 5px;
+    outline: none;
+}
+.ctrl-auto-num { width: 52px; text-align: right; }
+.ctrl-auto-svg-box {
+    background: var(--scope-canvas-bg);
+    border: 1px solid var(--scope-canvas-border);
+    border-radius: 5px;
+    padding: 4px 6px;
+    position: relative;
+}
+.ctrl-auto-svg-box svg {
+    width: 100%;
+    height: 62px;
+    display: block;
+}
+.ctrl-auto-svg-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    color: var(--color-dim);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+}
+.ctrl-auto-dsl {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 5px;
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 10.5px;
+    padding: 5px 7px;
+    resize: vertical;
+    min-height: 44px;
+    outline: none;
+}
+.ctrl-auto-dsl:focus { border-color: var(--color-system); }
+.ctrl-auto-params {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 5px 7px;
+    border-radius: 5px;
+    background: var(--bar-bg);
+    border: 1px solid var(--editor-btn-border);
+}
+.ctrl-auto-param-row {
+    display: grid;
+    grid-template-columns: 74px 1fr 54px;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+}
+.ctrl-auto-param-row input[type="range"] { width: 100%; accent-color: var(--color-system); }
+.ctrl-auto-lanes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.ctrl-auto-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--editor-btn-border);
+    background: var(--editor-btn-bg);
+    color: var(--editor-btn-text);
+    font-family: var(--main-font);
+    font-size: 10px;
+    cursor: pointer;
+}
+.ctrl-auto-chip.is-running {
+    border-color: var(--color-system);
+    color: var(--color-system);
+    background: var(--accent-soft);
+}
+
 .wave-cue-chip:hover {
     border-color: var(--color-info);
     color: var(--color-info);
@@ -5602,6 +5708,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         <button type="button" class="ctrl-tab-btn" data-ctrl-tab="keys" role="tab" aria-selected="false" title="Keys (Shift+click to combine)">Keys</button>
                         <button type="button" class="ctrl-tab-btn" data-ctrl-tab="fx" role="tab" aria-selected="false" title="FX &amp; Delays (Shift+click to combine)">FX</button>
                         <button type="button" class="ctrl-tab-btn" data-ctrl-tab="xy" role="tab" aria-selected="false" title="2D XY Expression Pad (Shift+click to combine)">XY</button>
+                        <button type="button" class="ctrl-tab-btn" data-ctrl-tab="auto" role="tab" aria-selected="false" title="Automation Lanes &amp; Curves (Shift+click to combine)">Auto</button>
                     </div>
                     <div class="slider-rack-actions">
                         <button type="button" id="ctrl-multi-btn" class="editor-btn" title="Multi-pane mode: show multiple control surfaces at once (or Shift+click tabs)">Multi</button>
@@ -5680,6 +5787,16 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                             </div>
                         </div>
                         <div id="ctrl-tab-xy" class="ctrl-body" role="tabpanel"></div>
+                    </div>
+                    <div class="ctrl-pane-card ctrl-pane-hidden" data-ctrl-pane="auto">
+                        <div class="ctrl-pane-bar">
+                            <span>Automation Lanes</span>
+                            <div class="ctrl-pane-bar-actions">
+                                <button type="button" class="ctrl-pane-mini-btn ctrl-pane-popout-btn" data-popout-tab="auto" title="Pop Automation into its own floating window">&#8599;</button>
+                                <button type="button" class="ctrl-pane-mini-btn ctrl-pane-hide-btn" data-hide-tab="auto" title="Hide Automation pane">&times;</button>
+                            </div>
+                        </div>
+                        <div id="ctrl-tab-auto" class="ctrl-body" role="tabpanel"></div>
                     </div>
                 </div>
             </div>
@@ -8845,13 +8962,14 @@ const DEFAULT_SLIDER_ITEMS = [
 
 const DEFAULT_PAD_ITEMS = Array.from({ length: 10 }, (_, i) => ({ slot: i, label: '', cmd: '' }));
 
-const CTRL_ALL_TABS = ['sliders', 'pads', 'keys', 'fx', 'xy'];
+const CTRL_ALL_TABS = ['sliders', 'pads', 'keys', 'fx', 'xy', 'auto'];
 const CTRL_TAB_LABELS = {
     sliders: 'Sliders',
     pads: 'Macro Pads',
     keys: 'Keys',
     fx: 'FX & Delays',
-    xy: 'XY Expression Pad'
+    xy: 'XY Expression Pad',
+    auto: 'Automation Lanes'
 };
 
 const CTRL_QUICK_SLIDER_PRESETS = [
@@ -10301,6 +10419,384 @@ function renderCtrlXyTab(xyEl) {
     }
 }
 
+const CTRL_AUTO_PRESETS = [
+    { id: 'lp_rise',  name: 'LP Rise',       defId: 10, dsl: 'param top 3400 200 12000, set filter 320, ramp filter top in 2.0 exp' },
+    { id: 'lp_drop',  name: 'LP Drop',       defId: 11, dsl: 'param low 240 80 4000, set filter 4200, ramp filter low in 1.5 exp' },
+    { id: 'p_dive',   name: 'Pitch Dive',    defId: 12, dsl: 'set bend 0.5, ramp bend 0 in 0.12 exp, ramp bend -0.6 in 0.35 quad' },
+    { id: 'autopan',  name: 'Auto-Pan',      defId: 13, dsl: 'set pan -0.8, ramp pan 0.8 in 1.0 linear, ramp pan -0.8 in 1.0 linear, loop 1 0' },
+    { id: 'wobble',   name: 'Filter Wobble', defId: 14, dsl: 'param rate 3.5 0.2 16, lfo filter rate 1400 900 sine' },
+    { id: 'noise_sw', name: 'Noise Swell',   defId: 15, dsl: 'set nm 0, ramp nm 0.65 in 1.8 exp, ramp nm 0 in 0.4 linear' }
+];
+
+const ctrlAutoState = {
+    voice: 0,
+    lane: 0,
+    defId: 10,
+    dsl: CTRL_AUTO_PRESETS[0].dsl,
+    lanes: new Map(), // "v:l" -> { voice, lane, defId, label, running, dsl }
+    paramVals: new Map() // "defId:idx" -> number
+};
+
+function parseAutoDslPreview(dsl) {
+    const clean = String(dsl || '').replace(/^\[|\]$/g, '').trim();
+    const toks = clean ? clean.split(/[\s,;]+/).filter(Boolean) : [];
+    const params = [];
+    const segs = [];
+    let curDest = '';
+    let curVal = 0;
+    let hasCur = false;
+    let looping = false;
+    const resolveNum = (tok, fallback) => {
+        if (!tok) return fallback;
+        const p = params.find(x => x.name.toLowerCase() === tok.toLowerCase());
+        if (p) return p.val;
+        const m = /^p([0-7])$/i.exec(tok);
+        if (m && params[+m[1]]) return params[+m[1]].val;
+        const num = parseFloat(tok);
+        if (!Number.isFinite(num)) return fallback;
+        if (/bar/i.test(tok)) return num * 2.0;
+        if (/ms$/i.test(tok)) return num * 0.001;
+        if (/b(eat)?s?$/i.test(tok)) return num * 0.5;
+        return num;
+    };
+    const isNumLike = (t) => !!t && /^[+-]?\d/.test(t);
+    let i = 0;
+    while (i < toks.length) {
+        const kw = toks[i++].toLowerCase();
+        if (kw === 'param' && i + 1 < toks.length) {
+            const name = toks[i++];
+            const defVal = parseFloat(toks[i++]);
+            let min = 0, max = Math.max(10, Math.abs(defVal) * 2 || 1);
+            if (isNumLike(toks[i]) && isNumLike(toks[i + 1])) {
+                min = parseFloat(toks[i++]);
+                max = parseFloat(toks[i++]);
+            }
+            const idx = params.length;
+            const key = `${ctrlAutoState.defId}:${idx}`;
+            const val = ctrlAutoState.paramVals.has(key) ? ctrlAutoState.paramVals.get(key) : (Number.isFinite(defVal) ? defVal : 0);
+            params.push({ idx, name, defVal: Number.isFinite(defVal) ? defVal : 0, min, max, val });
+        } else if (kw === 'set' && i + 1 < toks.length) {
+            curDest = toks[i++];
+            curVal = resolveNum(toks[i++], 0);
+            hasCur = true;
+            segs.push({ kind: 'set', val: curVal, dur: 0 });
+        } else if (kw === 'ramp' && i + 2 < toks.length) {
+            curDest = toks[i++];
+            const tgt = resolveNum(toks[i++], 1);
+            if (toks[i] && toks[i].toLowerCase() === 'in') i++;
+            const dur = Math.max(0.01, resolveNum(toks[i++], 0.5));
+            let curve = 'linear';
+            if (toks[i] && /^(linear|quad|quadratic|exp|exponential|rc|log)$/i.test(toks[i])) {
+                curve = toks[i++].toLowerCase();
+            }
+            const from = hasCur ? curVal : 0;
+            segs.push({ kind: 'ramp', from, to: tgt, dur, curve });
+            curVal = tgt;
+            hasCur = true;
+        } else if (kw === 'wait' && i < toks.length) {
+            const dur = Math.max(0.01, resolveNum(toks[i++], 0.25));
+            segs.push({ kind: 'wait', val: hasCur ? curVal : 0, dur });
+        } else if (kw === 'lfo' && i + 2 < toks.length) {
+            curDest = toks[i++];
+            const rate = Math.max(0.1, resolveNum(toks[i++], 2));
+            const n1 = resolveNum(toks[i++], 0);
+            let center = 0, depth = n1;
+            if (toks[i] && (isNumLike(toks[i]) || params.some(x => x.name.toLowerCase() === toks[i].toLowerCase()))) {
+                center = n1;
+                depth = resolveNum(toks[i++], 1);
+            }
+            let shape = 'sine';
+            if (toks[i] && /^(sin|sine|tri|triangle|saw|sawtooth|sqr|square)$/i.test(toks[i])) {
+                shape = toks[i++].toLowerCase();
+            }
+            segs.push({ kind: 'lfo', rate, center, depth, shape, dur: 2.0 });
+            looping = true;
+        } else if (kw === 'loop') {
+            looping = true;
+            if (isNumLike(toks[i])) i++;
+            if (isNumLike(toks[i])) i++;
+        }
+    }
+    return { params, segs, dest: curDest || 'param', looping };
+}
+
+function buildAutoCurveSvg(parsed) {
+    const W = 280, H = 58, padX = 6, padY = 6;
+    const pts = [];
+    let t = 0;
+    let totalDur = parsed.segs.reduce((a, s) => a + (s.dur || 0), 0);
+    if (totalDur <= 0) totalDur = 1;
+    const sampleSeg = (s) => {
+        if (s.kind === 'set') {
+            pts.push([t, s.val]);
+        } else if (s.kind === 'wait') {
+            pts.push([t, s.val]);
+            t += s.dur;
+            pts.push([t, s.val]);
+        } else if (s.kind === 'ramp') {
+            const N = 24;
+            for (let k = 0; k <= N; k++) {
+                const u = k / N;
+                let shaped = u;
+                if (s.curve.startsWith('quad')) shaped = u * u;
+                else if (s.curve.startsWith('exp')) shaped = (Math.exp(3.2 * u) - 1) / (Math.exp(3.2) - 1);
+                else if (s.curve === 'rc' || s.curve === 'log') shaped = 1 - Math.exp(-4.0 * u);
+                pts.push([t + u * s.dur, s.from + (s.to - s.from) * shaped]);
+            }
+            t += s.dur;
+        } else if (s.kind === 'lfo') {
+            const N = 64;
+            const cycles = Math.min(8, Math.max(1.5, s.rate * 0.75));
+            for (let k = 0; k <= N; k++) {
+                const u = k / N;
+                const ph = (u * cycles) % 1;
+                let w = Math.sin(ph * Math.PI * 2);
+                if (s.shape.startsWith('tri')) w = 1 - 4 * Math.abs(ph - 0.5);
+                else if (s.shape.startsWith('saw')) w = 2 * ph - 1;
+                else if (s.shape.startsWith('sq')) w = ph < 0.5 ? 1 : -1;
+                pts.push([t + u * s.dur, s.center + s.depth * w]);
+            }
+            t += s.dur;
+        }
+    };
+    parsed.segs.forEach(sampleSeg);
+    if (pts.length < 2) {
+        return {
+            svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="${padX}" y1="${H/2}" x2="${W-padX}" y2="${H/2}" stroke="var(--color-dim)" stroke-dasharray="3 3" stroke-width="1.2"/></svg>`,
+            metaL: parsed.dest,
+            metaR: 'Add set / ramp / lfo'
+        };
+    }
+    let minV = Infinity, maxV = -Infinity;
+    for (const [, v] of pts) { if (v < minV) minV = v; if (v > maxV) maxV = v; }
+    if (Math.abs(maxV - minV) < 1e-6) { minV -= 1; maxV += 1; }
+    const toX = (x) => padX + (x / totalDur) * (W - padX * 2);
+    const toY = (v) => H - padY - ((v - minV) / (maxV - minV)) * (H - padY * 2);
+    const d = pts.map(([x, v], idx) => `${idx ? 'L' : 'M'}${toX(x).toFixed(1)},${toY(v).toFixed(1)}`).join(' ');
+    const area = `${d} L${toX(pts[pts.length - 1][0]).toFixed(1)},${H - padY} L${toX(pts[0][0]).toFixed(1)},${H - padY} Z`;
+    return {
+        svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">` +
+             `<line x1="${padX}" y1="${H/2}" x2="${W-padX}" y2="${H/2}" stroke="var(--scope-canvas-border)" stroke-width="0.8"/>` +
+             `<path d="${area}" fill="var(--accent-soft)" opacity="0.55"/>` +
+             `<path d="${d}" fill="none" stroke="var(--color-system)" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>` +
+             `</svg>`,
+        metaL: `${parsed.dest.toUpperCase()} (${minV.toFixed(1)} .. ${maxV.toFixed(1)})`,
+        metaR: `${totalDur.toFixed(2)}s${parsed.looping ? ' · LOOP' : ''}`
+    };
+}
+
+function renderCtrlAutoTab(autoEl) {
+    if (!autoEl) return;
+    autoEl.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'ctrl-auto-wrap';
+
+    // Row 1: Voice, Lane, Def ID, Quick actions
+    const topRow = document.createElement('div');
+    topRow.className = 'ctrl-auto-row';
+
+    const vLbl = document.createElement('span'); vLbl.className = 'ctrl-auto-lbl'; vLbl.textContent = 'Voice';
+    const vSel = document.createElement('select'); vSel.className = 'ctrl-auto-select';
+    for (let v = 0; v < 16; v++) {
+        const opt = document.createElement('option'); opt.value = String(v); opt.textContent = `v${v}`;
+        if (v === ctrlAutoState.voice) opt.selected = true;
+        vSel.appendChild(opt);
+    }
+    vSel.addEventListener('change', () => { ctrlAutoState.voice = parseInt(vSel.value, 10) || 0; renderCtrlAutoTab(autoEl); });
+
+    const lLbl = document.createElement('span'); lLbl.className = 'ctrl-auto-lbl'; lLbl.textContent = 'Lane';
+    const lSel = document.createElement('select'); lSel.className = 'ctrl-auto-select';
+    for (let l = 0; l < 8; l++) {
+        const opt = document.createElement('option'); opt.value = String(l); opt.textContent = `L${l}`;
+        if (l === ctrlAutoState.lane) opt.selected = true;
+        lSel.appendChild(opt);
+    }
+    lSel.addEventListener('change', () => { ctrlAutoState.lane = parseInt(lSel.value, 10) || 0; renderCtrlAutoTab(autoEl); });
+
+    const dLbl = document.createElement('span'); dLbl.className = 'ctrl-auto-lbl'; dLbl.textContent = 'Def';
+    const dIn = document.createElement('input'); dIn.type = 'number'; dIn.min = '1'; dIn.max = '255'; dIn.className = 'ctrl-auto-num';
+    dIn.value = String(ctrlAutoState.defId);
+    dIn.addEventListener('change', () => {
+        ctrlAutoState.defId = Math.max(1, Math.min(255, parseInt(dIn.value, 10) || 1));
+        renderCtrlAutoTab(autoEl);
+    });
+
+    const inspectBtn = document.createElement('button');
+    inspectBtn.type = 'button'; inspectBtn.className = 'editor-btn'; inspectBtn.textContent = 'Inspect';
+    inspectBtn.title = 'Print active voice lanes (al) & registered defs (defs?)';
+    inspectBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (ensureBooted()) sendSkredCommand(`v${ctrlAutoState.voice} ; al\ndefs?`);
+    });
+
+    const killQBtn = document.createElement('button');
+    killQBtn.type = 'button'; killQBtn.className = 'editor-btn'; killQBtn.textContent = 'Kill Q (R!!)';
+    killQBtn.title = 'Cancel all queued RR/R repeat bursts (R!!)';
+    killQBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (ensureBooted()) { sendSkredCommand('R!!'); printToTerminal('Cleared repeat/event queue (R!!).', 'system'); }
+    });
+
+    topRow.append(vLbl, vSel, lLbl, lSel, dLbl, dIn, inspectBtn, killQBtn);
+    wrap.appendChild(topRow);
+
+    // Row 2: One-click Curve Presets
+    const preRow = document.createElement('div');
+    preRow.className = 'ctrl-auto-row';
+    for (const pre of CTRL_AUTO_PRESETS) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'editor-btn';
+        b.textContent = pre.name;
+        b.title = `[${pre.dsl}] ${pre.defId} auto!`;
+        b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            ctrlAutoState.defId = pre.defId;
+            ctrlAutoState.dsl = pre.dsl;
+            renderCtrlAutoTab(autoEl);
+        });
+        preRow.appendChild(b);
+    }
+    wrap.appendChild(preRow);
+
+    // Row 3: Live SVG Curve Sparkline
+    const parsed = parseAutoDslPreview(ctrlAutoState.dsl);
+    const svgData = buildAutoCurveSvg(parsed);
+    const svgBox = document.createElement('div');
+    svgBox.className = 'ctrl-auto-svg-box';
+    svgBox.innerHTML = svgData.svg + `<div class="ctrl-auto-svg-meta"><span>${svgData.metaL}</span><span>${svgData.metaR}</span></div>`;
+    wrap.appendChild(svgBox);
+
+    // Row 4: DSL Editor
+    const dslTa = document.createElement('textarea');
+    dslTa.className = 'ctrl-auto-dsl';
+    dslTa.spellcheck = false;
+    dslTa.rows = 2;
+    dslTa.value = ctrlAutoState.dsl;
+    dslTa.placeholder = 'set filter 300, ramp filter 3200 in 2.0 exp';
+    dslTa.addEventListener('input', () => {
+        ctrlAutoState.dsl = dslTa.value;
+        const p2 = parseAutoDslPreview(ctrlAutoState.dsl);
+        const s2 = buildAutoCurveSvg(p2);
+        svgBox.innerHTML = s2.svg + `<div class="ctrl-auto-svg-meta"><span>${s2.metaL}</span><span>${s2.metaR}</span></div>`;
+    });
+    dslTa.addEventListener('change', () => renderCtrlAutoTab(autoEl));
+    wrap.appendChild(dslTa);
+
+    // Row 5: Transport Buttons (Define & Run, Start, Pause, Stop, Detach)
+    const txRow = document.createElement('div');
+    txRow.className = 'ctrl-auto-row';
+    const makeTx = (label, title, cls, fn) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = cls || 'editor-btn';
+        b.textContent = label; b.title = title;
+        b.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
+        return b;
+    };
+    txRow.append(
+        makeTx('Define & Run', 'Compile auto!, attach aa, and start as on selected voice/lane', 'editor-btn active', () => {
+            unlockAudio();
+            if (!ensureBooted()) return;
+            const dsl = ctrlAutoState.dsl.trim().replace(/^\[|\]$/g, '');
+            if (!dsl) return;
+            const v = ctrlAutoState.voice, l = ctrlAutoState.lane, id = ctrlAutoState.defId;
+            const cmd = `[${dsl}] ${id} auto!\nv${v} ; ${l} ad\n${l} ${id} aa\n${l} as`;
+            sendSkredCommand(cmd);
+            ctrlAutoState.lanes.set(`${v}:${l}`, { voice: v, lane: l, defId: id, dest: parsed.dest, running: true, dsl });
+            renderCtrlAutoTab(autoEl);
+        }),
+        makeTx('Start', 'Start/retrigger lane (as)', 'editor-btn', () => {
+            if (!ensureBooted()) return;
+            const v = ctrlAutoState.voice, l = ctrlAutoState.lane;
+            sendSkredCommand(`v${v} ; ${l} as`);
+            const cur = ctrlAutoState.lanes.get(`${v}:${l}`);
+            if (cur) { cur.running = true; renderCtrlAutoTab(autoEl); }
+        }),
+        makeTx('Pause', 'Pause lane (au)', 'editor-btn', () => {
+            if (!ensureBooted()) return;
+            const v = ctrlAutoState.voice, l = ctrlAutoState.lane;
+            sendSkredCommand(`v${v} ; ${l} au`);
+            const cur = ctrlAutoState.lanes.get(`${v}:${l}`);
+            if (cur) { cur.running = false; renderCtrlAutoTab(autoEl); }
+        }),
+        makeTx('Stop', 'Stop lane (ap)', 'editor-btn', () => {
+            if (!ensureBooted()) return;
+            const v = ctrlAutoState.voice, l = ctrlAutoState.lane;
+            sendSkredCommand(`v${v} ; ${l} ap`);
+            const cur = ctrlAutoState.lanes.get(`${v}:${l}`);
+            if (cur) { cur.running = false; renderCtrlAutoTab(autoEl); }
+        }),
+        makeTx('Detach', 'Detach & free lane (ad)', 'editor-btn', () => {
+            if (!ensureBooted()) return;
+            const v = ctrlAutoState.voice, l = ctrlAutoState.lane;
+            sendSkredCommand(`v${v} ; ${l} ad`);
+            ctrlAutoState.lanes.delete(`${v}:${l}`);
+            renderCtrlAutoTab(autoEl);
+        })
+    );
+    wrap.appendChild(txRow);
+
+    // Row 6: Auto-generated Live `param` Sliders (wired to `av <lane> <idx> <val>`)
+    if (parsed.params.length > 0) {
+        const pBox = document.createElement('div');
+        pBox.className = 'ctrl-auto-params';
+        for (const p of parsed.params) {
+            const pRow = document.createElement('div');
+            pRow.className = 'ctrl-auto-param-row';
+            const lbl = document.createElement('span');
+            lbl.className = 'ctrl-auto-lbl';
+            lbl.textContent = `p${p.idx}: ${p.name}`;
+            const rng = document.createElement('input');
+            rng.type = 'range';
+            rng.min = String(p.min);
+            rng.max = String(p.max);
+            rng.step = String((p.max - p.min) / 200 || 0.01);
+            rng.value = String(p.val);
+            const valOut = document.createElement('span');
+            valOut.style.cssText = 'text-align:right;font-variant-numeric:tabular-nums;color:var(--color-system);';
+            valOut.textContent = p.val >= 100 ? Math.round(p.val).toString() : p.val.toFixed(2);
+            rng.addEventListener('input', () => {
+                const nv = parseFloat(rng.value);
+                ctrlAutoState.paramVals.set(`${ctrlAutoState.defId}:${p.idx}`, nv);
+                valOut.textContent = nv >= 100 ? Math.round(nv).toString() : nv.toFixed(2);
+                const p2 = parseAutoDslPreview(ctrlAutoState.dsl);
+                const s2 = buildAutoCurveSvg(p2);
+                svgBox.innerHTML = s2.svg + `<div class="ctrl-auto-svg-meta"><span>${s2.metaL}</span><span>${s2.metaR}</span></div>`;
+                if (running || workletReady) {
+                    sendSkredCommand(`v${ctrlAutoState.voice} ; ${ctrlAutoState.lane} ${p.idx} ${nv.toFixed(3)} av`);
+                }
+            });
+            pRow.append(lbl, rng, valOut);
+            pBox.appendChild(pRow);
+        }
+        wrap.appendChild(pBox);
+    }
+
+    // Row 7: Tracked Active Lanes Strip
+    if (ctrlAutoState.lanes.size > 0) {
+        const lanesRow = document.createElement('div');
+        lanesRow.className = 'ctrl-auto-lanes';
+        for (const item of ctrlAutoState.lanes.values()) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'ctrl-auto-chip' + (item.running ? ' is-running' : '');
+            chip.textContent = `${item.running ? '▶' : '⏸'} v${item.voice} L${item.lane} #${item.defId} (${item.dest})`;
+            chip.title = `Select v${item.voice} lane ${item.lane} (${item.dsl})`;
+            chip.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctrlAutoState.voice = item.voice;
+                ctrlAutoState.lane = item.lane;
+                ctrlAutoState.defId = item.defId;
+                ctrlAutoState.dsl = item.dsl;
+                renderCtrlAutoTab(autoEl);
+            });
+            lanesRow.appendChild(chip);
+        }
+        wrap.appendChild(lanesRow);
+    }
+
+    autoEl.appendChild(wrap);
+}
+
 function popoutCtrlTab(tabName) {
     if (!CTRL_ALL_TABS.includes(tabName)) return;
     if (window.innerWidth <= 680) return; // desktop pop-out only
@@ -10486,6 +10982,10 @@ function renderCtrlPanel() {
     }
     if (xyEl && isCtrlTabActiveAnywhere('xy')) {
         renderCtrlXyTab(xyEl);
+    }
+    const autoEl = document.getElementById('ctrl-tab-auto');
+    if (autoEl && isCtrlTabActiveAnywhere('auto')) {
+        renderCtrlAutoTab(autoEl);
     }
 
     // Render Sliders tab

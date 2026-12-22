@@ -915,6 +915,20 @@ stream?</textarea>
       <textarea spellcheck="false" rows="1">Z0 O</textarea>
     </div>
 
+    <h3>Instant REPL Bursts (<code>RR</code> &amp; <code>R!</code>)</h3>
+    <p>Want a quick tempo-synced arpeggio burst or percussion roll straight from the REPL without setting up a pattern? <strong><code>RR</code></strong> (<code>repeat/beat</code>) schedules <code>count</code> repetitions spaced in musical beats (<code>0.25</code> = 16th notes) &mdash; and an optional numeric tag lets you cancel it mid-flight with <strong><code>R! tag</code></strong> (or <strong><code>R!!</code></strong> to clear all queued bursts):</p>
+
+    <div class="code-cell" data-label="1-bar 16th stream burst via RR (no pattern needed)">
+      <textarea spellcheck="false" rows="4">tempo 126
+[ C4 Eb4 G4 Bb4 C5 Bb4 G4 Eb4 ] n&gt;d /SS 0
+v0 w1 pw .28 a-6 filt LP cut 2200 res 2.0 env AMP .002 .14 0 .04
+[v0 n&amp;0 on] 16 0.25 7 RR</textarea>
+    </div>
+
+    <div class="code-cell" data-label="Cancel tagged burst #7 early (or R!! to clear queue)">
+      <textarea spellcheck="false" rows="1">R! 7</textarea>
+    </div>
+
     <!-- CHAPTER 9 -->
     <h2 id="sec-9">9. Realtime (<code>[RT]</code>) vs. Immediate (<code>[IMM]</code>)</h2>
     <p>Every command in <code>sk3</code>'s built-in <code>help</code> and the Web Studio <code>?</code> Help panel shows an execution badge:</p>
@@ -989,6 +1003,20 @@ v4 w300 n57 a-4 on
 ~1.2 v4 off</textarea>
     </div>
 
+    <h3>Multi-Stage Automation Curves (<code>auto!</code>, <code>aa</code>, <code>as</code>)</h3>
+    <p>When you want custom multi-segment curves, exponential filter risers, or relative pitch dives beyond standard ADSR/LFOs, each voice has <strong>8 lock-free automation lanes</strong>. Declare live <code>param</code> knobs you can tweak mid-sweep with <code>av</code> (or visually in Web Studio under <strong>Controls &rarr; Auto</strong>):</p>
+
+    <div class="code-cell" data-label="Parameterized 2-second exponential filter riser on v0 lane 0">
+      <textarea spellcheck="false" rows="7">S0 v0 w2 n48 a-6 filt LP cut 300 res 3.8 env AMP .01 .10 0.85 .25
+[param peak 3600 400 10000, set filter 300, ramp filter peak in 2.0 exp] 10 auto!
+v0 ; 0 10 aa
+v0 on
+0 as
+~2.3 v0 off</textarea>
+    </div>
+
+    <p><em>Tip:</em> You can also use <code>auto/run</code> with musical beat/bar units in a single line, e.g. <code>v0 [set filter 300, ramp filter 3600 in 4b exp] auto/run</code>, or inspect lanes anytime with <code>al</code> / <code>defs?</code>.</p>
+
     <h3>Useful Inspection Commands</h3>
     <p>Run this block to inspect your current engine state, named constants, and the Starter 20 cheat sheet:</p>
 
@@ -1005,8 +1033,8 @@ help 0</textarea>
       <li><strong>Racks &amp; Song Conductor (<code>Racks</code>):</strong> Load 4-rack plug-and-play jams, mix gains/mutes/rates, and cue quantized song parts.</li>
       <li><strong>Grid &amp; Visual Step Editor (<code>Grid</code>):</strong> Trigger scenes/patterns and edit step programs visually with keyboard arrows.</li>
       <li><strong>Oscilloscope (<code>Scope</code> &rarr; <code>LIVE</code> / <code>XY</code>):</strong> Tap <strong>Master</strong>, any single <strong>Voice</strong>, <strong>Delay Bus <code>0..3</code></strong>, <strong>Track <code>1..4</code></strong>, or <strong>Audio In</strong> with <code>1/16x..8x</code> timebase, trigger, gain, and trails.</li>
-      <li><strong>Waves, Cue Slicer &amp; Live Sampler (<code>Scope</code> &rarr; <code>WAVES</code>):</strong> Drag <code>.wav</code>/<code>.mp3</code>/<code>.flac</code> files in, drag loop &amp; cue handles directly on the waveform, click <strong><code>Slice 4/8/16</code></strong> + <strong><code>&rarr; Pads</code></strong>, record live mic/interface input with <strong><code>&#9679; Rec</code></strong>, and export <code>.wav</code>.</li>
-      <li><strong>Controls &amp; WebMIDI (<code>Controls</code>):</strong> Performance Sliders, Macro Pads, 2-octave playable <strong><code>Keys</code></strong>, and one-click MIDI Learn.</li>
+      <li><strong>Waves, Cue Slicer &amp; Live Sampler (<code>Waves</code>):</strong> Drag <code>.wav</code>/<code>.mp3</code>/<code>.flac</code> files in, drag loop &amp; cue handles directly on the waveform, click <strong><code>Slice 4/8/16</code></strong> + <strong><code>&rarr; Pads</code></strong>, record live mic/interface input with <strong><code>&#9679; Rec</code></strong>, and export <code>.wav</code>.</li>
+      <li><strong>Controls &amp; WebMIDI (<code>Controls</code>):</strong> Composable multi-pane &amp; pop-out Sliders, Macro Pads, 2-octave playable <strong><code>Keys</code></strong>, <strong><code>FX</code></strong>, 2D <strong><code>XY</code></strong> pad, visual <strong><code>Auto</code></strong> curve lanes, and one-click MIDI Learn.</li>
       <li><strong>Save &amp; Load (<code>...</code> menu):</strong> Export full <code>.zip</code> sessions (<code>GS&gt;</code>) and reload <code>.zip</code> or <code>.sk</code> files anytime.</li>
     </ul>
 
