@@ -1734,7 +1734,7 @@ body {
     white-space: nowrap;
 }
 
-#help-toggle, #more-toggle, #racks-toggle, #seq-toggle, #panic-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #repl-toggle, #ai-toggle {
+#help-toggle, #more-toggle, #racks-toggle, #seq-toggle, #panic-toggle, #waves-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #repl-toggle, #ai-toggle {
     background: var(--editor-btn-bg);
     border: 1px solid var(--editor-btn-border);
     border-radius: 5px;
@@ -1753,7 +1753,7 @@ body {
     transition: filter 0.12s, border-color 0.12s, color 0.12s;
 }
 
-#help-toggle:hover, #more-toggle:hover, #racks-toggle:hover, #seq-toggle:hover, #panic-toggle:hover, #scope-toggle:hover, #slider-toggle:hover, #clip-toggle:hover, #split-toggle:hover, #repl-toggle:hover, #ai-toggle:hover {
+#help-toggle:hover, #more-toggle:hover, #racks-toggle:hover, #seq-toggle:hover, #panic-toggle:hover, #waves-toggle:hover, #scope-toggle:hover, #slider-toggle:hover, #clip-toggle:hover, #split-toggle:hover, #repl-toggle:hover, #ai-toggle:hover {
     filter: brightness(1.08);
     border-color: var(--color-info);
 }
@@ -1766,7 +1766,7 @@ body {
     border-color: var(--color-error);
     background: rgba(248, 113, 113, 0.14);
 }
-#help-toggle.active, #more-toggle.active, #racks-toggle.active, #seq-toggle.active, #scope-toggle.active, #slider-toggle.active, #clip-toggle.active, #split-toggle.active, #repl-toggle.active, #ai-toggle.active {
+#help-toggle.active, #more-toggle.active, #racks-toggle.active, #seq-toggle.active, #waves-toggle.active, #scope-toggle.active, #slider-toggle.active, #clip-toggle.active, #split-toggle.active, #repl-toggle.active, #ai-toggle.active {
     color: var(--color-system);
     border-color: var(--color-system);
 }
@@ -2212,7 +2212,7 @@ body {
         display: none;
     }
 
-    #help-toggle, #more-toggle, #racks-toggle, #seq-toggle, #panic-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #repl-toggle, #ai-toggle {
+    #help-toggle, #more-toggle, #racks-toggle, #seq-toggle, #panic-toggle, #waves-toggle, #scope-toggle, #slider-toggle, #clip-toggle, #split-toggle, #repl-toggle, #ai-toggle {
         min-height: 34px;
         padding: 5px 8px;
         font-size: 10.5px;
@@ -2309,15 +2309,22 @@ body {
         resize: none;
     }
 
-    #scope-panel.scope-drag-over {
+    #scope-panel.scope-drag-over,
+    #waves-panel.scope-drag-over {
         border-color: var(--color-system);
         box-shadow: 0 0 0 2px var(--accent-glow), 0 12px 30px var(--bar-shadow);
     }
 
-    #scope-panel.scope-waves-mode {
+    #waves-panel {
+        left: calc(6px + env(safe-area-inset-left)) !important;
+        right: calc(6px + env(safe-area-inset-right)) !important;
         top: calc(6px + env(safe-area-inset-top)) !important;
         bottom: calc(52px + env(safe-area-inset-bottom)) !important;
+        width: auto !important;
         height: auto !important;
+        max-width: none !important;
+        max-height: none !important;
+        resize: none !important;
     }
 
     .scope-waves-grid {
@@ -4753,26 +4760,48 @@ body {
     flex-direction: column;
 }
 
-#scope-panel.scope-drag-over {
+#scope-panel.scope-drag-over,
+#waves-panel.scope-drag-over {
     border-color: var(--color-system);
     box-shadow: 0 0 0 2px var(--accent-glow), 0 12px 30px var(--bar-shadow);
 }
 
-#scope-panel.scope-waves-mode {
-    width: 480px;
-    height: 500px;
+/* Dedicated Floating Waveform Browser & Sample Workbench */
+#waves-panel {
+    position: fixed;
+    left: 24px;
+    top: 52px;
+    width: 520px;
+    height: 520px;
+    min-width: 340px;
     min-height: 360px;
-}
-
-#scope-panel.scope-waves-mode #scope-canvas {
-    flex: 0 0 132px;
-    height: 132px;
-    cursor: crosshair;
-}
-
-#scope-panel.scope-waves-mode #scope-live-ctrls,
-#scope-panel.scope-waves-mode #scope-knobs-bar {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 80px);
+    resize: both;
+    overflow: hidden;
+    background: var(--scope-panel-bg);
+    border: 1px solid var(--scope-panel-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    z-index: 1205;
+    box-shadow: 0 14px 36px var(--bar-shadow);
     display: none;
+    flex-direction: column;
+}
+
+#waves-panel.waves-open {
+    display: flex;
+}
+
+#waves-canvas {
+    display: block;
+    width: 100%;
+    flex: 0 0 140px;
+    height: 140px;
+    background: var(--scope-canvas-bg);
+    border: 1px solid var(--scope-canvas-border);
+    border-radius: 5px;
+    cursor: crosshair;
 }
 
 #scope-knobs-bar {
@@ -5142,17 +5171,13 @@ body {
 }
 
 #scope-waves-browser {
-    display: none;
+    display: flex;
     flex-direction: column;
     gap: 6px;
     margin-top: 7px;
     flex: 1 1 auto;
     min-height: 0;
     color: var(--term-text);
-}
-
-#scope-panel.scope-waves-mode #scope-waves-browser {
-    display: flex;
 }
 
 .scope-waves-cats {
@@ -5443,6 +5468,7 @@ body.stage-mode #more-menu,
 body.stage-mode #help-panel,
 body.stage-mode #log-panel,
 body.stage-mode #scope-panel,
+body.stage-mode #waves-panel,
 body.stage-mode #racks-panel,
 body.stage-mode #seq-panel,
 body.stage-mode #step-editor-panel,
@@ -5989,14 +6015,13 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                 </div>
             </div>
 
-            <div id="scope-panel" aria-label="Oscilloscope and Waveform Browser">
+            <div id="scope-panel" aria-label="Oscilloscope">
                 <div class="scope-header">
                     <span id="scope-title">SCOPE [LIVE 1x]</span>
                     <div class="scope-actions">
                         <div class="scope-mode-group" role="tablist" aria-label="Scope mode">
                             <button type="button" class="scope-mode-pill active" data-scope-mode="wave" title="Live oscilloscope">LIVE</button>
                             <button type="button" class="scope-mode-pill" data-scope-mode="xy" title="Stereo XY vectorscope">XY</button>
-                            <button type="button" class="scope-mode-pill" data-scope-mode="waves" title="Browse &amp; preview built-in and loaded waveforms">WAVES</button>
                         </div>
                         <span id="scope-live-ctrls" class="scope-actions">
                             <button type="button" id="scope-zout-btn" class="editor-btn" title="Zoom out timebase">-</button>
@@ -6075,6 +6100,17 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         </select>
                     </span>
                 </div>
+            </div>
+
+            <div id="waves-panel" aria-label="Waveform Browser and Sample Workbench">
+                <div class="scope-header">
+                    <span id="waves-title">WAVES [#0 Sine]</span>
+                    <div class="scope-actions">
+                        <button type="button" id="waves-open-scope-btn" class="editor-btn" title="Open Live Oscilloscope alongside Waves">Scope</button>
+                        <button type="button" id="waves-close-btn" class="editor-btn" title="Close Waves browser">&times;</button>
+                    </div>
+                </div>
+                <canvas id="waves-canvas" width="496" height="140"></canvas>
                 <div id="scope-waves-browser">
                     <div class="scope-waves-cats">
                         <div id="scope-waves-cats" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
@@ -6161,7 +6197,8 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                     <span class="status-sep" aria-hidden="true"></span>
                     <button id="racks-toggle" title="6.1 Modular Racks &amp; Song Conductor" aria-label="Modular Racks">Racks</button>
                     <button id="seq-toggle" title="Live Scenes &amp; Patterns Grid" aria-label="Live Scenes and Patterns">Grid</button>
-                    <button id="scope-toggle" title="Oscilloscope &amp; Waveform Browser" aria-label="Oscilloscope and Waves">Scope</button>
+                    <button id="waves-toggle" title="Waveform Browser, Sample Loader, Recorder &amp; Cue Slicer" aria-label="Waveform Browser">Waves</button>
+                    <button id="scope-toggle" title="Live Oscilloscope &amp; Stereo XY Vectorscope" aria-label="Live Oscilloscope">Scope</button>
                     <button id="slider-toggle" title="Performance Sliders &amp; Macro Pads" aria-label="Controls" aria-expanded="false">Controls</button>
                     <button id="split-toggle" title="Toggle editor split (Ctrl+E)" aria-label="Toggle editor split">Edit</button>
                     <button id="repl-toggle" title="Show / Hide floating REPL window" aria-label="Toggle floating REPL">REPL</button>
@@ -6288,6 +6325,9 @@ function applyTheme(themeKey) {
     if (typeof scopeWasSilent !== 'undefined') scopeWasSilent = false;
     if (typeof scopeOpen !== 'undefined' && scopeOpen && typeof repaintScopeNow === 'function') {
         repaintScopeNow();
+    }
+    if (typeof wavesOpen !== 'undefined' && wavesOpen && typeof drawWavePreviewCanvas === 'function') {
+        drawWavePreviewCanvas(wavePreviewCache.get(waveBrowserState.selectedId) || null);
     }
     return document.documentElement.dataset.theme;
 }
@@ -6846,7 +6886,8 @@ let scopeAnalyserL = null;
 let scopeAnalyserR = null;
 let scopeConnected = false;
 let scopeOpen = false;
-let scopeViewMode = 'wave'; // 'wave' | 'xy' | 'waves'
+let wavesOpen = false;
+let scopeViewMode = 'wave'; // 'wave' | 'xy'
 let scopeModeXY = false;
 let scopeFrozen = false;
 let scopeZoom = 1;
@@ -7403,7 +7444,7 @@ function stopAudioInMeterLoop() {
 
 function drawAudioInMeterFrame() {
     audioInMeterRafId = 0;
-    if (!scopeOpen || scopeViewMode !== 'waves' || !activeAudioInStream || !audioInAnalyser || !audioInMeterData) {
+    if (!wavesOpen || !activeAudioInStream || !audioInAnalyser || !audioInMeterData) {
         stopAudioInMeterLoop();
         return;
     }
@@ -7425,7 +7466,7 @@ function drawAudioInMeterFrame() {
 }
 
 function startAudioInMeterLoop() {
-    if (!scopeOpen || scopeViewMode !== 'waves' || !activeAudioInStream || !audioInAnalyser) {
+    if (!wavesOpen || !activeAudioInStream || !audioInAnalyser) {
         stopAudioInMeterLoop();
         return;
     }
@@ -11370,7 +11411,7 @@ if (sliderDockBtn) sliderDockBtn.addEventListener('click', (e) => {
             }
             const panelIds = [
                 'racks-panel', 'seq-panel', 'step-editor-panel', 'scene-editor-panel',
-                'seq-export-panel', 'scope-panel', 'help-panel', 'log-panel', 'slider-bar',
+                'seq-export-panel', 'scope-panel', 'waves-panel', 'help-panel', 'log-panel', 'slider-bar',
                 'attached-files-tray', 'repl-pane'
             ];
             for (const id of panelIds) {
@@ -11533,6 +11574,7 @@ document.addEventListener('click', (e) => {
     if (e.target.closest('#help-panel')) return;
     if (e.target.closest('#log-panel')) return;
     if (e.target.closest('#scope-panel')) return;
+    if (e.target.closest('#waves-panel')) return;
     if (e.target.closest('#more-menu')) return;
     if (e.target.closest('#git-demo-modal')) return;
     if (e.target.closest('#ai-copilot-drawer')) return;
@@ -12116,7 +12158,7 @@ function toggleStageMode(force) {
     const menuBtn = document.getElementById('stage-mode-menu-btn');
     if (menuBtn) menuBtn.textContent = stageModeActive ? 'Stage Mode: On' : 'Stage Mode: Off';
     if (typeof connectScopeTap === 'function') {
-        connectScopeTap(stageModeActive || (scopeOpen && scopeViewMode !== 'waves'));
+        connectScopeTap(stageModeActive || scopeOpen);
     }
     if (stageModeActive) {
         stageScopeWasSilent = false;
@@ -13587,11 +13629,7 @@ function updateScopeTitle() {
     if (!title) return;
     const tapLbl = getScopeTapLabel();
     const tapPrefix = tapLbl ? `${tapLbl} · ` : '';
-    if (scopeViewMode === 'waves') {
-        const meta = getWaveCatalogEntry(waveBrowserState.selectedId);
-        const label = meta ? meta.name : `w${waveBrowserState.selectedId}`;
-        title.textContent = `WAVES [#${waveBrowserState.selectedId} ${label}]`;
-    } else if (scopeModeXY) {
+    if (scopeModeXY) {
         title.textContent = `SCOPE [XY ${tapPrefix}${formatScopeZoomLabel(scopeZoom)}]`;
     } else {
         const sr = (workletAudioContext && workletAudioContext.sampleRate) || 48000;
@@ -13600,6 +13638,14 @@ function updateScopeTitle() {
         const msTxt = ms >= 100 ? `${Math.round(ms)}ms` : `${ms.toFixed(1)}ms`;
         title.textContent = `SCOPE [LIVE ${tapPrefix}${formatScopeZoomLabel(scopeZoom)} · ${msTxt}]`;
     }
+}
+
+function updateWavesTitle() {
+    const title = document.getElementById('waves-title');
+    if (!title) return;
+    const meta = getWaveCatalogEntry(waveBrowserState.selectedId);
+    const label = meta ? meta.name : `w${waveBrowserState.selectedId}`;
+    title.textContent = `WAVES [#${waveBrowserState.selectedId} ${label}]`;
 }
 
 function getScopeThemeColors() {
@@ -13694,11 +13740,6 @@ function drawScopeGraticule(ctx2d, w, h, fadeAlpha) {
 function repaintScopeNow() {
     const canvas = document.getElementById('scope-canvas');
     if (!canvas) return;
-    if (scopeViewMode === 'waves') {
-        const cached = wavePreviewCache.get(waveBrowserState.selectedId);
-        drawWavePreviewCanvas(cached || null);
-        return;
-    }
     const ctx2d = canvas.getContext('2d');
     if (!ctx2d) return;
     const w = canvas.width;
@@ -13754,7 +13795,7 @@ function connectScopeTap(enable) {
 
 function drawScopeFrame(now) {
     scopeRafId = 0;
-    if (!scopeOpen || scopeViewMode === 'waves') return;
+    if (!scopeOpen) return;
     scopeRafId = requestAnimationFrame(drawScopeFrame);
     if (scopeFrozen || document.hidden) return;
     if (now - scopeLastDraw < 33) return; // ~30 fps cap
@@ -13930,28 +13971,36 @@ function setScopeOpen(open) {
     scopeOpen = !!open;
     const panel = document.getElementById('scope-panel');
     if (panel) panel.classList.toggle('scope-open', scopeOpen);
-    connectScopeTap(stageModeActive || (scopeOpen && scopeViewMode !== 'waves'));
+    const toggleBtn = document.getElementById('scope-toggle');
+    if (toggleBtn) toggleBtn.classList.toggle('active', scopeOpen);
+    connectScopeTap(stageModeActive || scopeOpen);
     scopeWasSilent = false;
     if (scopeOpen) {
-        if (scopeViewMode === 'waves') {
-            if (scopeRafId) { cancelAnimationFrame(scopeRafId); scopeRafId = 0; }
-            requestAnimationFrame(() => refreshWaveBrowserView(false));
-            startAudioInMeterLoop();
-        } else if (!scopeRafId) {
-            stopAudioInMeterLoop();
-            scopeRafId = requestAnimationFrame(drawScopeFrame);
-        }
-    } else {
-        stopAudioInMeterLoop();
-        if (typeof stopWaveAudition === 'function') stopWaveAudition();
-        if (scopeRafId) {
-            cancelAnimationFrame(scopeRafId);
-            scopeRafId = 0;
-        }
+        repaintScopeNow();
+        if (!scopeRafId) scopeRafId = requestAnimationFrame(drawScopeFrame);
+    } else if (scopeRafId) {
+        cancelAnimationFrame(scopeRafId);
+        scopeRafId = 0;
     }
 }
 
-// --- Zero-glitch Waveform Browser (inside Scope panel WAVES tab) ---
+function setWavesOpen(open) {
+    wavesOpen = !!open;
+    const panel = document.getElementById('waves-panel');
+    if (panel) panel.classList.toggle('waves-open', wavesOpen);
+    const toggleBtn = document.getElementById('waves-toggle');
+    if (toggleBtn) toggleBtn.classList.toggle('active', wavesOpen);
+    if (wavesOpen) {
+        updateWavesTitle();
+        requestAnimationFrame(() => refreshWaveBrowserView(true));
+        startAudioInMeterLoop();
+    } else {
+        stopAudioInMeterLoop();
+        if (typeof stopWaveAudition === 'function') stopWaveAudition();
+    }
+}
+
+// --- Zero-glitch Waveform Browser & Sample Workbench (dedicated #waves-panel) ---
 const wavePreviewCache = new Map();
 const waveBrowserState = {
     category: 'All',
@@ -14165,7 +14214,7 @@ function scheduleWaveBrowserRefresh(delayMs, clearAll) {
     waveRefreshTimer = setTimeout(() => {
         waveRefreshTimer = 0;
         requestWaveUserList();
-        if (scopeOpen && scopeViewMode === 'waves') {
+        if (wavesOpen) {
             requestWavePreview(waveBrowserState.selectedId, waveBrowserState.selectedId >= 100 || !!clearAll);
         }
     }, delayMs || 200);
@@ -14204,24 +14253,21 @@ async function loadLocalAudioFilesIntoWaves(fileList) {
         lastSlot = slot;
         slot = nextFreeUserWaveSlot(slot + 1);
     }
-    if (!scopeOpen) {
-        setScopeOpen(true);
-        const toggleBtn = document.getElementById('scope-toggle');
-        if (toggleBtn) toggleBtn.classList.add('active');
-    }
     waveBrowserState.category = 'User';
     waveBrowserState.selectedId = lastSlot;
-    if (scopeViewMode !== 'waves') setScopeMode('waves');
-    else {
+    if (!wavesOpen) {
+        setWavesOpen(true);
+    } else {
         renderWaveBrowserCats();
         renderWaveBrowserGrid();
+        updateWavesTitle();
     }
     scheduleWaveBrowserRefresh(260, false);
 }
 
 function handleWaveListUserMsg(data) {
     waveBrowserState.userWaves = Array.isArray(data && data.items) ? data.items : [];
-    if (scopeOpen && scopeViewMode === 'waves') {
+    if (wavesOpen) {
         renderWaveBrowserCats();
         renderWaveBrowserGrid();
     }
@@ -14265,14 +14311,14 @@ function handleWavePreviewMsg(data) {
         }
     }
     wavePreviewCache.set(data.id, data);
-    if (scopeOpen && scopeViewMode === 'waves' && data.id === waveBrowserState.selectedId) {
+    if (wavesOpen && data.id === waveBrowserState.selectedId) {
         drawWavePreviewCanvas(data);
     }
 }
 
 function onWaveEngineReady() {
     wavePreviewCache.clear();
-    if (scopeOpen && scopeViewMode === 'waves') {
+    if (wavesOpen) {
         requestWaveUserList();
         requestWavePreview(waveBrowserState.selectedId, true);
     }
@@ -14657,7 +14703,7 @@ function renderWaveLoopAndCueControls(preview) {
 }
 
 function drawWavePreviewCanvas(preview) {
-    const canvas = document.getElementById('scope-canvas');
+    const canvas = document.getElementById('waves-canvas');
     const metaEl = document.getElementById('scope-waves-meta');
     const id = preview ? preview.id : waveBrowserState.selectedId;
     const entry = getWaveCatalogEntry(id);
@@ -14693,7 +14739,7 @@ function drawWavePreviewCanvas(preview) {
         metaEl.title = `#${id} ${waveName} · ${subBits.join(' · ')}`;
     }
     renderWaveLoopAndCueControls(preview);
-    updateScopeTitle();
+    updateWavesTitle();
 
     if (!canvas) return;
     const ctx2d = canvas.getContext('2d');
@@ -15246,29 +15292,22 @@ function refreshWaveBrowserView(forceUserRefresh) {
 }
 
 function setScopeMode(mode) {
-    const next = (mode === 'xy' || mode === 'waves') ? mode : 'wave';
+    if (mode === 'waves') {
+        setWavesOpen(true);
+        return;
+    }
+    const next = (mode === 'xy') ? 'xy' : 'wave';
     scopeViewMode = next;
     scopeModeXY = (next === 'xy');
-    const panel = document.getElementById('scope-panel');
-    if (panel) panel.classList.toggle('scope-waves-mode', next === 'waves');
     document.querySelectorAll('.scope-mode-pill').forEach(b => {
         b.classList.toggle('active', b.dataset.scopeMode === next);
     });
     scopeWasSilent = false;
     updateScopeTitle();
     if (scopeOpen) {
-        if (next === 'waves') {
-            connectScopeTap(stageModeActive);
-            if (scopeRafId) { cancelAnimationFrame(scopeRafId); scopeRafId = 0; }
-            requestAnimationFrame(() => refreshWaveBrowserView(true));
-            startAudioInMeterLoop();
-        } else {
-            stopAudioInMeterLoop();
-            stopWaveAudition();
-            connectScopeTap(true);
-            repaintScopeNow();
-            if (!scopeRafId) scopeRafId = requestAnimationFrame(drawScopeFrame);
-        }
+        connectScopeTap(true);
+        repaintScopeNow();
+        if (!scopeRafId) scopeRafId = requestAnimationFrame(drawScopeFrame);
     }
 }
 
@@ -19342,7 +19381,7 @@ function openSeqExportPanel() {
 
 // --- Global Click-to-Front Z-Order Manager for All Floating Panels ---
 let topPanelZ = 1230;
-const FLOATING_PANEL_SELECTOR = '#racks-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #seq-export-panel, #scope-panel, #help-panel, #log-panel, #slider-bar.slider-floating, .ctrl-popout-win, #attached-files-tray.tray-floating, #editor-pane.editor-floating, #repl-pane.repl-floating, #ai-copilot-drawer';
+const FLOATING_PANEL_SELECTOR = '#racks-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #seq-export-panel, #scope-panel, #waves-panel, #help-panel, #log-panel, #slider-bar.slider-floating, .ctrl-popout-win, #attached-files-tray.tray-floating, #editor-pane.editor-floating, #repl-pane.repl-floating, #ai-copilot-drawer';
 
 function bringPanelToFront(el) {
     if (!el || !el.style) return;
@@ -19362,7 +19401,7 @@ document.addEventListener('pointerdown', (e) => {
 // cleanly dismisses sibling top-level sheets so windows don't pile invisibly.
 function closeMobileSiblingSheets(keepId) {
     if (typeof window === 'undefined' || window.innerWidth > 680) return;
-    const topSheets = ['racks-panel', 'seq-panel', 'scope-panel', 'slider-bar', 'help-panel', 'log-panel'];
+    const topSheets = ['racks-panel', 'seq-panel', 'scope-panel', 'waves-panel', 'slider-bar', 'help-panel', 'log-panel'];
     if (!topSheets.includes(keepId)) return;
     for (const sid of topSheets) {
         if (sid === keepId) continue;
@@ -19382,6 +19421,8 @@ function closeMobileSiblingSheets(keepId) {
             if (typeof syncLiveSeqPollTimer === 'function') syncLiveSeqPollTimer();
         } else if (sid === 'scope-panel' && typeof scopeOpen !== 'undefined' && scopeOpen) {
             if (typeof setScopeOpen === 'function') setScopeOpen(false);
+        } else if (sid === 'waves-panel' && typeof wavesOpen !== 'undefined' && wavesOpen) {
+            if (typeof setWavesOpen === 'function') setWavesOpen(false);
         } else if (sid === 'slider-bar') {
             const p = document.getElementById('slider-bar');
             const b = document.getElementById('slider-toggle');
@@ -19417,7 +19458,7 @@ function closeMobileSiblingSheets(keepId) {
 
 // Also bring any floating panel to front whenever it opens via class/style toggle
 (function initPanelOpenBringToFront() {
-    const ids = ['racks-panel', 'seq-panel', 'step-editor-panel', 'scene-editor-panel', 'seq-export-panel', 'scope-panel', 'help-panel', 'log-panel', 'slider-bar', 'attached-files-tray', 'editor-pane', 'repl-pane'];
+    const ids = ['racks-panel', 'seq-panel', 'step-editor-panel', 'scene-editor-panel', 'seq-export-panel', 'scope-panel', 'waves-panel', 'help-panel', 'log-panel', 'slider-bar', 'attached-files-tray', 'editor-pane', 'repl-pane'];
     const obs = new MutationObserver((muts) => {
         for (const m of muts) {
             const el = m.target;
@@ -19429,6 +19470,7 @@ function closeMobileSiblingSheets(keepId) {
                 el.classList.contains('scene-ed-open') ||
                 el.classList.contains('seq-export-open') ||
                 el.classList.contains('scope-open') ||
+                el.classList.contains('waves-open') ||
                 el.classList.contains('help-open') ||
                 el.classList.contains('log-open') ||
                 (el.id === 'slider-bar' && el.classList.contains('slider-floating') && !el.classList.contains('slider-hidden')) ||
@@ -19449,19 +19491,36 @@ function closeMobileSiblingSheets(keepId) {
 })();
 
 (function initScopeResize() {
-    const canvas = document.getElementById('scope-canvas');
-    if (!canvas || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => {
-        const cw = Math.max(120, Math.floor(canvas.clientWidth));
-        const ch = Math.max(80, Math.floor(canvas.clientHeight));
-        if (cw > 0 && ch > 0 && (canvas.width !== cw || canvas.height !== ch)) {
-            canvas.width = cw;
-            canvas.height = ch;
-            scopeWasSilent = false;
-            repaintScopeNow();
-        }
-    });
-    ro.observe(canvas);
+    if (typeof ResizeObserver === 'undefined') return;
+    const scopeCanvas = document.getElementById('scope-canvas');
+    if (scopeCanvas) {
+        const ro = new ResizeObserver(() => {
+            const cw = Math.max(120, Math.floor(scopeCanvas.clientWidth));
+            const ch = Math.max(80, Math.floor(scopeCanvas.clientHeight));
+            if (cw > 0 && ch > 0 && (scopeCanvas.width !== cw || scopeCanvas.height !== ch)) {
+                scopeCanvas.width = cw;
+                scopeCanvas.height = ch;
+                scopeWasSilent = false;
+                repaintScopeNow();
+            }
+        });
+        ro.observe(scopeCanvas);
+    }
+    const wavesCanvas = document.getElementById('waves-canvas');
+    if (wavesCanvas) {
+        const roW = new ResizeObserver(() => {
+            const cw = Math.max(120, Math.floor(wavesCanvas.clientWidth));
+            const ch = Math.max(80, Math.floor(wavesCanvas.clientHeight));
+            if (cw > 0 && ch > 0 && (wavesCanvas.width !== cw || wavesCanvas.height !== ch)) {
+                wavesCanvas.width = cw;
+                wavesCanvas.height = ch;
+                if (wavesOpen) {
+                    drawWavePreviewCanvas(wavePreviewCache.get(waveBrowserState.selectedId) || null);
+                }
+            }
+        });
+        roW.observe(wavesCanvas);
+    }
 })();
 
 (function initScopeKnobsAndWaveEditors() {
@@ -19524,8 +19583,8 @@ function closeMobileSiblingSheets(keepId) {
         sendWaveSetOneShot(cached.id, cached.oneShot ? 0 : 1);
     });
 
-    // Direct drag editing of Loop Start / Loop End / Cue Start / Cue End markers on #scope-canvas in WAVES mode
-    const canvas = document.getElementById('scope-canvas');
+    // Direct drag editing of Loop Start / Loop End / Cue Start / Cue End markers on #waves-canvas
+    const canvas = document.getElementById('waves-canvas');
     if (canvas) {
         let dragKind = null; // 'loopStart' | 'loopEnd' | 'cue' | 'cueEnd'
         let dragCueIdx = -1;
@@ -19570,7 +19629,6 @@ function closeMobileSiblingSheets(keepId) {
             return null;
         };
         canvas.addEventListener('pointerdown', (e) => {
-            if (scopeViewMode !== 'waves') return;
             const cached = wavePreviewCache.get(waveBrowserState.selectedId);
             if (!cached || cached.size <= 0) return;
             const rect = canvas.getBoundingClientRect();
@@ -19594,7 +19652,6 @@ function closeMobileSiblingSheets(keepId) {
             }
         });
         canvas.addEventListener('dblclick', (e) => {
-            if (scopeViewMode !== 'waves') return;
             const cached = wavePreviewCache.get(waveBrowserState.selectedId);
             if (!cached || cached.readonly || cached.size <= 0) return;
             const smp = pxToSample(e.clientX, cached.size);
@@ -19602,7 +19659,6 @@ function closeMobileSiblingSheets(keepId) {
             sendWaveCueSet(cached.id, -1, smp, smp, `c${count}`);
         });
         canvas.addEventListener('pointermove', (e) => {
-            if (scopeViewMode !== 'waves') return;
             const cached = wavePreviewCache.get(waveBrowserState.selectedId);
             if (!cached || cached.size <= 0) return;
             const rect = canvas.getBoundingClientRect();
@@ -19648,7 +19704,7 @@ function closeMobileSiblingSheets(keepId) {
             drawWavePreviewCanvas(cached);
         });
         canvas.addEventListener('pointerleave', () => {
-            if (!dragKind && scopeViewMode === 'waves' && waveBrowserState.hoverText) {
+            if (!dragKind && waveBrowserState.hoverText) {
                 waveBrowserState.hoverText = '';
                 canvas.style.cursor = '';
                 const cached = wavePreviewCache.get(waveBrowserState.selectedId);
@@ -19679,12 +19735,23 @@ function closeMobileSiblingSheets(keepId) {
 const scopeToggleBtn = document.getElementById('scope-toggle');
 if (scopeToggleBtn) scopeToggleBtn.addEventListener('click', () => {
     setScopeOpen(!scopeOpen);
-    scopeToggleBtn.classList.toggle('active', scopeOpen);
 });
 const scopeCloseBtn = document.getElementById('scope-close-btn');
 if (scopeCloseBtn) scopeCloseBtn.addEventListener('click', () => {
     setScopeOpen(false);
-    if (scopeToggleBtn) scopeToggleBtn.classList.remove('active');
+});
+const wavesToggleBtn = document.getElementById('waves-toggle');
+if (wavesToggleBtn) wavesToggleBtn.addEventListener('click', () => {
+    setWavesOpen(!wavesOpen);
+});
+const wavesCloseBtn = document.getElementById('waves-close-btn');
+if (wavesCloseBtn) wavesCloseBtn.addEventListener('click', () => {
+    setWavesOpen(false);
+});
+const wavesOpenScopeBtn = document.getElementById('waves-open-scope-btn');
+if (wavesOpenScopeBtn) wavesOpenScopeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setScopeOpen(true);
 });
 const scopeTimeSel = document.getElementById('scope-time-select');
 if (scopeTimeSel) scopeTimeSel.addEventListener('change', () => {
@@ -19888,24 +19955,25 @@ if (waveTargetVoiceInput) {
         updateWaveRecTargetLabels();
     });
 }
-const scopePanelDropEl = document.getElementById('scope-panel');
-if (scopePanelDropEl) {
-    scopePanelDropEl.addEventListener('dragover', (e) => {
+['waves-panel', 'scope-panel'].forEach(panelId => {
+    const dropEl = document.getElementById(panelId);
+    if (!dropEl) return;
+    dropEl.addEventListener('dragover', (e) => {
         e.preventDefault();
-        scopePanelDropEl.classList.add('scope-drag-over');
+        dropEl.classList.add('scope-drag-over');
     });
-    scopePanelDropEl.addEventListener('dragleave', (e) => {
-        if (e.target === scopePanelDropEl) scopePanelDropEl.classList.remove('scope-drag-over');
+    dropEl.addEventListener('dragleave', (e) => {
+        if (e.target === dropEl) dropEl.classList.remove('scope-drag-over');
     });
-    scopePanelDropEl.addEventListener('drop', (e) => {
+    dropEl.addEventListener('drop', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        scopePanelDropEl.classList.remove('scope-drag-over');
+        dropEl.classList.remove('scope-drag-over');
         if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
             loadLocalAudioFilesIntoWaves(e.dataTransfer.files);
         }
     });
-}
+});
 const waveLiveApplyBtn = document.getElementById('wave-live-apply');
 if (waveLiveApplyBtn) waveLiveApplyBtn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -19963,46 +20031,48 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
     scopeFreezeBtn.textContent = scopeFrozen ? 'LIVE' : 'HOLD';
 });
 
-(function initScopeDrag() {
-    const panel = document.getElementById('scope-panel');
-    const header = panel ? panel.querySelector('.scope-header') : null;
-    if (!panel || !header) return;
-    let dragging = false;
-    let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+(function initScopeAndWavesDrag() {
+    ['scope-panel', 'waves-panel'].forEach(panelId => {
+        const panel = document.getElementById(panelId);
+        const header = panel ? panel.querySelector('.scope-header') : null;
+        if (!panel || !header) return;
+        let dragging = false;
+        let startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
-    header.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button')) return;
-        const rect = panel.getBoundingClientRect();
-        dragging = true;
-        startX = e.clientX;
-        startY = e.clientY;
-        origLeft = rect.left;
-        origTop = rect.top;
-        panel.style.left = origLeft + 'px';
-        panel.style.top = origTop + 'px';
-        panel.style.right = 'auto';
-        panel.style.bottom = 'auto';
-        header.setPointerCapture(e.pointerId);
-        e.preventDefault();
+        header.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('button')) return;
+            const rect = panel.getBoundingClientRect();
+            dragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            origLeft = rect.left;
+            origTop = rect.top;
+            panel.style.left = origLeft + 'px';
+            panel.style.top = origTop + 'px';
+            panel.style.right = 'auto';
+            panel.style.bottom = 'auto';
+            header.setPointerCapture(e.pointerId);
+            e.preventDefault();
+        });
+
+        header.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const maxLeft = Math.max(0, window.innerWidth - panel.offsetWidth);
+            const maxTop = Math.max(0, window.innerHeight - panel.offsetHeight);
+            const nextLeft = Math.min(maxLeft, Math.max(0, origLeft + (e.clientX - startX)));
+            const nextTop = Math.min(maxTop, Math.max(0, origTop + (e.clientY - startY)));
+            panel.style.left = nextLeft + 'px';
+            panel.style.top = nextTop + 'px';
+        });
+
+        const endDrag = (e) => {
+            if (!dragging) return;
+            dragging = false;
+            try { header.releasePointerCapture(e.pointerId); } catch (_) {}
+        };
+        header.addEventListener('pointerup', endDrag);
+        header.addEventListener('pointercancel', endDrag);
     });
-
-    header.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const maxLeft = Math.max(0, window.innerWidth - panel.offsetWidth);
-        const maxTop = Math.max(0, window.innerHeight - panel.offsetHeight);
-        const nextLeft = Math.min(maxLeft, Math.max(0, origLeft + (e.clientX - startX)));
-        const nextTop = Math.min(maxTop, Math.max(0, origTop + (e.clientY - startY)));
-        panel.style.left = nextLeft + 'px';
-        panel.style.top = nextTop + 'px';
-    });
-
-    const endDrag = (e) => {
-        if (!dragging) return;
-        dragging = false;
-        try { header.releasePointerCapture(e.pointerId); } catch (_) {}
-    };
-    header.addEventListener('pointerup', endDrag);
-    header.addEventListener('pointercancel', endDrag);
 })();
 
 (function initMoreMenuAndHelpPanel() {
