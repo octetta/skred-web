@@ -498,7 +498,8 @@ body {
 .ctrl-tabs {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
+    flex-wrap: wrap;
 }
 
 .ctrl-tab-btn {
@@ -508,15 +509,361 @@ body {
     font-family: var(--main-font);
     font-size: 10px;
     font-weight: 600;
-    padding: 3px 9px;
+    padding: 3px 8px;
     border-radius: 4px;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 }
 
 .ctrl-tab-btn.active {
     color: var(--color-system);
     border-color: var(--color-system);
     background: var(--accent-soft);
+}
+
+.ctrl-tab-btn.is-popped {
+    color: var(--color-info);
+    border-color: var(--color-info);
+    border-style: dashed;
+}
+
+.ctrl-tab-btn .ctrl-pop-mark {
+    font-size: 9px;
+    opacity: 0.85;
+}
+
+#ctrl-multi-btn.active {
+    color: var(--color-info);
+    border-color: var(--color-info);
+    background: rgba(56, 189, 248, 0.16);
+}
+
+#ctrl-midi-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+#ctrl-midi-toggle-btn.active {
+    color: var(--color-system);
+    border-color: var(--color-system);
+    background: var(--accent-soft);
+}
+
+.ctrl-midi-bar.ctrl-midi-collapsed {
+    display: none !important;
+}
+
+.ctrl-panes-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.ctrl-pane-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.ctrl-pane-card.ctrl-pane-hidden {
+    display: none !important;
+}
+
+.ctrl-pane-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 8px;
+    border-bottom: 1px solid var(--tray-border);
+    background: var(--bar-bg);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-dim);
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.ctrl-pane-bar-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.ctrl-pane-mini-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--color-dim);
+    font-family: var(--main-font);
+    font-size: 10px;
+    line-height: 1;
+    padding: 1px 5px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.ctrl-pane-mini-btn:hover {
+    color: var(--color-system);
+    border-color: var(--editor-btn-border);
+    background: var(--editor-btn-bg);
+}
+
+.ctrl-panes-grid.is-multi {
+    overflow-y: auto;
+    padding: 6px;
+    gap: 6px;
+}
+
+.ctrl-panes-grid.is-multi .ctrl-pane-card {
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 6px;
+    background: var(--tray-bg);
+    flex: 0 1 auto;
+}
+
+.ctrl-panes-grid.is-multi .ctrl-pane-bar {
+    display: flex;
+}
+
+.ctrl-panes-grid.is-multi .ctrl-body {
+    padding: 6px 8px;
+    gap: 4px;
+    max-height: 290px;
+}
+
+.ctrl-panes-grid.is-multi .ctrl-pane-card[data-ctrl-pane="keys"] {
+    order: 10;
+}
+
+@media (min-width: 760px) {
+    #slider-bar.slider-floating.is-multi {
+        width: 680px;
+        max-height: calc(100vh - 76px);
+    }
+
+    .ctrl-panes-grid.is-multi {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+
+    .ctrl-panes-grid.is-multi .ctrl-pane-card[data-ctrl-pane="keys"] {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Detached Floating Control Pop-Out Windows (Desktop) */
+.ctrl-popout-win {
+    position: fixed;
+    left: 48px;
+    top: 76px;
+    width: 410px;
+    min-width: 280px;
+    min-height: 180px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 80px);
+    resize: both;
+    overflow: hidden;
+    background: var(--tray-bg);
+    border: 1px solid var(--tray-border);
+    border-radius: 8px;
+    z-index: 1170;
+    box-shadow: 0 16px 40px var(--bar-shadow);
+    display: flex;
+    flex-direction: column;
+}
+
+.ctrl-popout-win[data-popout-pane="keys"] {
+    width: 560px;
+    min-height: 170px;
+}
+
+.ctrl-popout-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 9px;
+    border-bottom: 1px solid var(--tray-border);
+    background: var(--bar-bg);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-system);
+    cursor: move;
+    user-select: none;
+    flex-shrink: 0;
+}
+
+.ctrl-popout-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* 2D XY Expression Pad */
+.xy-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 10px;
+}
+
+.xy-select {
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 4px;
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 10px;
+    padding: 3px 6px;
+    outline: none;
+    cursor: pointer;
+}
+
+.xy-select:focus {
+    border-color: var(--color-system);
+}
+
+.xy-surface {
+    position: relative;
+    width: 100%;
+    height: 176px;
+    min-height: 130px;
+    border-radius: 7px;
+    border: 1px solid var(--editor-btn-border);
+    background:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px) 0 0 / 25% 25%,
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px) 0 0 / 25% 25%,
+        radial-gradient(circle at 50% 50%, var(--accent-soft), var(--bar-bg) 82%);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    cursor: crosshair;
+}
+
+.ctrl-panes-grid.is-multi .xy-surface {
+    height: 146px;
+}
+
+.xy-cross-x,
+.xy-cross-y {
+    position: absolute;
+    pointer-events: none;
+    background: var(--accent-border);
+    opacity: 0.55;
+}
+
+.xy-cross-x {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+}
+
+.xy-cross-y {
+    left: 0;
+    right: 0;
+    height: 1px;
+}
+
+.xy-puck {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    margin-top: -11px;
+    border-radius: 50%;
+    border: 2px solid var(--color-system);
+    background: var(--accent-strong);
+    box-shadow: 0 0 12px var(--accent-glow);
+    pointer-events: none;
+    transform: scale(1);
+    transition: transform 0.07s ease-out;
+}
+
+.xy-surface.is-dragging .xy-puck {
+    transform: scale(1.22);
+    box-shadow: 0 0 18px var(--color-system);
+}
+
+.xy-axis-label {
+    position: absolute;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--color-dim);
+    pointer-events: none;
+    background: rgba(0, 0, 0, 0.28);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-variant-numeric: tabular-nums;
+}
+
+.xy-axis-label.is-x {
+    right: 6px;
+    bottom: 5px;
+}
+
+.xy-axis-label.is-y {
+    left: 6px;
+    top: 5px;
+}
+
+.xy-custom-grid {
+    display: grid;
+    grid-template-columns: 18px 1fr 56px 56px auto;
+    gap: 4px;
+    align-items: center;
+    font-size: 10px;
+}
+
+.xy-custom-grid input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 4px;
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 10px;
+    padding: 3px 5px;
+    outline: none;
+}
+
+/* Quick-Add Voice Slider Bar inside Sliders Edit Mode */
+.ctrl-quick-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 6px 7px;
+    border-radius: 6px;
+    border: 1px dashed var(--accent-border);
+    background: var(--accent-soft);
+    font-size: 10px;
+}
+
+.ctrl-quick-bar select {
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 4px;
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 10px;
+    padding: 3px 5px;
+    outline: none;
 }
 
 .ctrl-body {
@@ -1912,8 +2259,36 @@ body {
         z-index: 1180;
     }
 
-    #slider-dock-btn {
-        display: none;
+    #slider-dock-btn,
+    #ctrl-popout-btn,
+    .ctrl-pane-popout-btn {
+        display: none !important;
+    }
+
+    #slider-bar.is-multi {
+        max-height: min(74dvh, calc(var(--vvh, 100dvh) - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    }
+
+    .ctrl-panes-grid.is-multi .ctrl-body {
+        max-height: 29dvh;
+        padding: 5px 6px;
+    }
+
+    .ctrl-panes-grid.is-multi .slider-play-row {
+        min-height: 30px;
+        padding: 2px 5px;
+        grid-template-columns: minmax(62px, 92px) 1fr 48px;
+        gap: 5px;
+    }
+
+    .ctrl-panes-grid.is-multi .pads-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+    }
+
+    .ctrl-panes-grid.is-multi .xy-surface {
+        height: 124px;
+        min-height: 112px;
     }
 
     .pads-grid {
@@ -5074,6 +5449,7 @@ body.stage-mode #step-editor-panel,
 body.stage-mode #scene-editor-panel,
 body.stage-mode #seq-export-panel,
 body.stage-mode #slider-bar,
+body.stage-mode .ctrl-popout-win,
 body.stage-mode #attached-files-tray {
     display: none !important;
 }
@@ -5194,20 +5570,24 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
 
             <div id="slider-bar" class="slider-hidden slider-floating" aria-label="Performance Controls">
                 <div class="slider-rack-header">
-                    <div class="ctrl-tabs" role="tablist" aria-label="Controls view">
-                        <button type="button" class="ctrl-tab-btn active" data-ctrl-tab="sliders" role="tab" aria-selected="true">Sliders</button>
-                        <button type="button" class="ctrl-tab-btn" data-ctrl-tab="pads" role="tab" aria-selected="false">Pads</button>
-                        <button type="button" class="ctrl-tab-btn" data-ctrl-tab="keys" role="tab" aria-selected="false">Keys</button>
-                        <button type="button" class="ctrl-tab-btn" data-ctrl-tab="fx" role="tab" aria-selected="false">FX</button>
+                    <div class="ctrl-tabs" role="tablist" aria-label="Controls view (Shift+click to stack multiple)">
+                        <button type="button" class="ctrl-tab-btn active" data-ctrl-tab="sliders" role="tab" aria-selected="true" title="Sliders (Shift+click to combine)">Sliders</button>
+                        <button type="button" class="ctrl-tab-btn" data-ctrl-tab="pads" role="tab" aria-selected="false" title="Macro Pads (Shift+click to combine)">Pads</button>
+                        <button type="button" class="ctrl-tab-btn" data-ctrl-tab="keys" role="tab" aria-selected="false" title="Keys (Shift+click to combine)">Keys</button>
+                        <button type="button" class="ctrl-tab-btn" data-ctrl-tab="fx" role="tab" aria-selected="false" title="FX &amp; Delays (Shift+click to combine)">FX</button>
+                        <button type="button" class="ctrl-tab-btn" data-ctrl-tab="xy" role="tab" aria-selected="false" title="2D XY Expression Pad (Shift+click to combine)">XY</button>
                     </div>
                     <div class="slider-rack-actions">
+                        <button type="button" id="ctrl-multi-btn" class="editor-btn" title="Multi-pane mode: show multiple control surfaces at once (or Shift+click tabs)">Multi</button>
+                        <button type="button" id="ctrl-popout-btn" class="editor-btn" title="Pop active control tab into its own floating window">&#8599;</button>
+                        <button type="button" id="ctrl-midi-toggle-btn" class="editor-btn" title="Show / hide Web MIDI controller bar"><span id="ctrl-midi-hdr-led" class="ctrl-midi-led" aria-hidden="true"></span>MIDI</button>
                         <button type="button" id="ctrl-learn-btn" class="editor-btn" title="MIDI Learn: bind hardware knobs/pads to Sliders &amp; Pads">Learn</button>
                         <button type="button" id="ctrl-edit-btn" class="editor-btn" title="Edit sliders or macro pads">Edit</button>
                         <button type="button" id="slider-dock-btn" class="editor-btn" title="Dock / Float controls">DOCK</button>
                         <button type="button" id="slider-close-btn" class="editor-btn" title="Close controls">&times;</button>
                     </div>
                 </div>
-                <div class="ctrl-midi-bar" aria-label="Web MIDI Controller">
+                <div id="ctrl-midi-bar" class="ctrl-midi-bar ctrl-midi-collapsed" aria-label="Web MIDI Controller">
                     <span id="ctrl-midi-led" class="ctrl-midi-led" title="MIDI input status"></span>
                     <select id="ctrl-midi-port" class="ctrl-midi-select" aria-label="MIDI input device" title="Select Web MIDI input port">
                         <option value="off">MIDI: Off</option>
@@ -5224,10 +5604,58 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                     <span id="ctrl-midi-mon" class="ctrl-midi-mon">No MIDI</span>
                 </div>
                 <div id="ctrl-learn-banner" class="ctrl-learn-banner">MIDI Learn: click a slider or pad, then move a knob/key (Esc to exit)</div>
-                <div id="ctrl-tab-sliders" class="ctrl-body" role="tabpanel"></div>
-                <div id="ctrl-tab-pads" class="ctrl-body ctrl-pane-hidden" role="tabpanel"></div>
-                <div id="ctrl-tab-keys" class="ctrl-body ctrl-pane-hidden" role="tabpanel"></div>
-                <div id="ctrl-tab-fx" class="ctrl-body ctrl-pane-hidden" role="tabpanel"></div>
+                <div id="ctrl-panes-grid" class="ctrl-panes-grid">
+                    <div class="ctrl-pane-card" data-ctrl-pane="sliders">
+                        <div class="ctrl-pane-bar">
+                            <span>Sliders</span>
+                            <div class="ctrl-pane-bar-actions">
+                                <button type="button" class="ctrl-pane-mini-btn ctrl-pane-popout-btn" data-popout-tab="sliders" title="Pop Sliders into its own floating window">&#8599;</button>
+                                <button type="button" class="ctrl-pane-mini-btn ctrl-pane-hide-btn" data-hide-tab="sliders" title="Hide Sliders pane">&times;</button>
+                            </div>
+                        </div>
+                        <div id="ctrl-tab-sliders" class="ctrl-body" role="tabpanel"></div>
+                    </div>
+                    <div class="ctrl-pane-card ctrl-pane-hidden" data-ctrl-pane="pads">
+                        <div class="ctrl-pane-bar">
+                            <span>Macro Pads</span>
+                            <div class="ctrl-pane-bar-actions">
+                                <button type="button" class="ctrl-pane-mini-btn ctrl-pane-popout-btn" data-popout-tab="pads" title="Pop Pads into its own floating window">&#8599;</button>
+                                <button type="button" class="ctrl-pane-mini-btn ctrl-pane-hide-btn" data-hide-tab="pads" title="Hide Pads pane">&times;</button>
+                            </div>
+                        </div>
+                        <div id="ctrl-tab-pads" class="ctrl-body" role="tabpanel"></div>
+                    </div>
+                    <div class="ctrl-pane-card ctrl-pane-hidden" data-ctrl-pane="keys">
+                        <div class="ctrl-pane-bar">
+                            <span>Keys</span>
+                            <div class="ctrl-pane-bar-actions">
+                                <button type="button" class="ctrl-pane-mini-btn ctrl-pane-popout-btn" data-popout-tab="keys" title="Pop Keys into its own floating window">&#8599;</button>
+                                <button type="button" class="ctrl-pane-mini-btn ctrl-pane-hide-btn" data-hide-tab="keys" title="Hide Keys pane">&times;</button>
+                            </div>
+                        </div>
+                        <div id="ctrl-tab-keys" class="ctrl-body" role="tabpanel"></div>
+                    </div>
+                    <div class="ctrl-pane-card ctrl-pane-hidden" data-ctrl-pane="fx">
+                        <div class="ctrl-pane-bar">
+                            <span>FX &amp; Delays</span>
+                            <div class="ctrl-pane-bar-actions">
+                                <button type="button" class="ctrl-pane-mini-btn ctrl-pane-popout-btn" data-popout-tab="fx" title="Pop FX into its own floating window">&#8599;</button>
+                                <button type="button" class="ctrl-pane-mini-btn ctrl-pane-hide-btn" data-hide-tab="fx" title="Hide FX pane">&times;</button>
+                            </div>
+                        </div>
+                        <div id="ctrl-tab-fx" class="ctrl-body" role="tabpanel"></div>
+                    </div>
+                    <div class="ctrl-pane-card ctrl-pane-hidden" data-ctrl-pane="xy">
+                        <div class="ctrl-pane-bar">
+                            <span>XY Expression Pad</span>
+                            <div class="ctrl-pane-bar-actions">
+                                <button type="button" class="ctrl-pane-mini-btn ctrl-pane-popout-btn" data-popout-tab="xy" title="Pop XY Pad into its own floating window">&#8599;</button>
+                                <button type="button" class="ctrl-pane-mini-btn ctrl-pane-hide-btn" data-hide-tab="xy" title="Hide XY Pad pane">&times;</button>
+                            </div>
+                        </div>
+                        <div id="ctrl-tab-xy" class="ctrl-body" role="tabpanel"></div>
+                    </div>
+                </div>
             </div>
 
             <div id="attached-files-tray" class="tray-floating">
@@ -7279,10 +7707,15 @@ function formatMidiMsgSummary(bytes) {
 
 function pulseMidiLed(summary) {
     const led = document.getElementById('ctrl-midi-led');
-    if (led) {
-        led.classList.add('is-pulse');
+    const hdrLed = document.getElementById('ctrl-midi-hdr-led');
+    if (led) led.classList.add('is-pulse');
+    if (hdrLed) hdrLed.classList.add('is-pulse');
+    if (led || hdrLed) {
         if (_midiLedTimer) clearTimeout(_midiLedTimer);
-        _midiLedTimer = setTimeout(() => { led.classList.remove('is-pulse'); }, 130);
+        _midiLedTimer = setTimeout(() => {
+            if (led) led.classList.remove('is-pulse');
+            if (hdrLed) hdrLed.classList.remove('is-pulse');
+        }, 130);
     }
     if (summary) {
         const mon = document.getElementById('ctrl-midi-mon');
@@ -7307,13 +7740,19 @@ function detachAllMidiInputs() {
 function syncMidiUiControls() {
     const sel = document.getElementById('ctrl-midi-port');
     const led = document.getElementById('ctrl-midi-led');
+    const hdrLed = document.getElementById('ctrl-midi-hdr-led');
     const mon = document.getElementById('ctrl-midi-mon');
     const connectedCount = activeMidiInputs.length;
+    const ledTitle = connectedCount > 0
+        ? `MIDI connected (${midiInputMode === 'all' ? connectedCount + ' input(s)' : (activeMidiInput ? activeMidiInput.name : 'active')})`
+        : 'MIDI input disconnected';
     if (led) {
         led.classList.toggle('is-connected', connectedCount > 0);
-        led.title = connectedCount > 0
-            ? `MIDI connected (${midiInputMode === 'all' ? connectedCount + ' input(s)' : (activeMidiInput ? activeMidiInput.name : 'active')})`
-            : 'MIDI input disconnected';
+        led.title = ledTitle;
+    }
+    if (hdrLed) {
+        hdrLed.classList.toggle('is-connected', connectedCount > 0);
+        hdrLed.title = ledTitle;
     }
     if (sel) {
         const inputs = midiDevices.inputs || [];
@@ -8365,15 +8804,66 @@ const DEFAULT_SLIDER_ITEMS = [
 
 const DEFAULT_PAD_ITEMS = Array.from({ length: 10 }, (_, i) => ({ slot: i, label: '', cmd: '' }));
 
+const CTRL_ALL_TABS = ['sliders', 'pads', 'keys', 'fx', 'xy'];
+const CTRL_TAB_LABELS = {
+    sliders: 'Sliders',
+    pads: 'Macro Pads',
+    keys: 'Keys',
+    fx: 'FX & Delays',
+    xy: 'XY Expression Pad'
+};
+
+const CTRL_QUICK_SLIDER_PRESETS = [
+    { id: 'cut',    name: 'Filter Cutoff',   perVoice: true,  label: 'v{V} Cut',    cmd: 'v{V} k {}',     min: 60,   max: 12000, log: true,  value: 1800 },
+    { id: 'q',      name: 'Resonance (Q)',   perVoice: true,  label: 'v{V} Res',    cmd: 'v{V} q {}',     min: 0.5,  max: 10,    log: false, value: 2.0 },
+    { id: 'jd',     name: 'Filter Drive',    perVoice: true,  label: 'v{V} Drive',  cmd: 'v{V} jd {}',    min: 0,    max: 4,     log: false, value: 1.0 },
+    { id: 'pw',     name: 'Pulse Width',     perVoice: true,  label: 'v{V} PW',     cmd: 'v{V} pw {}',    min: 0.05, max: 0.95,  log: false, value: 0.5 },
+    { id: 'a',      name: 'Voice Gain dB',   perVoice: true,  label: 'v{V} Gain',   cmd: 'v{V} a {}',     min: -36,  max: 0,     log: false, value: -6 },
+    { id: 'p',      name: 'Pan',             perVoice: true,  label: 'v{V} Pan',    cmd: 'v{V} p {}',     min: -1,   max: 1,     log: false, value: 0 },
+    { id: 'ds',     name: 'Delay Send',      perVoice: true,  label: 'v{V} Dly',    cmd: 'v{V} ds {}',    min: 0,    max: 1,     log: false, value: 0.3 },
+    { id: 'rsend',  name: 'Reverb Send',     perVoice: true,  label: 'v{V} Rev',    cmd: 'v{V} rsend {}', min: 0,    max: 1,     log: false, value: 0.2 },
+    { id: 'csend',  name: 'Chorus Send',     perVoice: true,  label: 'v{V} Cho',    cmd: 'v{V} csend {}', min: 0,    max: 1,     log: false, value: 0.25 },
+    { id: 'master', name: 'Master Vol dB',   perVoice: false, label: 'Master dB',   cmd: 'V {}',          min: -36,  max: 0,     log: false, value: -3 },
+    { id: 'bpm',    name: 'Tempo BPM',       perVoice: false, label: 'BPM',         cmd: 'M {}',          min: 60,   max: 200,   log: false, value: 128 }
+];
+
+const CTRL_XY_PRESETS = {
+    acid:  { name: 'Filter Cutoff \u00D7 Reso',  perVoice: true,  x: { label: 'Cutoff', cmd: 'v{V} k {}',     min: 80,   max: 9000, log: true  }, y: { label: 'Reso',  cmd: 'v{V} q {}',     min: 0.6, max: 9.5,  log: false } },
+    drive: { name: 'Filter Cutoff \u00D7 Drive', perVoice: true,  x: { label: 'Cutoff', cmd: 'v{V} k {}',     min: 80,   max: 9000, log: true  }, y: { label: 'Drive', cmd: 'v{V} jd {}',    min: 0,   max: 4.0,  log: false } },
+    pwm:   { name: 'Pulse Width \u00D7 Cutoff',  perVoice: true,  x: { label: 'PW',     cmd: 'v{V} pw {}',    min: 0.06, max: 0.94, log: false }, y: { label: 'Cut',   cmd: 'v{V} k {}',     min: 120, max: 9000, log: true  } },
+    space: { name: 'Delay Send \u00D7 Reverb',   perVoice: true,  x: { label: 'Delay',  cmd: 'v{V} ds {}',    min: 0,    max: 0.9,  log: false }, y: { label: 'Reverb',cmd: 'v{V} rsend {}', min: 0,   max: 0.85, log: false } },
+    fx:    { name: 'Global Chorus \u00D7 Reverb',perVoice: false, x: { label: 'Chorus', cmd: 'chorus 0.45 1.3 {} 0.05', min: 0, max: 0.85, log: false }, y: { label: 'Reverb', cmd: 'reverb 2 {} 0.30 0.45', min: 0, max: 0.75, log: false } },
+    custom:{ name: 'Custom X / Y',               perVoice: false }
+};
+
 const ctrlState = {
     tab: 'sliders',
+    visibleTabs: ['sliders'],
+    multiMode: false,
+    poppedTabs: new Map(), // tabName -> floating DOM shell
+    midiBarOpen: false,
     editing: false,
     learning: false,
     learnTarget: null, // { kind: 'slider', idx } | { kind: 'pad', slot }
+    quickVoice: 0,
+    quickPreset: 'cut',
+    xy: {
+        preset: 'acid',
+        voice: 0,
+        xNorm: 0.45,
+        yNorm: 0.30,
+        spring: false,
+        customX: { label: 'Cutoff', cmd: 'v0 k {}', min: 80, max: 9000, log: true },
+        customY: { label: 'Reso', cmd: 'v0 q {}', min: 0.6, max: 9.5, log: false }
+    },
     sliders: DEFAULT_SLIDER_ITEMS.map(x => ({ ...x })),
     pads: DEFAULT_PAD_ITEMS.map(x => ({ ...x })),
     syncedPads: new Set()
 };
+
+function saveCtrlXy() {
+    try { localStorage.setItem('skred_controls_xy_v1', JSON.stringify(ctrlState.xy)); } catch (e) {}
+}
 
 function sanitizeSliderMidi(m) {
     if (!m || typeof m !== 'object') return null;
@@ -8428,6 +8918,21 @@ function loadCtrlState() {
                         };
                     }
                 }
+            }
+        }
+    } catch (e) {}
+    try {
+        const rawXY = localStorage.getItem('skred_controls_xy_v1');
+        if (rawXY) {
+            const o = JSON.parse(rawXY);
+            if (o && typeof o === 'object') {
+                if (typeof o.preset === 'string' && CTRL_XY_PRESETS[o.preset]) ctrlState.xy.preset = o.preset;
+                if (Number.isInteger(o.voice) && o.voice >= 0 && o.voice < 128) ctrlState.xy.voice = o.voice;
+                if (Number.isFinite(Number(o.xNorm))) ctrlState.xy.xNorm = Math.max(0, Math.min(1, Number(o.xNorm)));
+                if (Number.isFinite(Number(o.yNorm))) ctrlState.xy.yNorm = Math.max(0, Math.min(1, Number(o.yNorm)));
+                ctrlState.xy.spring = !!o.spring;
+                if (o.customX && typeof o.customX.cmd === 'string') ctrlState.xy.customX = { ...ctrlState.xy.customX, ...o.customX };
+                if (o.customY && typeof o.customY.cmd === 'string') ctrlState.xy.customY = { ...ctrlState.xy.customY, ...o.customY };
             }
         }
     } catch (e) {}
@@ -9554,40 +10059,392 @@ function renderCtrlFxTab(fxEl) {
     fxEl.appendChild(sendsBox);
 }
 
+function getXyAxes() {
+    const xy = ctrlState.xy;
+    if (xy.preset === 'custom') {
+        return { x: xy.customX, y: xy.customY };
+    }
+    const p = CTRL_XY_PRESETS[xy.preset] || CTRL_XY_PRESETS.acid;
+    const v = String(xy.voice | 0);
+    return {
+        x: { ...p.x, cmd: p.x.cmd.replace(/\{V\}/g, v) },
+        y: { ...p.y, cmd: p.y.cmd.replace(/\{V\}/g, v) }
+    };
+}
+
+let _xySendTimer = null;
+function dispatchXyValues(xNorm, yNorm, immediate) {
+    const axes = getXyAxes();
+    const xVal = sliderNormToVal(axes.x, xNorm);
+    const yVal = sliderNormToVal(axes.y, yNorm);
+    const sendNow = () => {
+        if (!ensureBooted()) return;
+        const c1 = axes.x.cmd.includes('{}') ? axes.x.cmd.replace(/\{\}/g, formatSliderValue(xVal, axes.x)) : `${axes.x.cmd} ${formatSliderValue(xVal, axes.x)}`;
+        const c2 = axes.y.cmd.includes('{}') ? axes.y.cmd.replace(/\{\}/g, formatSliderValue(yVal, axes.y)) : `${axes.y.cmd} ${formatSliderValue(yVal, axes.y)}`;
+        sendSkredCommand(`${c1}\n${c2}`);
+    };
+    if (immediate) {
+        if (_xySendTimer) { clearTimeout(_xySendTimer); _xySendTimer = null; }
+        sendNow();
+    } else if (!_xySendTimer) {
+        _xySendTimer = setTimeout(() => {
+            _xySendTimer = null;
+            sendNow();
+        }, 28);
+    }
+    return { xVal, yVal, axes };
+}
+
+function renderCtrlXyTab(xyEl) {
+    if (!xyEl) return;
+    const xy = ctrlState.xy;
+    const presetObj = CTRL_XY_PRESETS[xy.preset] || CTRL_XY_PRESETS.acid;
+    xyEl.innerHTML = '';
+
+    const tb = document.createElement('div');
+    tb.className = 'xy-toolbar';
+
+    const pSel = document.createElement('select');
+    pSel.className = 'xy-select';
+    pSel.title = 'XY Pad preset mapping';
+    for (const [key, def] of Object.entries(CTRL_XY_PRESETS)) {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = def.name;
+        if (key === xy.preset) opt.selected = true;
+        pSel.appendChild(opt);
+    }
+    pSel.addEventListener('change', () => {
+        xy.preset = pSel.value;
+        saveCtrlXy();
+        renderCtrlXyTab(xyEl);
+    });
+    tb.appendChild(pSel);
+
+    if (presetObj.perVoice) {
+        const vSel = document.createElement('select');
+        vSel.className = 'xy-select';
+        vSel.title = 'Target voice for XY Pad';
+        for (let v = 0; v < 32; v++) {
+            const opt = document.createElement('option');
+            opt.value = String(v);
+            opt.textContent = `v${v}`;
+            if (v === (xy.voice | 0)) opt.selected = true;
+            vSel.appendChild(opt);
+        }
+        vSel.addEventListener('change', () => {
+            xy.voice = parseInt(vSel.value, 10) || 0;
+            saveCtrlXy();
+            renderCtrlXyTab(xyEl);
+        });
+        tb.appendChild(vSel);
+    }
+
+    const springBtn = document.createElement('button');
+    springBtn.type = 'button';
+    springBtn.className = 'editor-btn' + (xy.spring ? ' active' : '');
+    springBtn.textContent = xy.spring ? 'Spring: ON' : 'Latch';
+    springBtn.title = 'Toggle Latch (stays where released) vs Spring (returns to center on release)';
+    springBtn.style.marginLeft = 'auto';
+    springBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        xy.spring = !xy.spring;
+        saveCtrlXy();
+        renderCtrlXyTab(xyEl);
+    });
+    tb.appendChild(springBtn);
+    xyEl.appendChild(tb);
+
+    const surface = document.createElement('div');
+    surface.className = 'xy-surface';
+    const crossX = document.createElement('div'); crossX.className = 'xy-cross-x';
+    const crossY = document.createElement('div'); crossY.className = 'xy-cross-y';
+    const puck = document.createElement('div'); puck.className = 'xy-puck';
+    const lblX = document.createElement('span'); lblX.className = 'xy-axis-label is-x';
+    const lblY = document.createElement('span'); lblY.className = 'xy-axis-label is-y';
+    surface.appendChild(crossX);
+    surface.appendChild(crossY);
+    surface.appendChild(puck);
+    surface.appendChild(lblX);
+    surface.appendChild(lblY);
+
+    function syncVisual(nx, ny) {
+        const xPct = (nx * 100).toFixed(2) + '%';
+        const yPct = ((1 - ny) * 100).toFixed(2) + '%';
+        crossX.style.left = xPct;
+        crossY.style.top = yPct;
+        puck.style.left = xPct;
+        puck.style.top = yPct;
+        const curAxes = getXyAxes();
+        const xv = formatSliderValue(sliderNormToVal(curAxes.x, nx), curAxes.x);
+        const yv = formatSliderValue(sliderNormToVal(curAxes.y, ny), curAxes.y);
+        lblX.textContent = `X ${curAxes.x.label}: ${xv}`;
+        lblY.textContent = `Y ${curAxes.y.label}: ${yv}`;
+    }
+    syncVisual(xy.xNorm, xy.yNorm);
+
+    let activePid = null;
+    function updateFromPointer(e, immediate) {
+        const rect = surface.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
+        xy.xNorm = nx;
+        xy.yNorm = ny;
+        syncVisual(nx, ny);
+        dispatchXyValues(nx, ny, immediate);
+    }
+    surface.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof unlockAudio === 'function') unlockAudio();
+        activePid = e.pointerId;
+        surface.classList.add('is-dragging');
+        try { surface.setPointerCapture(e.pointerId); } catch (_) {}
+        updateFromPointer(e, true);
+    });
+    surface.addEventListener('pointermove', (e) => {
+        if (activePid !== e.pointerId) return;
+        e.preventDefault();
+        updateFromPointer(e, false);
+    });
+    const endDrag = (e) => {
+        if (activePid !== e.pointerId) return;
+        activePid = null;
+        surface.classList.remove('is-dragging');
+        try { surface.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (xy.spring) {
+            xy.xNorm = 0.5;
+            xy.yNorm = 0.5;
+            syncVisual(0.5, 0.5);
+            dispatchXyValues(0.5, 0.5, true);
+        } else {
+            dispatchXyValues(xy.xNorm, xy.yNorm, true);
+        }
+        saveCtrlXy();
+    };
+    surface.addEventListener('pointerup', endDrag);
+    surface.addEventListener('pointercancel', endDrag);
+    xyEl.appendChild(surface);
+
+    if (xy.preset === 'custom') {
+        const makeAxisRow = (axisKey, obj) => {
+            const row = document.createElement('div');
+            row.className = 'xy-custom-grid';
+            const tag = document.createElement('span');
+            tag.textContent = axisKey;
+            tag.style.cssText = 'font-weight:700;color:var(--color-system);';
+            const cmdIn = document.createElement('input');
+            cmdIn.type = 'text'; cmdIn.value = obj.cmd; cmdIn.placeholder = 'v0 k {}'; cmdIn.spellcheck = false;
+            cmdIn.addEventListener('input', () => { obj.cmd = cmdIn.value; saveCtrlXy(); });
+            const minIn = document.createElement('input');
+            minIn.type = 'number'; minIn.step = 'any'; minIn.value = String(obj.min);
+            minIn.addEventListener('change', () => { const n = Number(minIn.value); if (Number.isFinite(n)) { obj.min = n; saveCtrlXy(); syncVisual(xy.xNorm, xy.yNorm); } });
+            const maxIn = document.createElement('input');
+            maxIn.type = 'number'; maxIn.step = 'any'; maxIn.value = String(obj.max);
+            maxIn.addEventListener('change', () => { const n = Number(maxIn.value); if (Number.isFinite(n)) { obj.max = n; saveCtrlXy(); syncVisual(xy.xNorm, xy.yNorm); } });
+            const logBtn = document.createElement('button');
+            logBtn.type = 'button'; logBtn.className = 'editor-btn';
+            logBtn.textContent = obj.log ? 'LOG' : 'LIN';
+            logBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                obj.log = !obj.log;
+                saveCtrlXy();
+                renderCtrlXyTab(xyEl);
+            });
+            row.appendChild(tag); row.appendChild(cmdIn); row.appendChild(minIn); row.appendChild(maxIn); row.appendChild(logBtn);
+            return row;
+        };
+        xyEl.appendChild(makeAxisRow('X', xy.customX));
+        xyEl.appendChild(makeAxisRow('Y', xy.customY));
+    }
+}
+
+function popoutCtrlTab(tabName) {
+    if (!CTRL_ALL_TABS.includes(tabName)) return;
+    if (window.innerWidth <= 680) return; // desktop pop-out only
+    if (ctrlState.poppedTabs.has(tabName)) {
+        const existing = ctrlState.poppedTabs.get(tabName);
+        if (typeof bringPanelToFront === 'function') bringPanelToFront(existing);
+        return;
+    }
+    const bodyEl = document.getElementById(`ctrl-tab-${tabName}`);
+    if (!bodyEl) return;
+
+    const win = document.createElement('div');
+    win.className = 'ctrl-popout-win';
+    win.id = `ctrl-popout-${tabName}`;
+    win.dataset.popoutPane = tabName;
+    const offset = ctrlState.poppedTabs.size * 28;
+    win.style.left = Math.min(window.innerWidth - 360, 64 + offset) + 'px';
+    win.style.top = Math.min(window.innerHeight - 260, 74 + offset) + 'px';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'ctrl-popout-hdr';
+    const title = document.createElement('span');
+    title.textContent = (CTRL_TAB_LABELS[tabName] || tabName).toUpperCase();
+    const acts = document.createElement('div');
+    acts.className = 'scope-actions';
+    const dockBtn = document.createElement('button');
+    dockBtn.type = 'button';
+    dockBtn.className = 'editor-btn';
+    dockBtn.textContent = 'Dock';
+    dockBtn.title = `Dock ${CTRL_TAB_LABELS[tabName]} back into Controls`;
+    dockBtn.addEventListener('click', (e) => { e.stopPropagation(); dockCtrlTab(tabName); });
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'editor-btn';
+    closeBtn.innerHTML = '&times;';
+    closeBtn.title = `Close & dock ${CTRL_TAB_LABELS[tabName]}`;
+    closeBtn.addEventListener('click', (e) => { e.stopPropagation(); dockCtrlTab(tabName); });
+    acts.appendChild(dockBtn);
+    acts.appendChild(closeBtn);
+    hdr.appendChild(title);
+    hdr.appendChild(acts);
+
+    const slot = document.createElement('div');
+    slot.className = 'ctrl-popout-body';
+    bodyEl.classList.remove('ctrl-pane-hidden');
+    slot.appendChild(bodyEl);
+    win.appendChild(hdr);
+    win.appendChild(slot);
+    document.body.appendChild(win);
+
+    // Draggable header
+    let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+    hdr.addEventListener('pointerdown', (e) => {
+        if (e.target && e.target.closest('button')) return;
+        const r = win.getBoundingClientRect();
+        dragging = true; sx = e.clientX; sy = e.clientY; sl = r.left; st = r.top;
+        win.style.left = sl + 'px'; win.style.top = st + 'px'; win.style.right = 'auto';
+        hdr.setPointerCapture(e.pointerId);
+    });
+    hdr.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        win.style.left = Math.min(Math.max(0, window.innerWidth - win.offsetWidth), Math.max(0, sl + e.clientX - sx)) + 'px';
+        win.style.top = Math.min(Math.max(0, window.innerHeight - win.offsetHeight), Math.max(0, st + e.clientY - sy)) + 'px';
+    });
+    const end = (e) => { if (!dragging) return; dragging = false; try { hdr.releasePointerCapture(e.pointerId); } catch (_) {} };
+    hdr.addEventListener('pointerup', end);
+    hdr.addEventListener('pointercancel', end);
+
+    ctrlState.poppedTabs.set(tabName, win);
+    ctrlState.visibleTabs = ctrlState.visibleTabs.filter(t => t !== tabName);
+    if (ctrlState.visibleTabs.length === 0) {
+        const fallback = CTRL_ALL_TABS.find(t => !ctrlState.poppedTabs.has(t));
+        if (fallback) ctrlState.visibleTabs = [fallback];
+    }
+    if (ctrlState.visibleTabs.length > 0 && !ctrlState.visibleTabs.includes(ctrlState.tab)) {
+        ctrlState.tab = ctrlState.visibleTabs[0];
+    }
+    if (typeof bringPanelToFront === 'function') bringPanelToFront(win);
+    renderCtrlPanel();
+}
+
+function dockCtrlTab(tabName) {
+    const win = ctrlState.poppedTabs.get(tabName);
+    if (!win) return;
+    const bodyEl = document.getElementById(`ctrl-tab-${tabName}`);
+    const card = document.querySelector(`.ctrl-pane-card[data-ctrl-pane="${tabName}"]`);
+    if (bodyEl && card) {
+        card.appendChild(bodyEl);
+    }
+    win.remove();
+    ctrlState.poppedTabs.delete(tabName);
+    if (!ctrlState.visibleTabs.includes(tabName)) {
+        if (ctrlState.multiMode) ctrlState.visibleTabs.push(tabName);
+        else ctrlState.visibleTabs = [tabName];
+    }
+    ctrlState.tab = tabName;
+    renderCtrlPanel();
+}
+
+function dockAllCtrlPopouts() {
+    for (const tabName of Array.from(ctrlState.poppedTabs.keys())) {
+        dockCtrlTab(tabName);
+    }
+}
+
+function isCtrlTabActiveAnywhere(tabName) {
+    return ctrlState.visibleTabs.includes(tabName) || ctrlState.poppedTabs.has(tabName);
+}
+
 function renderCtrlPanel() {
     const slidersEl = document.getElementById('ctrl-tab-sliders');
     const padsEl = document.getElementById('ctrl-tab-pads');
     const keysEl = document.getElementById('ctrl-tab-keys');
     const fxEl = document.getElementById('ctrl-tab-fx');
+    const xyEl = document.getElementById('ctrl-tab-xy');
+    const panesGrid = document.getElementById('ctrl-panes-grid');
     const editBtn = document.getElementById('ctrl-edit-btn');
     const learnBtn = document.getElementById('ctrl-learn-btn');
-    const midiBar = sliderBar ? sliderBar.querySelector('.ctrl-midi-bar') : null;
+    const multiBtn = document.getElementById('ctrl-multi-btn');
+    const midiToggleBtn = document.getElementById('ctrl-midi-toggle-btn');
+    const midiBar = document.getElementById('ctrl-midi-bar');
     if (!slidersEl || !padsEl) return;
 
+    ctrlState.visibleTabs = ctrlState.visibleTabs.filter(t => CTRL_ALL_TABS.includes(t) && !ctrlState.poppedTabs.has(t));
+    if (ctrlState.visibleTabs.length === 0) {
+        const fallback = CTRL_ALL_TABS.find(t => !ctrlState.poppedTabs.has(t));
+        if (fallback) ctrlState.visibleTabs = [fallback];
+    }
+    if (ctrlState.visibleTabs.length > 0 && !ctrlState.visibleTabs.includes(ctrlState.tab)) {
+        ctrlState.tab = ctrlState.visibleTabs[0];
+    }
+
+    const isMultiVisible = ctrlState.visibleTabs.length >= 2;
+    if (panesGrid) panesGrid.classList.toggle('is-multi', isMultiVisible);
+    if (sliderBar) sliderBar.classList.toggle('is-multi', isMultiVisible);
+    if (multiBtn) {
+        multiBtn.classList.toggle('active', ctrlState.multiMode || isMultiVisible);
+        multiBtn.textContent = (window.innerWidth <= 680) ? 'Split' : 'Multi';
+    }
+    if (midiToggleBtn) midiToggleBtn.classList.toggle('active', ctrlState.midiBarOpen);
+    if (midiBar) midiBar.classList.toggle('ctrl-midi-collapsed', !ctrlState.midiBarOpen);
+
     document.querySelectorAll('.ctrl-tab-btn').forEach(b => {
-        const active = b.dataset.ctrlTab === ctrlState.tab;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        const t = b.dataset.ctrlTab;
+        const isVis = ctrlState.visibleTabs.includes(t);
+        const isPop = ctrlState.poppedTabs.has(t);
+        b.classList.toggle('active', isVis);
+        b.classList.toggle('is-popped', isPop);
+        b.setAttribute('aria-selected', (isVis || isPop) ? 'true' : 'false');
+        let mark = b.querySelector('.ctrl-pop-mark');
+        if (isPop && !mark) {
+            mark = document.createElement('span');
+            mark.className = 'ctrl-pop-mark';
+            mark.textContent = '\u2197';
+            b.appendChild(mark);
+        } else if (!isPop && mark) {
+            mark.remove();
+        }
     });
-    slidersEl.classList.toggle('ctrl-pane-hidden', ctrlState.tab !== 'sliders');
-    padsEl.classList.toggle('ctrl-pane-hidden', ctrlState.tab !== 'pads');
-    if (keysEl) keysEl.classList.toggle('ctrl-pane-hidden', ctrlState.tab !== 'keys');
-    if (fxEl) fxEl.classList.toggle('ctrl-pane-hidden', ctrlState.tab !== 'fx');
-    if (midiBar) midiBar.classList.toggle('ctrl-pane-hidden', ctrlState.tab === 'fx');
+
+    for (const t of CTRL_ALL_TABS) {
+        const card = document.querySelector(`.ctrl-pane-card[data-ctrl-pane="${t}"]`);
+        const isDockedVis = ctrlState.visibleTabs.includes(t) && !ctrlState.poppedTabs.has(t);
+        if (card) card.classList.toggle('ctrl-pane-hidden', !isDockedVis);
+    }
+
+    const canEdit = isCtrlTabActiveAnywhere('sliders') || isCtrlTabActiveAnywhere('pads');
+    const canLearn = canEdit || isCtrlTabActiveAnywhere('keys');
     if (editBtn) {
         editBtn.classList.toggle('active', ctrlState.editing);
         editBtn.textContent = ctrlState.editing ? 'Done' : 'Edit';
-        editBtn.style.display = (ctrlState.tab === 'keys' || ctrlState.tab === 'fx') ? 'none' : '';
+        editBtn.style.display = canEdit ? '' : 'none';
     }
     if (learnBtn) {
-        learnBtn.style.display = ctrlState.tab === 'fx' ? 'none' : '';
+        learnBtn.style.display = canLearn ? '' : 'none';
     }
     updateCtrlLearnBanner();
-    if (keysEl && ctrlState.tab === 'keys') {
+    if (keysEl && isCtrlTabActiveAnywhere('keys')) {
         renderCtrlKeysTab(keysEl);
     }
-    if (fxEl && ctrlState.tab === 'fx') {
+    if (fxEl && isCtrlTabActiveAnywhere('fx')) {
         renderCtrlFxTab(fxEl);
+    }
+    if (xyEl && isCtrlTabActiveAnywhere('xy')) {
+        renderCtrlXyTab(xyEl);
     }
 
     // Render Sliders tab
@@ -9780,6 +10637,69 @@ function renderCtrlPanel() {
             card.appendChild(line2);
             slidersEl.appendChild(card);
         });
+
+        const quickBar = document.createElement('div');
+        quickBar.className = 'ctrl-quick-bar';
+        const qLbl = document.createElement('span');
+        qLbl.textContent = 'Quick Add:';
+        qLbl.style.cssText = 'font-weight:700;color:var(--color-system);';
+        const qVoiceSel = document.createElement('select');
+        qVoiceSel.title = 'Target voice for quick slider preset';
+        for (let v = 0; v < 32; v++) {
+            const opt = document.createElement('option');
+            opt.value = String(v);
+            opt.textContent = `v${v}`;
+            if (v === (ctrlState.quickVoice | 0)) opt.selected = true;
+            qVoiceSel.appendChild(opt);
+        }
+        qVoiceSel.addEventListener('change', () => { ctrlState.quickVoice = parseInt(qVoiceSel.value, 10) || 0; });
+
+        const qPresetSel = document.createElement('select');
+        qPresetSel.title = 'Parameter preset';
+        for (const p of CTRL_QUICK_SLIDER_PRESETS) {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.name;
+            if (p.id === ctrlState.quickPreset) opt.selected = true;
+            qPresetSel.appendChild(opt);
+        }
+        const syncQuickVoiceVis = () => {
+            const p = CTRL_QUICK_SLIDER_PRESETS.find(x => x.id === qPresetSel.value);
+            qVoiceSel.style.display = (p && !p.perVoice) ? 'none' : '';
+        };
+        qPresetSel.addEventListener('change', () => {
+            ctrlState.quickPreset = qPresetSel.value;
+            syncQuickVoiceVis();
+        });
+        syncQuickVoiceVis();
+
+        const qAddBtn = document.createElement('button');
+        qAddBtn.type = 'button';
+        qAddBtn.className = 'editor-btn';
+        qAddBtn.textContent = '+ Quick';
+        qAddBtn.title = 'Add pre-scaled slider for selected voice & parameter';
+        qAddBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (ctrlState.sliders.length >= 16) return;
+            const p = CTRL_QUICK_SLIDER_PRESETS.find(x => x.id === qPresetSel.value) || CTRL_QUICK_SLIDER_PRESETS[0];
+            const v = String(ctrlState.quickVoice | 0);
+            ctrlState.sliders.push({
+                label: p.label.replace(/\{V\}/g, v),
+                cmd: p.cmd.replace(/\{V\}/g, v),
+                min: p.min,
+                max: p.max,
+                log: p.log,
+                value: p.value,
+                midi: null
+            });
+            saveCtrlSliders();
+            renderCtrlPanel();
+        });
+        quickBar.appendChild(qLbl);
+        quickBar.appendChild(qVoiceSel);
+        quickBar.appendChild(qPresetSel);
+        quickBar.appendChild(qAddBtn);
+        slidersEl.appendChild(quickBar);
 
         const footer = document.createElement('div');
         footer.className = 'ctrl-footer-bar';
@@ -10075,12 +10995,113 @@ if (midiDesiredPort && midiDesiredPort !== 'off' && navigator.requestMIDIAccess)
     applyMidiInputSelection(midiDesiredPort, true);
 }
 
+function handleCtrlTabClick(tabName, toggleMulti) {
+    if (!CTRL_ALL_TABS.includes(tabName)) return;
+    if (ctrlState.poppedTabs.has(tabName)) {
+        if (toggleMulti) {
+            dockCtrlTab(tabName);
+            return;
+        }
+        const win = ctrlState.poppedTabs.get(tabName);
+        if (typeof bringPanelToFront === 'function') bringPanelToFront(win);
+        return;
+    }
+    const isMobile = window.innerWidth <= 680;
+    if (toggleMulti) {
+        const idx = ctrlState.visibleTabs.indexOf(tabName);
+        if (idx >= 0) {
+            if (ctrlState.visibleTabs.length > 1) {
+                ctrlState.visibleTabs.splice(idx, 1);
+            }
+        } else {
+            ctrlState.visibleTabs.push(tabName);
+            if (isMobile && ctrlState.visibleTabs.length > 2) {
+                const dropIdx = ctrlState.visibleTabs.findIndex(t => t !== tabName && t !== 'keys');
+                ctrlState.visibleTabs.splice(dropIdx >= 0 ? dropIdx : 0, 1);
+            }
+        }
+        ctrlState.tab = ctrlState.visibleTabs[ctrlState.visibleTabs.length - 1] || tabName;
+    } else {
+        ctrlState.tab = tabName;
+        ctrlState.visibleTabs = [tabName];
+    }
+    renderCtrlPanel();
+}
+
 document.querySelectorAll('.ctrl-tab-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        ctrlState.tab = btn.dataset.ctrlTab || 'sliders';
-        renderCtrlPanel();
+        const tabName = btn.dataset.ctrlTab || 'sliders';
+        handleCtrlTabClick(tabName, !!(e.shiftKey || ctrlState.multiMode));
     });
+});
+
+const ctrlMultiBtn = document.getElementById('ctrl-multi-btn');
+if (ctrlMultiBtn) ctrlMultiBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isMobile = window.innerWidth <= 680;
+    if (ctrlState.multiMode || ctrlState.visibleTabs.length >= 2) {
+        ctrlState.multiMode = false;
+        ctrlState.visibleTabs = [ctrlState.tab || 'sliders'];
+    } else {
+        ctrlState.multiMode = true;
+        const cur = ctrlState.visibleTabs[0] || 'sliders';
+        const partner = (cur === 'keys') ? 'sliders'
+            : (cur === 'pads') ? 'fx'
+            : 'keys';
+        if (!ctrlState.poppedTabs.has(partner) && !ctrlState.visibleTabs.includes(partner)) {
+            ctrlState.visibleTabs.push(partner);
+        }
+        if (isMobile && ctrlState.visibleTabs.length > 2) {
+            ctrlState.visibleTabs = ctrlState.visibleTabs.slice(-2);
+        }
+    }
+    renderCtrlPanel();
+});
+
+const ctrlPopoutBtn = document.getElementById('ctrl-popout-btn');
+if (ctrlPopoutBtn) ctrlPopoutBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    popoutCtrlTab(ctrlState.tab || ctrlState.visibleTabs[0] || 'sliders');
+});
+
+const ctrlMidiToggleBtn = document.getElementById('ctrl-midi-toggle-btn');
+if (ctrlMidiToggleBtn) ctrlMidiToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    ctrlState.midiBarOpen = !ctrlState.midiBarOpen;
+    renderCtrlPanel();
+});
+
+document.querySelectorAll('.ctrl-pane-popout-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        popoutCtrlTab(btn.dataset.popoutTab);
+    });
+});
+
+document.querySelectorAll('.ctrl-pane-hide-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const t = btn.dataset.hideTab;
+        if (ctrlState.visibleTabs.length > 1) {
+            ctrlState.visibleTabs = ctrlState.visibleTabs.filter(x => x !== t);
+            if (ctrlState.visibleTabs.length === 1) ctrlState.multiMode = false;
+            renderCtrlPanel();
+        }
+    });
+});
+
+window.addEventListener('resize', () => {
+    const isMob = window.innerWidth <= 680;
+    const mb = document.getElementById('ctrl-multi-btn');
+    if (mb) mb.textContent = isMob ? 'Split' : 'Multi';
+    if (isMob && ctrlState.visibleTabs.length > 2) {
+        const keep = ctrlState.visibleTabs.includes('keys')
+            ? [ctrlState.visibleTabs.find(t => t !== 'keys') || 'sliders', 'keys']
+            : ctrlState.visibleTabs.slice(-2);
+        ctrlState.visibleTabs = keep;
+        renderCtrlPanel();
+    }
 });
 
 const ctrlEditBtn = document.getElementById('ctrl-edit-btn');
@@ -10363,6 +11384,7 @@ if (sliderDockBtn) sliderDockBtn.addEventListener('click', (e) => {
                 el.style.height = '';
                 el.style.zIndex = '';
             }
+            if (typeof dockAllCtrlPopouts === 'function') dockAllCtrlPopouts();
             if (edPane) edPane.style.zIndex = '';
             syncWorkspaceDockClasses();
             const mm = document.getElementById('more-menu');
@@ -10497,6 +11519,7 @@ document.getElementById('histDown').addEventListener('pointerdown', (e) => { e.p
 
 document.addEventListener('click', (e) => {
     if (e.target.closest('#slider-bar')) return;
+    if (e.target.closest('.ctrl-popout-win')) return;
     if (e.target.closest('#function-bar')) return;
     if (e.target.closest('#output')) return;
     if (e.target.closest('#editor-pane')) return;
@@ -13386,6 +14409,10 @@ function mapWaveCuesToPads(preview) {
     saveCtrlPads();
     syncBoundPadsToEngine();
     ctrlState.tab = 'pads';
+    if (!ctrlState.poppedTabs.has('pads') && !ctrlState.visibleTabs.includes('pads')) {
+        if (ctrlState.multiMode) ctrlState.visibleTabs.push('pads');
+        else ctrlState.visibleTabs = ['pads'];
+    }
     ctrlState.editing = false;
     if (sliderBar && sliderBar.classList.contains('slider-hidden')) {
         sliderBar.classList.remove('slider-hidden');
@@ -18315,7 +19342,7 @@ function openSeqExportPanel() {
 
 // --- Global Click-to-Front Z-Order Manager for All Floating Panels ---
 let topPanelZ = 1230;
-const FLOATING_PANEL_SELECTOR = '#racks-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #seq-export-panel, #scope-panel, #help-panel, #log-panel, #slider-bar.slider-floating, #attached-files-tray.tray-floating, #editor-pane.editor-floating, #repl-pane.repl-floating, #ai-copilot-drawer';
+const FLOATING_PANEL_SELECTOR = '#racks-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #seq-export-panel, #scope-panel, #help-panel, #log-panel, #slider-bar.slider-floating, .ctrl-popout-win, #attached-files-tray.tray-floating, #editor-pane.editor-floating, #repl-pane.repl-floating, #ai-copilot-drawer';
 
 function bringPanelToFront(el) {
     if (!el || !el.style) return;
