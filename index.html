@@ -9012,6 +9012,7 @@ const ctrlState = {
         xNorm: 0.45,
         yNorm: 0.30,
         spring: false,
+        gate: false,
         customX: { label: 'Cutoff', cmd: 'v0 k {}', min: 80, max: 9000, log: true },
         customY: { label: 'Reso', cmd: 'v0 q {}', min: 0.6, max: 9.5, log: false }
     },
@@ -10238,8 +10239,10 @@ function dispatchXyValues(xNorm, yNorm, immediate) {
     const yVal = sliderNormToVal(axes.y, yNorm);
     const sendNow = () => {
         if (!ensureBooted()) return;
-        const c1 = axes.x.cmd.includes('{}') ? axes.x.cmd.replace(/\{\}/g, formatSliderValue(xVal, axes.x)) : `${axes.x.cmd} ${formatSliderValue(xVal, axes.x)}`;
-        const c2 = axes.y.cmd.includes('{}') ? axes.y.cmd.replace(/\{\}/g, formatSliderValue(yVal, axes.y)) : `${axes.y.cmd} ${formatSliderValue(yVal, axes.y)}`;
+        const fx = formatCtrlValForCmd(xVal);
+        const fy = formatCtrlValForCmd(yVal);
+        const c1 = axes.x.cmd.includes('{}') ? axes.x.cmd.replace(/\{\}/g, fx) : `${axes.x.cmd} ${fx}`;
+        const c2 = axes.y.cmd.includes('{}') ? axes.y.cmd.replace(/\{\}/g, fy) : `${axes.y.cmd} ${fy}`;
         sendSkredCommand(`${c1}\n${c2}`);
     };
     if (immediate) {
@@ -10297,6 +10300,32 @@ function renderCtrlXyTab(xyEl) {
             renderCtrlXyTab(xyEl);
         });
         tb.appendChild(vSel);
+
+        const gateBtn = document.createElement('button');
+        gateBtn.type = 'button';
+        gateBtn.className = 'editor-btn' + (xy.gate ? ' active' : '');
+        gateBtn.textContent = xy.gate ? 'Gate: ON' : 'Gate';
+        gateBtn.title = 'Kaoss mode: touching the XY pad triggers voice ON and releasing turns it OFF';
+        gateBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            xy.gate = !xy.gate;
+            saveCtrlXy();
+            renderCtrlXyTab(xyEl);
+        });
+        tb.appendChild(gateBtn);
+
+        if (xy.preset === 'acid' || xy.preset === 'drive' || xy.preset === 'pwm') {
+            const lpBtn = document.createElement('button');
+            lpBtn.type = 'button';
+            lpBtn.className = 'editor-btn';
+            lpBtn.textContent = 'LP On';
+            lpBtn.title = `Enable lowpass filter on v${xy.voice | 0} (v${xy.voice | 0} j1)`;
+            lpBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (ensureBooted()) sendSkredCommand(`v${xy.voice | 0} j1`);
+            });
+            tb.appendChild(lpBtn);
+        }
     }
 
     const springBtn = document.createElement('button');
@@ -10335,8 +10364,8 @@ function renderCtrlXyTab(xyEl) {
         puck.style.left = xPct;
         puck.style.top = yPct;
         const curAxes = getXyAxes();
-        const xv = formatSliderValue(sliderNormToVal(curAxes.x, nx), curAxes.x);
-        const yv = formatSliderValue(sliderNormToVal(curAxes.y, ny), curAxes.y);
+        const xv = formatCtrlValForCmd(sliderNormToVal(curAxes.x, nx));
+        const yv = formatCtrlValForCmd(sliderNormToVal(curAxes.y, ny));
         lblX.textContent = `X ${curAxes.x.label}: ${xv}`;
         lblY.textContent = `Y ${curAxes.y.label}: ${yv}`;
     }
@@ -10361,6 +10390,9 @@ function renderCtrlXyTab(xyEl) {
         surface.classList.add('is-dragging');
         try { surface.setPointerCapture(e.pointerId); } catch (_) {}
         updateFromPointer(e, true);
+        if (xy.gate && presetObj.perVoice && ensureBooted()) {
+            sendSkredCommand(`v${xy.voice | 0} on`);
+        }
     });
     surface.addEventListener('pointermove', (e) => {
         if (activePid !== e.pointerId) return;
@@ -10379,6 +10411,9 @@ function renderCtrlXyTab(xyEl) {
             dispatchXyValues(0.5, 0.5, true);
         } else {
             dispatchXyValues(xy.xNorm, xy.yNorm, true);
+        }
+        if (xy.gate && presetObj.perVoice && ensureBooted()) {
+            sendSkredCommand(`v${xy.voice | 0} off`);
         }
         saveCtrlXy();
     };
