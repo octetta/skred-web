@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Happy Holidays from Osko! — sk3 Live Synth Card</title>
+  <meta name="description" content="Happy Holidays from Osko! A 100% live-synthesized deep club disco &amp; New Wave holiday groove running right in your browser on sk3." />
+  <meta property="og:title" content="Happy Holidays from Osko!" />
+  <meta property="og:description" content="Tap to play a live-synthesized club disco &amp; New Wave holiday greeting powered by sk3." />
+  <meta property="og:image" content="https://octetta.github.io/skred-web/osko-santa-512.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Happy Holidays from Osko!" />
+  <meta name="twitter:description" content="Tap to play a live-synthesized club disco &amp; New Wave holiday groove powered by sk3." />
+  <meta name="twitter:image" content="https://octetta.github.io/skred-web/osko-santa-512.png" />
+  <link rel="icon" type="image/png" href="osko-santa.png" />
+  <link rel="apple-touch-icon" href="osko-santa-512.png" />
+  <script src="coi-serviceworker.min.js"></script>
+  <style>
+    :root {
+      --bg-top: #07111c;
+      --bg-bot: #110b19;
+      --card-bg: rgba(15, 25, 38, 0.88);
+      --card-border: rgba(82, 130, 168, 0.34);
+      --text: #eef6ff;
+      --muted: #98aec8;
+      --emerald: #34d399;
+      --crimson: #ef4444;
+      --crimson-hi: #f87171;
+      --gold: #fbbf24;
+      --scope-bg: #070d16;
+      --scope-border: #23384f;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 20% 10%, #142a3d 0%, var(--bg-top) 48%, var(--bg-bot) 100%);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(18px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom));
+    }
+
+    .holiday-card {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 22px 20px 18px;
+      box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.58),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+        0 0 42px rgba(52, 211, 153, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .osko-stage {
+      flex: 0 0 auto;
+      width: 106px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 45%, rgba(52, 211, 153, 0.20), rgba(239, 68, 68, 0.12) 60%, rgba(7, 13, 22, 0.85) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.30);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #osko-img {
+      width: 92px;
+      height: auto;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      transform-origin: 50% 88%;
+      transition: transform 60ms ease-out;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .hero-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .holiday-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 7px;
+    }
+
+    .holiday-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--crimson-hi);
+      box-shadow: 0 0 8px var(--crimson);
+    }
+
+    .holiday-badge.is-live .dot {
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    h1 {
+      margin: 0 0 5px;
+      font-size: clamp(22px, 5vw, 30px);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      background: linear-gradient(95deg, #ffffff 0%, #d1fae5 52%, #fde68a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .play-btn {
+      flex: 1 1 210px;
+      appearance: none;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 13px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35), 0 1px 0 rgba(255, 255, 255, 0.25) inset;
+      transition: transform 90ms ease, filter 120ms ease, background 160ms ease;
+    }
+
+    .play-btn:hover { filter: brightness(1.08); }
+    .play-btn:active { transform: scale(0.985); }
+    .play-btn.is-playing {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      border-color: rgba(52, 211, 153, 0.65);
+      box-shadow: 0 8px 24px rgba(5, 150, 105, 0.35), 0 1px 0 rgba(255, 255, 255, 0.22) inset;
+    }
+    .play-btn:disabled {
+      opacity: 0.72;
+      cursor: wait;
+    }
+
+    .sec-btn {
+      appearance: none;
+      border: 1px solid var(--scope-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 12px 13px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+    .sec-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+
+    .vol-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(7, 13, 22, 0.45);
+    }
+
+    .vol-wrap input[type="range"] {
+      width: 82px;
+      accent-color: var(--emerald);
+    }
+
+    .scope-card {
+      background: var(--scope-bg);
+      border: 1px solid var(--scope-border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scope-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .scope-head strong {
+      color: var(--emerald);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .mode-pills {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .mode-pill {
+      appearance: none;
+      border: 1px solid var(--scope-border);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mode-pill.active {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    #holiday-scope {
+      width: 100%;
+      height: 150px;
+      display: block;
+      border-radius: 8px;
+      background: #050a12;
+      border: 1px solid rgba(52, 211, 153, 0.16);
+    }
+
+    .scenes-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .scenes-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+
+    .scenes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+      gap: 6px;
+    }
+
+    .scene-chip {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      color: #dbe8f8;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+
+    .scene-chip:hover {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.10);
+    }
+
+    .scene-chip.active {
+      border-color: var(--emerald);
+      background: rgba(52, 211, 153, 0.16);
+      color: #ecfdf5;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-links a {
+      color: var(--emerald);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover { text-decoration: underline; }
+
+    #status-msg {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      min-height: 15px;
+    }
+
+    @media (max-width: 520px) {
+      .holiday-card { padding: 16px 14px 15px; border-radius: 16px; }
+      .hero { flex-direction: column; text-align: center; gap: 10px; }
+      .osko-stage { width: 112px; height: 122px; }
+      #holiday-scope { height: 126px; }
+      .scenes-grid { grid-template-columns: repeat(2, 1fr); }
+      .vol-wrap { flex: 1 1 100%; justify-content: space-between; }
+      .vol-wrap input[type="range"] { flex: 1; max-width: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <main class="page-wrap">
+    <section class="holiday-card" aria-label="Happy Holidays from Osko">
+      <div class="hero">
+        <div class="osko-stage" id="osko-stage">
+          <img id="osko-img" src="osko-santa.png" width="64" height="72" alt="Osko wearing a pixel-art Santa hat" />
+        </div>
+        <div class="hero-copy">
+          <div class="holiday-badge" id="status-badge"><span class="dot"></span><span id="status-pill-text">SK3 LIVE SYNTH</span></div>
+          <h1>Happy Holidays from Osko!</h1>
+          <p class="subtitle">100% live-synthesized deep club disco &amp; 80s New Wave holiday groove &mdash; zero MP3s, generated in real time right inside your browser.</p>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <button type="button" id="play-btn" class="play-btn">&#9654; Tap to Play Holiday Groove</button>
+        <button type="button" id="restart-btn" class="sec-btn" title="Restart from Scene 0">Restart</button>
+        <label class="vol-wrap" title="Master volume">
+          <span>VOL</span>
+          <input type="range" id="vol-slider" min="-24" max="0" step="0.5" value="-3.8" />
+          <span id="vol-label">-3.8dB</span>
+        </label>
+      </div>
+
+      <div class="scope-card">
+        <div class="scope-head">
+          <span><strong>OSCILLOSCOPE</strong> &middot; <span id="now-playing">Ready (124 BPM)</span></span>
+          <div class="mode-pills" role="tablist" aria-label="Scope mode">
+            <button type="button" class="mode-pill active" data-mode="live">LIVE</button>
+            <button type="button" class="mode-pill" data-mode="xy">XY</button>
+          </div>
+        </div>
+        <canvas id="holiday-scope" width="540" height="150"></canvas>
+      </div>
+
+      <div class="scenes-section">
+        <div class="scenes-label">Jump to any part live</div>
+        <div class="scenes-grid" id="scenes-grid"></div>
+      </div>
+
+      <div id="status-msg">Tap Play above to unlock audio and start Osko's Midnight Sleigh.</div>
+
+      <footer class="card-footer">
+        <span>Powered by <strong>sk3</strong> <span id="sk3-ver">v6.1.24</span> (WASM)</span>
+        <div class="footer-links">
+          <a href="./index.html" target="_blank" rel="noopener">Open Full Studio &rarr;</a>
+          <a href="./learn.html" target="_blank" rel="noopener">Learn sk3</a>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const WORKLET_URL = 'skred_worklet_processor.js?v=6.1.24';
+    const WASM_URL    = 'skred_worklet_engine.wasm?v=6.1.24';
+    const SONG_URL    = 'holiday_club.sk?v=1';
+
+    const SCENES = [
+      { id: 0, label: 'Snowfall Intro',  bars: 4 },
+      { id: 1, label: 'Club Ignition',   bars: 4 },
+      { id: 2, label: 'Jingle Club',     bars: 8 },
+      { id: 3, label: 'Carol of Synths', bars: 8 },
+      { id: 4, label: 'Blizzard Break',  bars: 4 },
+      { id: 5, label: 'Merry New Wave',  bars: 8 },
+      { id: 6, label: 'Jingle Peak',     bars: 8 },
+      { id: 7, label: 'Carol Encore',    bars: 8 },
+      { id: 8, label: 'Sleigh Finale',   bars: 8 },
+      { id: 9, label: 'Happy Holidays!', bars: 2 }
+    ];
+    const BAR_SEC = (4 * 60) / 124;
+
+    const playBtn       = document.getElementById('play-btn');
+    const restartBtn    = document.getElementById('restart-btn');
+    const volSlider     = document.getElementById('vol-slider');
+    const volLabel      = document.getElementById('vol-label');
+    const statusBadge   = document.getElementById('status-badge');
+    const statusPillTxt = document.getElementById('status-pill-text');
+    const statusMsg     = document.getElementById('status-msg');
+    const nowPlaying    = document.getElementById('now-playing');
+    const sk3VerEl      = document.getElementById('sk3-ver');
+    const oskoImg       = document.getElementById('osko-img');
+    const scopeCanvas   = document.getElementById('holiday-scope');
+    const scopeCtx      = scopeCanvas.getContext('2d');
+    const scenesGrid    = document.getElementById('scenes-grid');
+
+    let audioCtx = null;
+    let workletNode = null;
+    let splitter = null;
+    let analyserL = null;
+    let analyserR = null;
+    let bufL = null;
+    let bufR = null;
+    let engineReady = false;
+    let songLoaded = false;
+    let isPlaying = false;
+    let bootPromise = null;
+    let scopeMode = 'live';
+    let scopeRaf = 0;
+    let activeSceneId = -1;
+    let songStartCtxTime = 0;
+    let songStartSceneIdx = 0;
+
+    function syncActiveSceneFromClock() {
+      if (!isPlaying || !audioCtx) return;
+      const elapsedBars = Math.max(0, (audioCtx.currentTime - songStartCtxTime) / BAR_SEC);
+      let acc = 0;
+      for (let i = songStartSceneIdx; i < SCENES.length; i++) {
+        if (elapsedBars < acc + SCENES[i].bars) {
+          if (activeSceneId !== SCENES[i].id) highlightScene(SCENES[i].id, SCENES[i].label);
+          return;
+        }
+        acc += SCENES[i].bars;
+      }
+      // Song finished cleanly!
+      if (elapsedBars >= acc + 1.0) {
+        isPlaying = false;
+        playBtn.classList.remove('is-playing');
+        playBtn.innerHTML = '&#9654; Play Again';
+        statusBadge.classList.remove('is-live');
+        statusPillTxt.textContent = 'HAPPY HOLIDAYS!';
+        nowPlaying.textContent = 'Finished — tap Play Again!';
+      }
+    }
+
+    fetch('WASM_VERSION.txt', { cache: 'no-store' })
+      .then(r => (r.ok ? r.text() : ''))
+      .then(v => { if (v && v.trim()) sk3VerEl.textContent = 'v' + v.trim(); })
+      .catch(() => {});
+
+    // Render Scene Jump Chips
+    SCENES.forEach(sc => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'scene-chip';
+      btn.dataset.sceneId = String(sc.id);
+      btn.textContent = `${sc.id + 1}. ${sc.label}`;
+      btn.addEventListener('click', () => jumpToScene(sc.id, sc.label));
+      scenesGrid.appendChild(btn);
+    });
+
+    function highlightScene(id, label) {
+      activeSceneId = id;
+      scenesGrid.querySelectorAll('.scene-chip').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.sceneId) === id);
+      });
+      if (label) nowPlaying.textContent = `${label} (124 BPM)`;
+    }
+
+    document.querySelectorAll('.mode-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        scopeMode = btn.dataset.mode === 'xy' ? 'xy' : 'live';
+        document.querySelectorAll('.mode-pill').forEach(b => b.classList.toggle('active', b === btn));
+        if (!isPlaying) drawStaticScope();
+      });
+    });
+
+    function sendSkode(block) {
+      if (!workletNode || !engineReady || !block) return;
+      const lines = String(block).split(/\r?\n/);
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line || line.startsWith('#')) continue;
+        workletNode.port.postMessage({ type: 'cmd', text: line });
+      }
+    }
+
+    async function bootAndLoad() {
+      if (engineReady && songLoaded) {
+        if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
+        return true;
+      }
+      if (bootPromise) return bootPromise;
+
+      bootPromise = (async () => {
+        playBtn.disabled = true;
+        statusPillTxt.textContent = 'BOOTING...';
+        statusMsg.textContent = 'Warming up sk3 WebAssembly synthesizer...';
+        try {
+          if ('audioSession' in navigator) {
+            try { navigator.audioSession.type = 'playback'; } catch (_) {}
+          }
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx || !window.AudioWorkletNode) {
+            throw new Error('Web Audio AudioWorklet is not supported in this browser.');
+          }
+          if (!audioCtx) audioCtx = new AudioCtx({ latencyHint: 'interactive' });
+          if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+          const [wasmResp, songResp] = await Promise.all([
+            fetch(WASM_URL),
+            fetch(SONG_URL, { cache: 'no-store' })
+          ]);
+          if (!wasmResp.ok) throw new Error(`Failed to fetch synth engine (${wasmResp.status})`);
+          if (!songResp.ok) throw new Error(`Failed to fetch holiday song (${songResp.status})`);
+          const [wasmBinary, songText] = await Promise.all([wasmResp.arrayBuffer(), songResp.text()]);
+
+          await audioCtx.audioWorklet.addModule(WORKLET_URL);
+          workletNode = new AudioWorkletNode(audioCtx, 'skred-worklet-processor', {
+            numberOfInputs: 1,
+            numberOfOutputs: 2,
+            outputChannelCount: [2, 2],
+            processorOptions: { sampleRate: audioCtx.sampleRate }
+          });
+
+          await new Promise((resolve, reject) => {
+            const t = setTimeout(() => reject(new Error('Synth boot timed out')), 12000);
+            workletNode.port.onmessage = (ev) => {
+              const d = ev.data;
+              if (!d) return;
+              if (d.type === 'ready') {
+                clearTimeout(t);
+                if (d.version) sk3VerEl.textContent = 'v' + d.version;
+                resolve();
+              } else if (d.type === 'error') {
+                clearTimeout(t);
+                reject(new Error(d.error || 'Worklet error'));
+              }
+            };
+            workletNode.port.postMessage({
+              type: 'init',
+              wasmBinary: wasmBinary.slice ? wasmBinary.slice(0) : wasmBinary,
+              sampleRate: audioCtx.sampleRate
+            });
+          });
+
+          workletNode.connect(audioCtx.destination, 0, 0);
+
+          splitter = audioCtx.createChannelSplitter(2);
+          analyserL = audioCtx.createAnalyser();
+          analyserR = audioCtx.createAnalyser();
+          analyserL.fftSize = 2048;
+          analyserR.fftSize = 2048;
+          bufL = new Float32Array(analyserL.fftSize);
+          bufR = new Float32Array(analyserR.fftSize);
+          workletNode.connect(splitter, 1, 0);
+          splitter.connect(analyserL, 0);
+          splitter.connect(analyserR, 1);
+
+          engineReady = true;
+          sendSkode(songText);
+          sendSkode(`V ${volSlider.value}`);
+          songLoaded = true;
+          return true;
+        } catch (err) {
+          console.error(err);
+          statusPillTxt.textContent = 'ERROR';
+          statusMsg.textContent = err.message || String(err);
+          bootPromise = null;
+          return false;
+        } finally {
+          playBtn.disabled = false;
+        }
+      })();
+      return bootPromise;
+    }
+
+    async function startSong() {
+      // Unlock synchronously on user gesture for iOS Safari
+      if (audioCtx && audioCtx.state === 'suspended') {
+        try { audioCtx.resume(); } catch (_) {}
+      }
+      const ok = await bootAndLoad();
+      if (!ok) return;
+      sendSkode(`V ${volSlider.value}\nplay`);
+      isPlaying = true;
+      songStartCtxTime = audioCtx.currentTime;
+      songStartSceneIdx = 0;
+      playBtn.classList.add('is-playing');
+      playBtn.innerHTML = '&#9632; Stop Holiday Groove';
+      statusBadge.classList.add('is-live');
+      statusPillTxt.textContent = 'PLAYING LIVE';
+      highlightScene(0, SCENES[0].label);
+      statusMsg.textContent = 'Live-synthesizing Osko\'s Midnight Sleigh — tap any scene chip to jump!';
+      startScopeLoop();
+    }
+
+    function stopSong() {
+      if (engineReady) sendSkode('stop');
+      isPlaying = false;
+      playBtn.classList.remove('is-playing');
+      playBtn.innerHTML = '&#9654; Play Holiday Groove';
+      statusBadge.classList.remove('is-live');
+      statusPillTxt.textContent = 'READY';
+      nowPlaying.textContent = 'Paused (124 BPM)';
+      oskoImg.style.transform = 'translateY(0px) scale(1)';
+      statusMsg.textContent = 'Stopped cleanly. Tap Play anytime to hear it again!';
+    }
+
+    async function jumpToScene(sceneId, label) {
+      if (audioCtx && audioCtx.state === 'suspended') {
+        try { audioCtx.resume(); } catch (_) {}
+      }
+      const ok = await bootAndLoad();
+      if (!ok) return;
+      sendSkode(`V ${volSlider.value}\nZ!\nscene/now ${sceneId}`);
+      isPlaying = true;
+      songStartCtxTime = audioCtx.currentTime;
+      songStartSceneIdx = Math.max(0, SCENES.findIndex(s => s.id === sceneId));
+      playBtn.classList.add('is-playing');
+      playBtn.innerHTML = '&#9632; Stop Holiday Groove';
+      statusBadge.classList.add('is-live');
+      statusPillTxt.textContent = 'PLAYING LIVE';
+      highlightScene(sceneId, label);
+      statusMsg.textContent = `Jumped live to Scene ${sceneId + 1}: ${label}`;
+      startScopeLoop();
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (isPlaying) stopSong();
+      else startSong();
+    });
+
+    restartBtn.addEventListener('click', () => startSong());
+
+    volSlider.addEventListener('input', () => {
+      const v = Number(volSlider.value);
+      volLabel.textContent = `${v.toFixed(1)}dB`;
+      if (engineReady) sendSkode(`V ${v}`);
+    });
+
+    // Resize oscilloscope canvas cleanly for crisp Retina rendering
+    function syncScopeSize() {
+      const rect = scopeCanvas.getBoundingClientRect();
+      const cw = Math.max(240, Math.floor(rect.width));
+      const ch = Math.max(100, Math.floor(rect.height));
+      if (scopeCanvas.width !== cw || scopeCanvas.height !== ch) {
+        scopeCanvas.width = cw;
+        scopeCanvas.height = ch;
+      }
+    }
+    window.addEventListener('resize', () => { syncScopeSize(); if (!isPlaying) drawStaticScope(); });
+    syncScopeSize();
+
+    function drawGraticule(w, h) {
+      scopeCtx.fillStyle = '#050a12';
+      scopeCtx.fillRect(0, 0, w, h);
+      scopeCtx.strokeStyle = 'rgba(52, 211, 153, 0.10)';
+      scopeCtx.lineWidth = 1;
+      scopeCtx.beginPath();
+      for (let gx = 1; gx < 8; gx++) {
+        const x = Math.round((w * gx) / 8) + 0.5;
+        scopeCtx.moveTo(x, 0); scopeCtx.lineTo(x, h);
+      }
+      for (let gy = 1; gy < 4; gy++) {
+        const y = Math.round((h * gy) / 4) + 0.5;
+        scopeCtx.moveTo(0, y); scopeCtx.lineTo(w, y);
+      }
+      scopeCtx.stroke();
+      scopeCtx.strokeStyle = 'rgba(52, 211, 153, 0.22)';
+      scopeCtx.beginPath();
+      const midY = Math.round(h * 0.5) + 0.5;
+      scopeCtx.moveTo(0, midY); scopeCtx.lineTo(w, midY);
+      scopeCtx.stroke();
+    }
+
+    function drawStaticScope() {
+      syncScopeSize();
+      const w = scopeCanvas.width, h = scopeCanvas.height;
+      drawGraticule(w, h);
+      scopeCtx.strokeStyle = 'rgba(52, 211, 153, 0.42)';
+      scopeCtx.lineWidth = 1.5;
+      scopeCtx.beginPath();
+      if (scopeMode === 'xy') {
+        scopeCtx.arc(w * 0.5, h * 0.5, 3, 0, Math.PI * 2);
+      } else {
+        scopeCtx.moveTo(0, h * 0.5);
+        scopeCtx.lineTo(w, h * 0.5);
+      }
+      scopeCtx.stroke();
+    }
+    drawStaticScope();
+
+    function startScopeLoop() {
+      if (!scopeRaf) scopeRaf = requestAnimationFrame(drawScopeFrame);
+    }
+
+    function drawScopeFrame() {
+      scopeRaf = 0;
+      if (!analyserL || !analyserR || !bufL || !bufR) return;
+      syncActiveSceneFromClock();
+      syncScopeSize();
+      const w = scopeCanvas.width, h = scopeCanvas.height;
+      const midY = h * 0.5, midX = w * 0.5;
+
+      analyserL.getFloatTimeDomainData(bufL);
+      analyserR.getFloatTimeDomainData(bufR);
+
+      // Compute beat energy to make Santa Osko bounce gently with the kick!
+      let sumSq = 0;
+      for (let i = 0; i < 512; i += 2) {
+        sumSq += bufL[i] * bufL[i] + bufR[i] * bufR[i];
+      }
+      const rms = Math.sqrt(sumSq / 512);
+      const bounce = Math.min(1, rms * 3.2);
+      const liftY = -(bounce * 6.5);
+      const scaleX = 1 + bounce * 0.045;
+      const scaleY = 1 - bounce * 0.03;
+      oskoImg.style.transform = `translateY(${liftY.toFixed(1)}px) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`;
+
+      drawGraticule(w, h);
+
+      if (scopeMode === 'xy') {
+        scopeCtx.save();
+        scopeCtx.strokeStyle = '#34d399';
+        scopeCtx.shadowColor = 'rgba(52, 211, 153, 0.65)';
+        scopeCtx.shadowBlur = 6;
+        scopeCtx.lineWidth = 1.8;
+        scopeCtx.beginPath();
+        const sc = Math.min(w, h) * 0.44;
+        for (let i = 0; i < 512; i++) {
+          const x = midX + bufL[i] * sc;
+          const y = midY - bufR[i] * sc;
+          if (i === 0) scopeCtx.moveTo(x, y); else scopeCtx.lineTo(x, y);
+        }
+        scopeCtx.stroke();
+        scopeCtx.restore();
+      } else {
+        let trig = 0;
+        const span = 768;
+        const lim = Math.min(bufL.length - span - 1, 1024);
+        for (let i = 1; i < lim; i++) {
+          if (bufL[i - 1] <= 0 && bufL[i] > 0) { trig = i; break; }
+        }
+        const yScale = h * 0.44;
+        // Right channel in warm festive gold
+        scopeCtx.save();
+        scopeCtx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+        scopeCtx.lineWidth = 1.35;
+        scopeCtx.beginPath();
+        for (let px = 0; px < w; px += 2) {
+          const idx = trig + Math.floor((px / w) * span);
+          const y = midY - Math.max(-1, Math.min(1, bufR[idx])) * yScale;
+          if (px === 0) scopeCtx.moveTo(px, y); else scopeCtx.lineTo(px, y);
+        }
+        scopeCtx.stroke();
+        // Left channel in glowing holiday emerald
+        scopeCtx.strokeStyle = '#34d399';
+        scopeCtx.shadowColor = 'rgba(52, 211, 153, 0.60)';
+        scopeCtx.shadowBlur = 5;
+        scopeCtx.lineWidth = 2.0;
+        scopeCtx.beginPath();
+        for (let px = 0; px < w; px += 2) {
+          const idx = trig + Math.floor((px / w) * span);
+          const y = midY - Math.max(-1, Math.min(1, bufL[idx])) * yScale;
+          if (px === 0) scopeCtx.moveTo(px, y); else scopeCtx.lineTo(px, y);
+        }
+        scopeCtx.stroke();
+        scopeCtx.restore();
+      }
+
+      if (isPlaying || rms > 0.001) {
+        scopeRaf = requestAnimationFrame(drawScopeFrame);
+      } else {
+        oskoImg.style.transform = 'translateY(0px) scale(1)';
+      }
+    }
+
+    // Subtle pixel snowfall background (honors prefers-reduced-motion)
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) {
+      const sc = document.getElementById('snow-canvas');
+      const sctx = sc.getContext('2d');
+      let sw = 0, sh = 0;
+      const flakes = [];
+      const resizeSnow = () => {
+        sw = sc.width = window.innerWidth;
+        sh = sc.height = window.innerHeight;
+        if (flakes.length === 0) {
+          const n = Math.min(70, Math.max(30, Math.floor(sw / 18)));
+          for (let i = 0; i < n; i++) {
+            flakes.push({
+              x: Math.random() * sw,
+              y: Math.random() * sh,
+              sz: Math.random() < 0.5 ? 2 : 4,
+              vy: 0.35 + Math.random() * 0.75,
+              vx: (Math.random() - 0.5) * 0.35,
+              a: 0.25 + Math.random() * 0.55
+            });
+          }
+        }
+      };
+      window.addEventListener('resize', resizeSnow);
+      resizeSnow();
+      const tickSnow = () => {
+        sctx.clearRect(0, 0, sw, sh);
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += f.vx;
+          if (f.y > sh + 6) { f.y = -6; f.x = Math.random() * sw; }
+          if (f.x < -6) f.x = sw + 6;
+          if (f.x > sw + 6) f.x = -6;
+          sctx.fillStyle = `rgba(226, 242, 255, ${f.a.toFixed(2)})`;
+          sctx.fillRect(Math.round(f.x), Math.round(f.y), f.sz, f.sz);
+        }
+        requestAnimationFrame(tickSnow);
+      };
+      requestAnimationFrame(tickSnow);
+    }
+  })();
+  </script>
+</body>
+</html>
