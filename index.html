@@ -5703,10 +5703,63 @@ body.play-only-mode #play-only-studio-btn {
     padding: 0 4px;
 }
 
+.seq-title-row {
+    display: contents;
+}
+
+.play-only-hdr-actions {
+    display: none;
+}
+
+body.play-only-mode .seq-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--tray-border);
+}
+
+body.play-only-mode .seq-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+}
+
+body.play-only-mode #seq-panel-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-system);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+body.play-only-mode .play-only-hdr-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+body.play-only-mode .seq-header .scope-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+}
+
 body.play-only-mode #play-only-vol-wrap {
     display: inline-flex;
     align-items: center;
     gap: 7px;
+    margin-left: auto;
     font-size: 11px;
     font-weight: 600;
     color: var(--editor-btn-text);
@@ -5768,11 +5821,12 @@ body.play-only-mode .seq-transport-btn {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 10px 14px;
-    background: rgba(0, 255, 102, 0.14);
-    border-bottom: 1px solid var(--color-system);
+    padding: 7px 12px;
+    background: rgba(0, 255, 102, 0.12);
+    border: 1px solid rgba(0, 255, 102, 0.35);
+    border-radius: 6px;
     color: var(--color-system);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     flex-shrink: 0;
@@ -6191,7 +6245,13 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
 
             <div id="seq-panel" aria-label="Scenes and Patterns">
                 <div class="seq-header">
-                    <span id="seq-panel-title">SCENES &amp; PATTERNS</span>
+                    <div class="seq-title-row">
+                        <span id="seq-panel-title">SCENES &amp; PATTERNS</span>
+                        <div class="play-only-hdr-actions">
+                            <button id="play-only-share-btn" class="editor-btn" title="Copy shareable play-only URL">Share Link</button>
+                            <button id="play-only-studio-btn" class="editor-btn" title="Exit play-only view and open full sk3 studio">Full Studio</button>
+                        </div>
+                    </div>
                     <div class="scope-actions">
                         <div class="seq-transport" role="group" aria-label="Sequencer transport">
                             <button type="button" id="seq-play-btn" class="seq-transport-btn" title="Start / Play active scene (or Resume if paused)" aria-label="Play">&#9654;</button>
@@ -6202,8 +6262,6 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                             <span>Vol</span>
                             <input type="range" id="play-only-vol" min="-30" max="0" step="0.5" value="-3" aria-label="Master Volume">
                         </label>
-                        <button id="play-only-share-btn" class="editor-btn" title="Copy shareable play-only URL">Share Link</button>
-                        <button id="play-only-studio-btn" class="editor-btn" title="Exit play-only view and open full sk3 studio">Full Studio</button>
                         <button id="seq-rec-btn" class="editor-btn step-rec-arm-pill" title="Open MIDI/QWERTY Step &amp; /SS Stream Recorder"><span class="rec-dot" aria-hidden="true"></span>Rec</button>
                         <button id="seq-export-btn" class="editor-btn" title="Export all patterns, steps, scenes, and chains as .sk code">Export .sk</button>
                         <button id="seq-refresh-btn" class="editor-btn" title="Refresh scenes and patterns">SYNC</button>
