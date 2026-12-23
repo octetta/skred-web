@@ -5694,6 +5694,38 @@ body.play-only-mode #play-only-studio-btn {
     display: inline-flex;
 }
 
+#play-only-unlock-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(0, 255, 102, 0.14);
+    border-bottom: 1px solid var(--color-system);
+    color: var(--color-system);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+body.play-only-mode #play-only-unlock-banner.visible {
+    display: flex;
+}
+
+#play-only-unlock-btn {
+    background: var(--color-system);
+    color: #000;
+    border: none;
+    border-radius: 5px;
+    padding: 7px 14px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
 body.play-only-mode #seq-panel {
     display: flex !important;
     position: fixed !important;
@@ -6016,6 +6048,10 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         <button id="seq-refresh-btn" class="editor-btn" title="Refresh scenes and patterns">SYNC</button>
                         <button id="seq-close-btn" class="editor-btn" title="Close live grid">&times;</button>
                     </div>
+                </div>
+                <div id="play-only-unlock-banner" role="button" tabindex="0" aria-label="Tap to unlock audio and play">
+                    <span id="play-only-unlock-msg">Tap to start audio &amp; play</span>
+                    <button id="play-only-unlock-btn" type="button">&#9654; PLAY</button>
                 </div>
                 <div id="seq-position-bar" class="seq-position-bar" aria-live="off">
                     <div class="seq-pos-top">
@@ -12431,27 +12467,39 @@ function resolveSkredUrlSpec(spec) {
     return raw;
 }
 
+let _pendingAudioUnlockFn = null;
+
 function showAudioUnlockBanner(msg, onUnlock) {
     const banner = document.getElementById('audio-unlock-banner');
     const msgEl = document.getElementById('audio-unlock-msg');
-    if (!banner || !msgEl) return;
-    msgEl.textContent = msg || 'Tap to start browser audio';
-    banner.classList.add('visible');
-    const handler = async (e) => {
+    const poBanner = document.getElementById('play-only-unlock-banner');
+    const poMsgEl = document.getElementById('play-only-unlock-msg');
+    const runUnlock = (e) => {
         if (e) e.stopPropagation();
-        banner.classList.remove('visible');
-        banner.removeEventListener('click', handler);
-        if (typeof ensureBooted === 'function') ensureBooted();
-        if (workletAudioContext && (workletAudioContext.state === 'suspended' || workletAudioContext.state === 'interrupted')) {
-            if ('audioSession' in navigator) {
-                try { navigator.audioSession.type = 'playback'; } catch (_) {}
-            }
-            try { await workletAudioContext.resume(); } catch (_) {}
+        _pendingAudioUnlockFn = null;
+        if (banner) banner.classList.remove('visible');
+        if (poBanner) poBanner.classList.remove('visible');
+        if ('audioSession' in navigator) {
+            try { navigator.audioSession.type = 'playback'; } catch (_) {}
         }
+        if (workletAudioContext && (workletAudioContext.state === 'suspended' || workletAudioContext.state === 'interrupted')) {
+            try { workletAudioContext.resume(); } catch (_) {}
+        }
+        if (typeof ensureBooted === 'function') ensureBooted();
         if (typeof unlockAudio === 'function') unlockAudio();
         if (typeof onUnlock === 'function') onUnlock();
     };
-    banner.addEventListener('click', handler, { once: true });
+    _pendingAudioUnlockFn = runUnlock;
+    if (banner && msgEl) {
+        msgEl.textContent = msg || 'Tap to start browser audio';
+        banner.classList.add('visible');
+        banner.onclick = runUnlock;
+    }
+    if (poBanner && poMsgEl) {
+        poMsgEl.textContent = msg || 'Tap to start audio & play';
+        poBanner.classList.add('visible');
+        poBanner.onclick = runUnlock;
+    }
 }
 
 const pendingWorkletReads = new Map();
@@ -12619,8 +12667,11 @@ async function loadFromUrlSpec(spec, kindHint, opts) {
                 }
             }
             applied = true;
+            _pendingAudioUnlockFn = null;
             const banner = document.getElementById('audio-unlock-banner');
             if (banner) banner.classList.remove('visible');
+            const poBanner = document.getElementById('play-only-unlock-banner');
+            if (poBanner) poBanner.classList.remove('visible');
             if (workletReady && workletNode) {
                 useWorklet = true;
                 running = 1;
@@ -17573,8 +17624,15 @@ function pollMainThreadControlEvents() {
     });
     if (playBtn) playBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (typeof _pendingAudioUnlockFn === 'function') {
+            _pendingAudioUnlockFn(e);
+            return;
+        }
+        if ('audioSession' in navigator) {
+            try { navigator.audioSession.type = 'playback'; } catch (_) {}
+        }
         if (typeof unlockAudio === 'function') unlockAudio();
-        if (workletAudioContext && workletAudioContext.state === 'suspended') {
+        if (workletAudioContext && (workletAudioContext.state === 'suspended' || workletAudioContext.state === 'interrupted')) {
             workletAudioContext.resume().catch(() => {});
         }
         if (!ensureBooted()) return;
