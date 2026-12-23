@@ -5653,6 +5653,75 @@ body.stage-mode #editor-textarea {
 [data-theme="light"] body.stage-mode #editor-textarea {
     text-shadow: 0 1px 6px rgba(255, 255, 255, 0.9);
 }
+
+/* --- Play-Only Share Mode (?play=... or &mode=play) --- */
+body.play-only-mode #repl-pane,
+body.play-only-mode #editor-pane,
+body.play-only-mode #split-divider,
+body.play-only-mode #function-bar,
+body.play-only-mode #help-panel,
+body.play-only-mode #log-panel,
+body.play-only-mode #scope-panel,
+body.play-only-mode #waves-panel,
+body.play-only-mode #racks-panel,
+body.play-only-mode #step-editor-panel,
+body.play-only-mode #scene-editor-panel,
+body.play-only-mode #seq-export-panel,
+body.play-only-mode #slider-bar,
+body.play-only-mode .ctrl-popout-win,
+body.play-only-mode #attached-files-tray,
+body.play-only-mode #repl-toolbar,
+body.play-only-mode .status-bar > :not(#audio-status-group),
+body.play-only-mode #seq-rec-btn,
+body.play-only-mode #seq-export-btn,
+body.play-only-mode #seq-refresh-btn,
+body.play-only-mode #seq-close-btn,
+body.play-only-mode #seq-new-scene-btn,
+body.play-only-mode #seq-new-pattern-btn,
+body.play-only-mode .seq-scene-edit-btn,
+body.play-only-mode .seq-pat-edit-btn,
+body.play-only-mode .seq-pat-solo-btn {
+    display: none !important;
+}
+
+#play-only-share-btn,
+#play-only-studio-btn {
+    display: none;
+}
+
+body.play-only-mode #play-only-share-btn,
+body.play-only-mode #play-only-studio-btn {
+    display: inline-flex;
+}
+
+body.play-only-mode #seq-panel {
+    display: flex !important;
+    position: fixed !important;
+    top: 46px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: min(760px, calc(100vw - 24px)) !important;
+    height: calc(var(--vvh, 100vh) - 62px) !important;
+    max-width: none !important;
+    max-height: none !important;
+    right: auto !important;
+    bottom: auto !important;
+    resize: none !important;
+    z-index: 1250 !important;
+}
+
+@media (max-width: 680px) {
+    body.play-only-mode #seq-panel {
+        top: 42px !important;
+        left: 0 !important;
+        transform: none !important;
+        width: 100vw !important;
+        height: calc(var(--vvh, 100dvh) - 42px - env(safe-area-inset-bottom)) !important;
+        border-radius: 0 !important;
+        border-left: none !important;
+        border-right: none !important;
+    }
+}
     </style>
 
 </head>
@@ -5940,6 +6009,8 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                             <button type="button" id="seq-pause-btn" class="seq-transport-btn" title="Pause / Resume playback in place" aria-label="Pause or Resume">&#9208;</button>
                             <button type="button" id="seq-stop-btn" class="seq-transport-btn is-stop" title="Stop all patterns, release voices, and clear queues (Z0 O DQ)" aria-label="Stop">&#9632;</button>
                         </div>
+                        <button id="play-only-share-btn" class="editor-btn" title="Copy shareable play-only URL">Share Link</button>
+                        <button id="play-only-studio-btn" class="editor-btn" title="Exit play-only view and open full sk3 studio">Full Studio</button>
                         <button id="seq-rec-btn" class="editor-btn step-rec-arm-pill" title="Open MIDI/QWERTY Step &amp; /SS Stream Recorder"><span class="rec-dot" aria-hidden="true"></span>Rec</button>
                         <button id="seq-export-btn" class="editor-btn" title="Export all patterns, steps, scenes, and chains as .sk code">Export .sk</button>
                         <button id="seq-refresh-btn" class="editor-btn" title="Refresh scenes and patterns">SYNC</button>
@@ -12463,12 +12534,50 @@ async function saveSetupZipViaGS(customName) {
     }
 }
 
-async function loadFromUrlSpec(spec, kindHint) {
+let playOnlyMode = false;
+let playOnlySongTitle = '';
+let playOnlyHasPlayMacro = false;
+
+function setPlayOnlyMode(enabled, songTitle) {
+    playOnlyMode = !!enabled;
+    if (songTitle) playOnlySongTitle = songTitle;
+    document.body.classList.toggle('play-only-mode', playOnlyMode);
+    if (playOnlyMode) {
+        const panel = document.getElementById('seq-panel');
+        if (panel) panel.classList.add('seq-open');
+        if (typeof liveSeqState !== 'undefined') {
+            liveSeqState.open = true;
+            liveSeqState.view = 'both';
+        }
+        const ttl = document.getElementById('seq-panel-title');
+        if (ttl && playOnlySongTitle) ttl.textContent = playOnlySongTitle;
+    }
+}
+
+function extractSkSongTitle(text, fallbackName) {
+    const cleanFallback = String(fallbackName || 'Shared Song').replace(/\.(sk|zip)$/i, '');
+    if (!text) return cleanFallback;
+    const putsMatch = text.match(/^\[([^\]]+)\]\s+puts\b/m);
+    if (putsMatch && putsMatch[1]) return putsMatch[1].trim();
+    const hdrLines = text.split(/\r?\n/).slice(0, 8);
+    for (const ln of hdrLines) {
+        const m = ln.match(/^#+\s*([A-Za-z0-9].{4,80})$/);
+        if (m && !/^=+$/.test(m[1].trim())) return m[1].trim();
+    }
+    return cleanFallback;
+}
+
+async function loadFromUrlSpec(spec, kindHint, opts) {
+    const options = opts || {};
     const resolvedUrl = resolveSkredUrlSpec(spec);
     if (!resolvedUrl) return;
     const cleanPath = resolvedUrl.split('?')[0].split('#')[0];
     const fileName = decodeURIComponent(cleanPath.substring(cleanPath.lastIndexOf('/') + 1) || 'remote.sk');
     const isZip = kindHint === 'zip' || fileName.toLowerCase().endsWith('.zip');
+
+    if (options.playOnly) {
+        setPlayOnlyMode(true, fileName.replace(/\.(sk|zip)$/i, ''));
+    }
 
     printToTerminal(`Fetching ${isZip ? 'archive' : 'script'} [${fileName}] from ${resolvedUrl}...`, 'system');
     try {
@@ -12476,14 +12585,20 @@ async function loadFromUrlSpec(spec, kindHint) {
         if (!resp.ok) throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
         const bytes = new Uint8Array(await resp.arrayBuffer());
 
+        let hasPlayMacro = false;
+        let songTitle = fileName.replace(/\.(sk|zip)$/i, '');
         if (!isZip) {
             const text = new TextDecoder().decode(bytes);
+            hasPlayMacro = /^\s*\[play\]\s*:/m.test(text);
+            songTitle = extractSkSongTitle(text, fileName);
             const ed = document.getElementById('editor-textarea');
             if (ed) {
                 ed.value = text;
                 localStorage.setItem('skred_editor_content', text);
             }
         }
+        playOnlyHasPlayMacro = hasPlayMacro;
+        if (options.playOnly) setPlayOnlyMode(true, songTitle);
         if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = `[${fileName}]`;
 
         let applied = false;
@@ -12520,13 +12635,27 @@ async function loadFromUrlSpec(spec, kindHint) {
             }
             printToTerminal(`Loaded [${fileName}] (${bytes.length} bytes) -> ${runCmd}`, 'info');
             if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = `[${fileName}]`;
-            if (typeof requestSeqSnapshot === 'function') {
-                setTimeout(requestSeqSnapshot, 350);
-            }
+            const triggerStart = () => {
+                if (typeof requestSeqSnapshot === 'function') requestSeqSnapshot();
+                if (options.autoPlay) {
+                    setTimeout(() => {
+                        if (playOnlyHasPlayMacro) {
+                            sendSkredCommand('play');
+                        } else if (typeof liveSeqState !== 'undefined' && liveSeqState.scenes.size > 0) {
+                            const ids = Array.from(liveSeqState.scenes.keys()).sort((a, b) => a - b);
+                            sendSkredCommand(`yc1 Z! scene/now ${ids[0]}`);
+                        } else {
+                            sendSkredCommand('yc1 Z0 Z! Z1');
+                        }
+                        if (typeof requestSeqSnapshot === 'function') setTimeout(requestSeqSnapshot, 180);
+                    }, isZip ? 550 : 280);
+                }
+            };
+            setTimeout(triggerStart, 350);
         };
 
         if (!workletAudioContext || workletAudioContext.state !== 'running') {
-            showAudioUnlockBanner(`Ready: ${fileName} — tap START AUDIO to load & play`, () => {
+            showAudioUnlockBanner(`Ready: ${songTitle} — tap to start audio & play`, () => {
                 setTimeout(applyLoaded, 80);
             });
         }
@@ -12799,7 +12928,20 @@ function toggleStageMode(force) {
 })();
 
 function checkAutoLoadSnippet() {
+    const modeParam = (getParamFromQueryOrHash('mode') || '').toLowerCase();
+    const forcePlayOnly = modeParam === 'play' || modeParam === 'player' || getParamFromQueryOrHash('player') === '1';
+    const playSpec = getParamFromQueryOrHash('play');
     const inlineCode = getParamFromQueryOrHash('code');
+    if (forcePlayOnly) {
+        setPlayOnlyMode(true);
+    }
+    if (playSpec) {
+        const target = playSpec.includes('/') || playSpec.startsWith('http') || playSpec.startsWith('gh:') ? playSpec : `demo:${playSpec}`;
+        const kind = target.toLowerCase().endsWith('.zip') ? 'zip' : 'sk';
+        setPlayOnlyMode(true, playSpec.replace(/\.(sk|zip)$/i, ''));
+        setTimeout(() => loadFromUrlSpec(target, kind, { playOnly: true, autoPlay: true }), 350);
+        return;
+    }
     if (inlineCode) {
         setTimeout(() => {
             openSkodeLink(inlineCode, { fromHashLoad: true });
@@ -12817,15 +12959,17 @@ function checkAutoLoadSnippet() {
     const skSpec = getParamFromQueryOrHash('sk');
     const demoSpec = getParamFromQueryOrHash('demo');
     const loadSpec = getParamFromQueryOrHash('load');
+    const loadOpts = forcePlayOnly ? { playOnly: true, autoPlay: true } : {};
     if (zipSpec) {
-        setTimeout(() => loadFromUrlSpec(zipSpec, 'zip'), 350);
+        setTimeout(() => loadFromUrlSpec(zipSpec, 'zip', loadOpts), 350);
     } else if (skSpec) {
-        setTimeout(() => loadFromUrlSpec(skSpec, 'sk'), 350);
+        setTimeout(() => loadFromUrlSpec(skSpec, 'sk', loadOpts), 350);
     } else if (demoSpec) {
         const target = demoSpec.includes('/') || demoSpec.startsWith('http') || demoSpec.startsWith('gh:') ? demoSpec : `demo:${demoSpec}`;
-        setTimeout(() => loadFromUrlSpec(target, 'sk'), 350);
+        const kind = target.toLowerCase().endsWith('.zip') ? 'zip' : 'sk';
+        setTimeout(() => loadFromUrlSpec(target, kind, loadOpts), 350);
     } else if (loadSpec) {
-        setTimeout(() => loadFromUrlSpec(loadSpec, ''), 350);
+        setTimeout(() => loadFromUrlSpec(loadSpec, '', loadOpts), 350);
     }
 }
 checkAutoLoadSnippet();
@@ -16516,7 +16660,11 @@ function updateSeqBadges() {
     }
     const titleEl = document.getElementById('seq-panel-title');
     if (titleEl) {
-        titleEl.textContent = `SCENES (${scCount}) \u00B7 PATS (${patCount})`;
+        if (playOnlyMode && playOnlySongTitle) {
+            titleEl.textContent = playOnlySongTitle;
+        } else {
+            titleEl.textContent = `SCENES (${scCount}) \u00B7 PATS (${patCount})`;
+        }
     }
     updateSeqTransportButtons();
 }
@@ -17363,6 +17511,27 @@ function pollMainThreadControlEvents() {
     const stopBtn = document.getElementById('seq-stop-btn');
     const seqRecBtn = document.getElementById('seq-rec-btn');
     const seqExportBtn = document.getElementById('seq-export-btn');
+    const playOnlyShareBtn = document.getElementById('play-only-share-btn');
+    const playOnlyStudioBtn = document.getElementById('play-only-studio-btn');
+    if (playOnlyShareBtn) playOnlyShareBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const url = window.location.href;
+        let copied = false;
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(url);
+                copied = true;
+            }
+        } catch (_) {}
+        if (!copied) fallbackCopyText(url);
+        const prev = playOnlyShareBtn.textContent;
+        playOnlyShareBtn.textContent = 'Copied!';
+        setTimeout(() => { playOnlyShareBtn.textContent = prev; }, 1400);
+    });
+    if (playOnlyStudioBtn) playOnlyStudioBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPlayOnlyMode(false);
+    });
     const newSceneBtn = document.getElementById('seq-new-scene-btn');
     const newPatternBtn = document.getElementById('seq-new-pattern-btn');
 
@@ -17412,6 +17581,8 @@ function pollMainThreadControlEvents() {
         const { anyPaused } = getSeqTransportState();
         if (anyPaused) {
             sendSkredCommand('scene/resume');
+        } else if (playOnlyHasPlayMacro) {
+            sendSkredCommand('play');
         } else if (liveSeqState.scenes.size > 0) {
             const ids = Array.from(liveSeqState.scenes.keys()).sort((a, b) => a - b);
             const target = (liveSeqState.activeScene >= 0 && liveSeqState.scenes.has(liveSeqState.activeScene))
