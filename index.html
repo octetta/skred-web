@@ -13023,7 +13023,7 @@ function checkAutoLoadSnippet() {
         setTimeout(() => loadFromUrlSpec(loadSpec, '', loadOpts), 350);
     }
 }
-checkAutoLoadSnippet();
+setTimeout(checkAutoLoadSnippet, 0);
 
 function readFileBytesSafe(file) {
     if (file && typeof file.arrayBuffer === 'function') {
@@ -17061,9 +17061,9 @@ function renderSeqPanel() {
     updateSeqPositionUi();
 }
 
-let _seqSnapshotTimer = null;
-let _seqLivePollTimer = null;
-let _lastSeqSnapSig = '';
+var _seqSnapshotTimer = null;
+var _seqLivePollTimer = null;
+var _lastSeqSnapSig = '';
 
 function scheduleSeqSnapshot(delayMs = 180) {
     if (_seqSnapshotTimer) clearTimeout(_seqSnapshotTimer);
