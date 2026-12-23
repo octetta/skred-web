@@ -4629,6 +4629,36 @@ body {
     flex-wrap: wrap;
 }
 
+.step-ed-groove-row {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: var(--bar-bg);
+    border: 1px solid var(--editor-btn-border);
+    font-size: 10px;
+}
+
+.step-ed-groove-row select,
+.step-ed-groove-row input[type="number"] {
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 4px;
+    color: var(--input-text);
+    font-family: var(--main-font);
+    font-size: 10px;
+    padding: 2px 5px;
+    outline: none;
+}
+
+.step-ed-groove-row input[type="number"] {
+    width: 42px;
+    text-align: right;
+}
+
 #step-ed-badge {
     font-size: 10px;
     font-weight: 700;
@@ -6114,6 +6144,15 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         </div>
                     </div>
                 </div>
+                <div class="step-ed-groove-row step-ed-pat-only" aria-label="Groove pattern presets">
+                    <span style="font-size:9.5px;font-weight:700;color:var(--color-dim);">Groove</span>
+                    <select id="step-ed-groove-select" aria-label="Groove preset"></select>
+                    <label style="display:inline-flex;align-items:center;gap:3px;font-size:9.5px;color:var(--color-dim);" title="Base voice (uses v..v+4 for Kick, Snare, CH, OH, Perc)">v
+                        <input type="number" id="step-ed-groove-voice" min="0" max="120" value="0" aria-label="Groove base voice">
+                    </label>
+                    <button type="button" id="step-ed-groove-stamp" class="editor-btn" title="Stamp selected 16-step groove onto current pattern (Ctrl+Z to undo)">Stamp</button>
+                    <button type="button" id="step-ed-groove-kit" class="editor-btn" title="Generate a punchy gen! drum kit on v..v+4 (Kick, Snare, CH, OH, Clap)">+ Kit</button>
+                </div>
                 <div id="step-ed-grid" class="step-ed-grid step-ed-pat-only" tabindex="0" aria-label="Pattern steps (use arrow keys to navigate)"></div>
                 <div class="step-ed-bar step-ed-pat-only">
                     <span id="step-ed-badge">Step 0</span>
@@ -6238,6 +6277,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         <span id="scope-waves-meta" class="scope-waves-meta">Select a waveform or drop .wav/.mp3/.flac here</span>
                         <div class="scope-waves-ctrl">
                             <button type="button" id="wave-load-btn" class="editor-btn" title="Load local .wav / .mp3 / .flac into next free wave slot (300+)">+ Load</button>
+                            <button type="button" id="wave-cloud-btn" class="editor-btn" title="Browse &amp; load free CC0 Dirt-Samples (breaks, drums, synths, SFX) over HTTP">+ Cloud</button>
                             <button type="button" id="wave-rec-toggle-btn" class="editor-btn" title="Open Live Sampler to record Audio In, Voice, Master, or Dry into next free wave slot (300+)">&#9679; Rec</button>
                             <input type="text" id="wave-target-voice" value="v0" title="Target voice (e.g. v0)" aria-label="Target voice" spellcheck="false">
                             <button type="button" id="wave-live-apply" class="editor-btn active" title="Apply wave immediately to target voice on click">Live</button>
@@ -6274,6 +6314,25 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         </div>
                         <div id="wave-rec-prog-wrap" class="wave-rec-prog-wrap">
                             <div id="wave-rec-prog-bar" class="wave-rec-prog-bar"></div>
+                        </div>
+                    </div>
+                    <div id="scope-waves-cloud-bar" class="scope-waves-rec-row" aria-label="Cloud CC0 sample browser (Dirt-Samples)">
+                        <div class="scope-waves-rec-ctrls">
+                            <span class="wave-ed-lbl">Cloud</span>
+                            <select id="wave-cloud-cat" aria-label="Cloud sample category">
+                                <option value="curated" selected>Featured</option>
+                                <option value="breaks">Breaks</option>
+                                <option value="drums">Drums</option>
+                                <option value="synth">Synth/Bass</option>
+                                <option value="sfx">SFX/Space</option>
+                                <option value="all">All (200+)</option>
+                            </select>
+                            <select id="wave-cloud-bank" aria-label="Cloud sample bank" style="max-width:118px;"></select>
+                            <select id="wave-cloud-file" aria-label="Cloud sample file" style="flex:1 1 110px;max-width:170px;"></select>
+                            <button type="button" id="wave-cloud-load-btn" class="editor-btn active" title="Download sample into next free wave slot (300+) and audition">Load &amp; &#9654;</button>
+                        </div>
+                        <div class="scope-waves-rec-ctrls">
+                            <span id="wave-cloud-status" class="wave-rec-status" style="margin-left:0;">CC0 Dirt-Samples via jsDelivr CDN</span>
                         </div>
                     </div>
                     <div id="scope-waves-ain-bar" class="scope-waves-ain-row" aria-label="Live audio input controls">
@@ -14764,6 +14823,24 @@ function nextFreeUserWaveSlot(startAt) {
     return slot <= 1299 ? slot : 300;
 }
 
+function installAudioBytesIntoWaveSlot(fileName, bytes, slot) {
+    const safeName = (fileName || `sample_${slot}.wav`).replace(/[\[\]\r\n]/g, '_');
+    const cmd = `[${safeName}] wave/load ${slot}`;
+    const postedToWorklet = writeVirtualFile(safeName, bytes, cmd);
+    if (typeof recordAttachedFile === 'function') {
+        recordAttachedFile(safeName, bytes.length, 'wav');
+    }
+    if (!postedToWorklet) {
+        sendSkredCommand(cmd);
+    }
+    wavePreviewCache.delete(slot);
+    if (!waveBrowserState.userWaves.some(u => u.id === slot)) {
+        waveBrowserState.userWaves.push({ id: slot, size: bytes.length, name: safeName, source: safeName, oneShot: true });
+    }
+    printToTerminal(`Loaded ${safeName} -> wave ${slot} (${cmd})`, 'system');
+    return safeName;
+}
+
 async function loadLocalAudioFilesIntoWaves(fileList) {
     const files = Array.from(fileList || []).filter(f => f && /\.(wav|mp3|flac|ogg|aif|aiff)$/i.test(f.name || ''));
     if (!files.length) return;
@@ -14773,20 +14850,7 @@ async function loadLocalAudioFilesIntoWaves(fileList) {
     let lastSlot = slot;
     for (const file of files) {
         const bytes = new Uint8Array(await file.arrayBuffer());
-        const safeName = (file.name || `sample_${slot}.wav`).replace(/[\[\]\r\n]/g, '_');
-        const cmd = `[${safeName}] wave/load ${slot}`;
-        const postedToWorklet = writeVirtualFile(safeName, bytes, cmd);
-        if (typeof recordAttachedFile === 'function') {
-            recordAttachedFile(safeName, bytes.length, 'wav');
-        }
-        if (!postedToWorklet) {
-            sendSkredCommand(cmd);
-        }
-        wavePreviewCache.delete(slot);
-        if (!waveBrowserState.userWaves.some(u => u.id === slot)) {
-            waveBrowserState.userWaves.push({ id: slot, size: bytes.length, name: safeName, source: safeName, oneShot: true });
-        }
-        printToTerminal(`Loaded ${safeName} -> wave ${slot} (${cmd})`, 'system');
+        installAudioBytesIntoWaveSlot(file.name || `sample_${slot}.wav`, bytes, slot);
         lastSlot = slot;
         slot = nextFreeUserWaveSlot(slot + 1);
     }
@@ -14800,6 +14864,114 @@ async function loadLocalAudioFilesIntoWaves(fileList) {
         updateWavesTitle();
     }
     scheduleWaveBrowserRefresh(260, false);
+}
+
+const WAVE_CLOUD_BASE = 'https://cdn.jsdelivr.net/gh/tidalcycles/Dirt-Samples@master/';
+const WAVE_CLOUD_CATS = {
+    curated: ['amencutup', 'breaks125', 'breaks152', '808', '909', 'linnhats', 'jungbass', 'moog', 'stab', 'industrial', 'space', 'bottle', 'tabla'],
+    breaks:  ['amencutup', 'breaks125', 'breaks152', 'breaks157', 'breaks165', 'fools', 'led', 'mash', 'realclaps'],
+    drums:   ['808', '808bd', '808sd', '808oh', '808cy', '909', 'bd', 'sd', 'hh', 'cp', 'cr', 'linnhats', 'gretsch', 'electro1', 'house', 'tabla'],
+    synth:   ['arp', 'bass', 'bass3', 'fm', 'juno', 'jungbass', 'moog', 'pluck', 'rave', 'rhodes', 'stab', 'subroc3d', 'tech'],
+    sfx:     ['birds', 'bottle', 'bubble', 'coins', 'future', 'glitch', 'industrial', 'metal', 'noise', 'space', 'toys', 'wind']
+};
+const waveCloudState = {
+    open: false,
+    manifest: null,
+    loadingManifest: false,
+    cat: 'curated',
+    bank: 'amencutup'
+};
+
+async function fetchWaveCloudManifest() {
+    if (waveCloudState.manifest) return waveCloudState.manifest;
+    if (waveCloudState.loadingManifest) return null;
+    waveCloudState.loadingManifest = true;
+    const st = document.getElementById('wave-cloud-status');
+    if (st) st.textContent = 'Fetching Dirt-Samples index...';
+    try {
+        const resp = await fetch(WAVE_CLOUD_BASE + 'strudel.json', { mode: 'cors' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        const cleaned = {};
+        for (const [k, v] of Object.entries(json || {})) {
+            if (k.startsWith('_') || !Array.isArray(v) || !v.length) continue;
+            cleaned[k] = v.filter(p => typeof p === 'string' && /\.(wav|mp3|ogg|flac)$/i.test(p));
+        }
+        waveCloudState.manifest = cleaned;
+        if (st) st.textContent = `${Object.keys(cleaned).length} banks ready (CC0 Dirt-Samples)`;
+        return cleaned;
+    } catch (err) {
+        if (st) st.textContent = `Cloud index error: ${err.message || err}`;
+        return null;
+    } finally {
+        waveCloudState.loadingManifest = false;
+    }
+}
+
+function renderWaveCloudSelectors() {
+    const bankSel = document.getElementById('wave-cloud-bank');
+    const fileSel = document.getElementById('wave-cloud-file');
+    if (!bankSel || !fileSel || !waveCloudState.manifest) return;
+    const allBanks = Object.keys(waveCloudState.manifest).sort();
+    const list = (waveCloudState.cat === 'all')
+        ? allBanks
+        : (WAVE_CLOUD_CATS[waveCloudState.cat] || []).filter(b => waveCloudState.manifest[b]);
+    const banks = list.length ? list : allBanks;
+    if (!banks.includes(waveCloudState.bank)) waveCloudState.bank = banks[0] || '';
+
+    bankSel.innerHTML = '';
+    for (const b of banks) {
+        const opt = document.createElement('option');
+        opt.value = b;
+        opt.textContent = `${b} (${waveCloudState.manifest[b].length})`;
+        if (b === waveCloudState.bank) opt.selected = true;
+        bankSel.appendChild(opt);
+    }
+
+    const files = waveCloudState.manifest[waveCloudState.bank] || [];
+    fileSel.innerHTML = '';
+    files.forEach((relPath, idx) => {
+        const opt = document.createElement('option');
+        opt.value = relPath;
+        const shortName = relPath.split('/').pop();
+        opt.textContent = `${idx}: ${shortName}`;
+        fileSel.appendChild(opt);
+    });
+}
+
+async function loadSelectedCloudSample() {
+    const fileSel = document.getElementById('wave-cloud-file');
+    const loadBtn = document.getElementById('wave-cloud-load-btn');
+    const st = document.getElementById('wave-cloud-status');
+    const relPath = fileSel ? fileSel.value : '';
+    if (!relPath) return;
+    unlockAudio();
+    if (!ensureBooted()) return;
+    if (loadBtn) loadBtn.disabled = true;
+    const shortName = relPath.split('/').pop() || `${waveCloudState.bank}.wav`;
+    if (st) st.textContent = `Fetching ${shortName}...`;
+    try {
+        const resp = await fetch(WAVE_CLOUD_BASE + encodeURI(relPath), { mode: 'cors' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const bytes = new Uint8Array(await resp.arrayBuffer());
+        const slot = nextFreeUserWaveSlot(300);
+        const safeName = installAudioBytesIntoWaveSlot(`${waveCloudState.bank}_${shortName}`, bytes, slot);
+        waveBrowserState.category = 'User';
+        waveBrowserState.selectedId = slot;
+        renderWaveBrowserCats();
+        renderWaveBrowserGrid();
+        updateWavesTitle();
+        if (st) st.textContent = `Loaded ${safeName} -> w${slot}`;
+        setTimeout(() => {
+            requestWaveUserList();
+            requestWavePreview(slot, true);
+            auditionWave(slot);
+        }, 260);
+    } catch (err) {
+        if (st) st.textContent = `Load failed: ${err.message || err}`;
+    } finally {
+        if (loadBtn) loadBtn.disabled = false;
+    }
 }
 
 function handleWaveListUserMsg(data) {
@@ -18400,6 +18572,74 @@ function openStepEditor(ctrId, pattern, label, physId) {
     const lenIn = document.getElementById('step-ed-len-input');
     const add1Btn = document.getElementById('step-ed-add1-btn');
     const add4Btn = document.getElementById('step-ed-add4-btn');
+    const grooveSel = document.getElementById('step-ed-groove-select');
+    const grooveVoiceIn = document.getElementById('step-ed-groove-voice');
+    const grooveStampBtn = document.getElementById('step-ed-groove-stamp');
+    const grooveKitBtn = document.getElementById('step-ed-groove-kit');
+
+    const STEP_GROOVE_PRESETS = [
+        { id: 'disco',   name: 'Four-on-Floor Disco', k: [0,4,8,12],        s: [4,12],        ch: [0,1,3,4,5,7,8,9,11,12,13,15], oh: [2,6,10,14], cp: [4,12] },
+        { id: 'electro', name: 'TR-808 Electro',      k: [0,3,6,10,12],     s: [4,12],        ch: [0,2,4,6,8,10,12,14],          oh: [14],        cp: [4,12,15] },
+        { id: 'break',   name: 'Amen Breakbeat',      k: [0,2,10,11],       s: [4,12],        gs: [7,9,15],                      ch: [0,2,4,6,8,10,12,14], oh: [6] },
+        { id: 'acid',    name: 'Acid House 909',      k: [0,4,8,12],        s: [4,12],        ch: [0,1,4,5,8,9,12,13],           oh: [2,6,10,14], cp: [11,14] },
+        { id: 'bossa',   name: 'Bossa / Tresillo',    k: [0,3,6,8,11,14],   s: [2,6,10,13],   ch: [0,2,4,6,8,10,12,14],          oh: [],          cp: [4,12] },
+        { id: 'halftime',name: 'Half-Time Dub/Trap',  k: [0,6,10],          s: [8],           ch: [0,2,4,5,6,8,10,12,14,15],     oh: [12],        ratchet: [14] },
+        { id: 'funk',    name: 'Funky 16th Pocket',   k: [0,2,7,10],        s: [4,12],        gs: [9,11,15],                     ch: [0,2,4,6,8,10,12,14], oh: [14] },
+        { id: 'ebm',     name: 'Industrial EBM',      k: [0,4,8,12],        s: [4,12,14],     ch: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], oh: [2,10], cp: [4,12] }
+    ];
+    if (grooveSel && grooveSel.options.length === 0) {
+        for (const g of STEP_GROOVE_PRESETS) {
+            const opt = document.createElement('option');
+            opt.value = g.id;
+            opt.textContent = g.name;
+            grooveSel.appendChild(opt);
+        }
+    }
+    if (grooveStampBtn && grooveSel) {
+        grooveStampBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (stepEditorState.pattern < 0) return;
+            const g = STEP_GROOVE_PRESETS.find(x => x.id === grooveSel.value) || STEP_GROOVE_PRESETS[0];
+            const bv = Math.max(0, Math.min(120, parseInt(grooveVoiceIn ? grooveVoiceIn.value : '0', 10) || 0));
+            const len = Math.max(1, stepEditorState.steps.length || 16);
+            const edits = [];
+            for (let s = 0; s < len; s++) {
+                const st = s % 16;
+                const parts = [];
+                if (g.k && g.k.includes(st)) parts.push(`v${bv} l1`);
+                if (g.s && g.s.includes(st)) parts.push(`v${bv + 1} l.95`);
+                else if (g.gs && g.gs.includes(st)) parts.push(`v${bv + 1} l.45`);
+                if (g.ch && g.ch.includes(st)) parts.push(`v${bv + 2} l.72`);
+                if (g.oh && g.oh.includes(st)) parts.push(`v${bv + 3} l.85`);
+                if (g.cp && g.cp.includes(st)) parts.push(`v${bv + 4} l.88`);
+                if (g.ratchet && g.ratchet.includes(st)) parts.push(`v${bv + 2} l.65 z*3`);
+                edits.push({ step: s, text: parts.join(' ') });
+            }
+            sendPatternEdits(stepEditorState.ctrId, stepEditorState.pattern, edits);
+            setStepEditorStatus(`Stamped "${g.name}" on v${bv}..v${bv + 4} (${len} steps)`, false);
+        });
+    }
+    if (grooveKitBtn) {
+        grooveKitBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!ensureBooted()) return;
+            const bv = Math.max(0, Math.min(120, parseInt(grooveVoiceIn ? grooveVoiceIn.value : '0', 10) || 0));
+            const cmd = [
+                `gen! 100 [drum:kick f:185 end:48 d:0.22 pdecay:0.025 c:0.55 drive:1.55]`,
+                `gen! 101 [drum:snare f1:195 f2:260 snap:0.92 d:0.07 tail:0.18 f:3800]`,
+                `gen! 102 [drum:hat open:0 d:0.042]`,
+                `gen! 103 [drum:hat open:1 d:0.22]`,
+                `gen! 104 [drum:clap bursts:4 spread:9 tail:0.18 f:1650]`,
+                `v${bv} w100 f440 a-1 p0`,
+                `v${bv + 1} w101 f440 a-1.5 p-.05`,
+                `v${bv + 2} w102 f440 a-4.5 p.22`,
+                `v${bv + 3} w103 f440 a-3.0 p-.22`,
+                `v${bv + 4} w104 f440 a-2.0 p.08`
+            ].join('\n');
+            sendSkredCommand(cmd);
+            setStepEditorStatus(`Loaded gen! 5-piece kit on v${bv}..v${bv + 4}`, false);
+        });
+    }
     const applyBtn = document.getElementById('step-ed-apply-btn');
     const restBtn = document.getElementById('step-ed-rest-btn');
     const copyBtn = document.getElementById('step-ed-copy-btn');
@@ -20463,6 +20703,41 @@ if (waveRecToggleBtn && waveRecBar) {
         waveRecBar.classList.toggle('is-open', waveRecState.open);
         waveRecToggleBtn.classList.toggle('active', waveRecState.open);
         if (waveRecState.open) updateWaveRecTargetLabels();
+    });
+}
+const waveCloudBtn = document.getElementById('wave-cloud-btn');
+const waveCloudBar = document.getElementById('scope-waves-cloud-bar');
+const waveCloudCatSel = document.getElementById('wave-cloud-cat');
+const waveCloudBankSel = document.getElementById('wave-cloud-bank');
+const waveCloudLoadBtn = document.getElementById('wave-cloud-load-btn');
+if (waveCloudBtn && waveCloudBar) {
+    waveCloudBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        waveCloudState.open = !waveCloudState.open;
+        waveCloudBar.classList.toggle('is-open', waveCloudState.open);
+        waveCloudBtn.classList.toggle('active', waveCloudState.open);
+        if (waveCloudState.open && !waveCloudState.manifest) {
+            await fetchWaveCloudManifest();
+            renderWaveCloudSelectors();
+        }
+    });
+}
+if (waveCloudCatSel) {
+    waveCloudCatSel.addEventListener('change', () => {
+        waveCloudState.cat = waveCloudCatSel.value || 'curated';
+        renderWaveCloudSelectors();
+    });
+}
+if (waveCloudBankSel) {
+    waveCloudBankSel.addEventListener('change', () => {
+        waveCloudState.bank = waveCloudBankSel.value || '';
+        renderWaveCloudSelectors();
+    });
+}
+if (waveCloudLoadBtn) {
+    waveCloudLoadBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        loadSelectedCloudSample();
     });
 }
 const waveRecGoBtn = document.getElementById('wave-rec-go-btn');
