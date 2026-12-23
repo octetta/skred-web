@@ -5821,6 +5821,45 @@ body.play-only-mode #seq-panel {
         border-right: none !important;
     }
 }
+
+body.play-only-mode.play-only-repl-open #repl-pane {
+    display: flex !important;
+    position: fixed !important;
+    left: max(12px, calc(50vw - 340px));
+    bottom: 18px;
+    width: min(680px, calc(100vw - 24px));
+    height: min(320px, calc(var(--vvh, 100vh) - 80px));
+    min-width: 280px;
+    min-height: 150px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(var(--vvh, 100vh) - 64px);
+    resize: both;
+    overflow: hidden;
+    border: 1px solid var(--tray-border);
+    border-radius: 8px;
+    box-shadow: 0 18px 46px var(--bar-shadow);
+    z-index: 1400 !important;
+}
+
+body.play-only-mode.play-only-repl-open #repl-toolbar {
+    display: flex !important;
+    cursor: grab;
+    touch-action: none;
+    padding: 5px 10px;
+}
+
+body.play-only-mode.play-only-repl-open #repl-toolbar:active {
+    cursor: grabbing;
+}
+
+body.play-only-mode.play-only-repl-open #repl-hide-btn {
+    display: inline-block;
+}
+
+body.play-only-mode.play-only-repl-open #repl-float-btn,
+body.play-only-mode.play-only-repl-open #repl-toolbar .repl-hint {
+    display: none;
+}
     </style>
 
 </head>
@@ -12127,7 +12166,7 @@ if (sliderDockBtn) sliderDockBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             setReplFloating(!replPane.classList.contains('repl-floating'), true);
         });
-        makeDraggable(replPane, replToolbar, () => replPane.classList.contains('repl-floating'));
+        makeDraggable(replPane, replToolbar, () => replPane.classList.contains('repl-floating') || (typeof playOnlyMode !== 'undefined' && playOnlyMode && document.body.classList.contains('play-only-repl-open')));
         if (replClearBtn) {
             replClearBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -12138,6 +12177,10 @@ if (sliderDockBtn) sliderDockBtn.addEventListener('click', (e) => {
         if (replHideBtn) {
             replHideBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
+                if (typeof playOnlyMode !== 'undefined' && playOnlyMode) {
+                    if (typeof togglePlayOnlyRepl === 'function') togglePlayOnlyRepl(false);
+                    return;
+                }
                 replPane.classList.add('repl-hidden');
                 syncWorkspaceDockClasses();
             });
@@ -12359,6 +12402,7 @@ document.addEventListener('click', (e) => {
     if (e.target.closest('button, input, textarea, select, option, label, a')) return;
     const rp = document.getElementById('repl-pane');
     if (rp && rp.classList.contains('repl-hidden')) return;
+    if (typeof playOnlyMode !== 'undefined' && playOnlyMode && !e.target.closest('#repl-pane')) return;
     if (rp && rp.classList.contains('repl-floating') && !e.target.closest('#repl-pane')) return;
     cmdInput.focus();
 });
@@ -12700,10 +12744,50 @@ function renderPlayOnlyInstruments(items) {
     wrap.classList.add('has-voices');
 }
 
+function togglePlayOnlyRepl(forceOpen) {
+    const rp = document.getElementById('repl-pane');
+    if (!rp) return;
+    if (typeof playOnlyMode !== 'undefined' && playOnlyMode) {
+        const isOpen = document.body.classList.contains('play-only-repl-open');
+        const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : !isOpen;
+        document.body.classList.toggle('play-only-repl-open', nextOpen);
+        if (nextOpen) {
+            rp.classList.remove('repl-hidden');
+            requestAnimationFrame(() => {
+                if (typeof output !== 'undefined' && output) output.scrollTop = output.scrollHeight;
+                if (typeof cmdInput !== 'undefined' && cmdInput) cmdInput.focus();
+            });
+        } else if (typeof cmdInput !== 'undefined' && cmdInput && document.activeElement === cmdInput) {
+            cmdInput.blur();
+        }
+        return;
+    }
+    const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : rp.classList.contains('repl-hidden') || (rp.classList.contains('repl-floating') && document.activeElement !== cmdInput);
+    if (nextOpen) {
+        rp.classList.remove('repl-hidden');
+        if (typeof window._syncWorkspaceDockClasses === 'function') window._syncWorkspaceDockClasses();
+        if (rp.classList.contains('repl-floating') && typeof bringPanelToFront === 'function') bringPanelToFront(rp);
+        if (typeof cmdInput !== 'undefined' && cmdInput) cmdInput.focus();
+    } else if (rp.classList.contains('repl-floating')) {
+        rp.classList.add('repl-hidden');
+        if (typeof window._syncWorkspaceDockClasses === 'function') window._syncWorkspaceDockClasses();
+    }
+}
+
 function setPlayOnlyMode(enabled, songTitle) {
     playOnlyMode = !!enabled;
     if (songTitle) playOnlySongTitle = songTitle;
     document.body.classList.toggle('play-only-mode', playOnlyMode);
+    if (!playOnlyMode) {
+        document.body.classList.remove('play-only-repl-open');
+        const rp = document.getElementById('repl-pane');
+        if (rp && !rp.classList.contains('repl-floating')) {
+            rp.style.left = '';
+            rp.style.top = '';
+            rp.style.right = '';
+            rp.style.bottom = '';
+        }
+    }
     if (playOnlyMode) {
         const panel = document.getElementById('seq-panel');
         if (panel) panel.classList.add('seq-open');
@@ -14018,8 +14102,20 @@ function initEditorSplit() {
         });
     }
 
-    // Global keyboard shortcuts (Ctrl+E or Cmd+E to toggle focus, Escape to return to cmdInput)
+    // Global keyboard shortcuts (Ctrl+~ / Ctrl+` to toggle REPL, Ctrl+E / Cmd+E to toggle editor, Escape to return/close)
     document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.code === 'Backquote' || e.key === '`' || e.key === '~')) {
+            e.preventDefault();
+            if (typeof togglePlayOnlyRepl === 'function') togglePlayOnlyRepl();
+            return;
+        }
+        if (typeof playOnlyMode !== 'undefined' && playOnlyMode) {
+            if (e.key === 'Escape' && document.body.classList.contains('play-only-repl-open')) {
+                e.preventDefault();
+                if (typeof togglePlayOnlyRepl === 'function') togglePlayOnlyRepl(false);
+            }
+            return;
+        }
         if ((e.ctrlKey || e.metaKey) && (e.key === 'e' || e.key === 'E')) {
             e.preventDefault();
             if (document.activeElement === editorTextarea) {
