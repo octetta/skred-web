@@ -5837,23 +5837,20 @@ body.play-only-mode #play-only-unlock-banner.visible {
 }
 
 #play-only-voices-wrap {
-    display: none;
+    display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 6px 10px;
-    border-bottom: 1px solid var(--tray-border);
-    background: var(--bar-bg);
-    flex-shrink: 0;
+    gap: 6px;
 }
 
-body.play-only-mode #play-only-voices-wrap.has-voices {
-    display: flex;
+body:not(.play-only-mode) #play-only-voices-wrap,
+body:not(.play-only-mode) #play-only-voices-tab-btn {
+    display: none !important;
 }
 
 .play-only-voices-hdr {
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--color-dim);
 }
@@ -5861,9 +5858,7 @@ body.play-only-mode #play-only-voices-wrap.has-voices {
 #play-only-voices-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    max-height: 76px;
-    overflow-y: auto;
+    gap: 5px;
 }
 
 .play-only-voice-chip {
@@ -6286,16 +6281,17 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         <div id="seq-pos-fill" class="seq-pos-fill"></div>
                     </div>
                 </div>
-                <div id="play-only-voices-wrap" aria-label="Instruments in this song">
-                    <div class="play-only-voices-hdr">Instruments</div>
-                    <div id="play-only-voices-list"></div>
-                </div>
                 <div class="seq-tabs">
                     <button type="button" class="editor-btn seq-tab-btn active" data-view="scenes"><span class="seq-tab-dot" aria-hidden="true"></span><span class="seq-tab-text">Scenes</span></button>
                     <button type="button" class="editor-btn seq-tab-btn" data-view="patterns"><span class="seq-tab-dot" aria-hidden="true"></span><span class="seq-tab-text">Patterns</span></button>
+                    <button type="button" id="play-only-voices-tab-btn" class="editor-btn seq-tab-btn" data-view="voices"><span class="seq-tab-text">Instruments</span></button>
                     <button type="button" class="editor-btn seq-tab-btn" data-view="both"><span class="seq-tab-text">All</span></button>
                 </div>
                 <div class="seq-body">
+                    <div id="play-only-voices-wrap" aria-label="Instruments in this song">
+                        <div class="play-only-voices-hdr">Instruments</div>
+                        <div id="play-only-voices-list"></div>
+                    </div>
                     <div id="seq-scenes-section">
                         <div id="seq-chain-wrap" class="seq-chain-wrap">
                             <div class="seq-chain-hdr">
@@ -12838,6 +12834,10 @@ function renderPlayOnlyInstruments(items) {
     if (!wrap || !list) return;
     list.innerHTML = '';
     if (!Array.isArray(items) || items.length === 0) {
+        const empty = document.createElement('span');
+        empty.style.cssText = 'font-size:10.5px;color:var(--color-dim);';
+        empty.textContent = 'No named instruments found.';
+        list.appendChild(empty);
         wrap.classList.remove('has-voices');
         return;
     }
@@ -12890,6 +12890,9 @@ function setPlayOnlyMode(enabled, songTitle) {
     document.body.classList.toggle('play-only-mode', playOnlyMode);
     if (!playOnlyMode) {
         document.body.classList.remove('play-only-repl-open');
+        if (typeof liveSeqState !== 'undefined' && liveSeqState.view === 'voices' && typeof window._applySeqView === 'function') {
+            window._applySeqView('scenes');
+        }
         const rp = document.getElementById('repl-pane');
         if (rp && !rp.classList.contains('repl-floating')) {
             rp.style.left = '';
@@ -12905,6 +12908,7 @@ function setPlayOnlyMode(enabled, songTitle) {
             liveSeqState.open = true;
             liveSeqState.view = 'both';
         }
+        if (typeof window._applySeqView === 'function') window._applySeqView('both');
         const ttl = document.getElementById('seq-panel-title');
         if (ttl && playOnlySongTitle) ttl.textContent = playOnlySongTitle;
     }
@@ -17879,8 +17883,10 @@ function pollMainThreadControlEvents() {
         liveSeqState.view = view;
         const scSec = document.getElementById('seq-scenes-section');
         const patSec = document.getElementById('seq-patterns-section');
+        const voiceSec = document.getElementById('play-only-voices-wrap');
         if (scSec) scSec.style.display = (view === 'scenes' || view === 'both') ? '' : 'none';
         if (patSec) patSec.style.display = (view === 'patterns' || view === 'both') ? '' : 'none';
+        if (voiceSec) voiceSec.style.display = (view === 'voices' || (view === 'both' && playOnlyMode)) ? '' : 'none';
         document.querySelectorAll('.seq-tab-btn').forEach(b => {
             b.classList.toggle('active', b.dataset.view === view);
         });
