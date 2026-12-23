@@ -5833,7 +5833,12 @@ body.play-only-mode .seq-transport-btn {
 }
 
 body.play-only-mode #play-only-unlock-banner.visible {
-    display: flex;
+    display: none;
+}
+
+.seq-transport-btn.is-ready {
+    background: var(--accent-soft);
+    color: var(--color-system);
 }
 
 #play-only-voices-wrap {
@@ -12698,11 +12703,14 @@ function showAudioUnlockBanner(msg, onUnlock) {
     const msgEl = document.getElementById('audio-unlock-msg');
     const poBanner = document.getElementById('play-only-unlock-banner');
     const poMsgEl = document.getElementById('play-only-unlock-msg');
+    const playBtnEl = document.getElementById('seq-play-btn');
+    const posPrimaryEl = document.getElementById('seq-pos-primary');
     const runUnlock = (e) => {
         if (e) e.stopPropagation();
         _pendingAudioUnlockFn = null;
         if (banner) banner.classList.remove('visible');
         if (poBanner) poBanner.classList.remove('visible');
+        if (playBtnEl) playBtnEl.classList.remove('is-ready');
         if ('audioSession' in navigator) {
             try { navigator.audioSession.type = 'playback'; } catch (_) {}
         }
@@ -12723,6 +12731,10 @@ function showAudioUnlockBanner(msg, onUnlock) {
         poMsgEl.textContent = msg || 'Tap to start audio & play';
         poBanner.classList.add('visible');
         poBanner.onclick = runUnlock;
+    }
+    if (playBtnEl) playBtnEl.classList.add('is-ready');
+    if (typeof playOnlyMode !== 'undefined' && playOnlyMode && posPrimaryEl && posPrimaryEl.textContent === 'Stopped') {
+        posPrimaryEl.textContent = 'Ready \u2014 tap \u25B6 to play';
     }
 }
 
