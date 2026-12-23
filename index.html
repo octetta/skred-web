@@ -12764,15 +12764,36 @@ async function loadFromUrlSpec(spec, kindHint, opts) {
         if (options.playOnly) setPlayOnlyMode(true, songTitle);
         if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = `[${fileName}]`;
 
-        let applied = false;
-        const applyLoaded = () => {
-            if (applied) return;
-            if (!workletReady && !workletFailed) {
-                setTimeout(applyLoaded, 200);
-                return;
+        let loadedInEngine = false;
+        let startedPlayback = false;
+        const startPlaybackNow = () => {
+            if (startedPlayback) return;
+            startedPlayback = true;
+            _pendingAudioUnlockFn = null;
+            const banner = document.getElementById('audio-unlock-banner');
+            if (banner) banner.classList.remove('visible');
+            const poBanner = document.getElementById('play-only-unlock-banner');
+            if (poBanner) poBanner.classList.remove('visible');
+            if (workletReady && workletNode) {
+                useWorklet = true;
+                running = 1;
+                updateAudioStatus();
             }
-            if (workletReady && workletAudioContext && workletAudioContext.state !== 'running') {
-                setTimeout(applyLoaded, 200);
+            if (playOnlyHasPlayMacro) {
+                sendSkredCommand('play');
+            } else if (typeof liveSeqState !== 'undefined' && liveSeqState.scenes.size > 0) {
+                const ids = Array.from(liveSeqState.scenes.keys()).sort((a, b) => a - b);
+                sendSkredCommand(`yc1 Z! scene/now ${ids[0]}`);
+            } else {
+                sendSkredCommand('yc1 Z0 Z! Z1');
+            }
+            if (typeof requestSeqSnapshot === 'function') setTimeout(requestSeqSnapshot, 180);
+        };
+
+        const applyLoaded = () => {
+            if (loadedInEngine) return;
+            if (!workletReady && !workletFailed) {
+                setTimeout(applyLoaded, 160);
                 return;
             }
             if (workletFailed && !running) {
@@ -12781,12 +12802,7 @@ async function loadFromUrlSpec(spec, kindHint, opts) {
                     return;
                 }
             }
-            applied = true;
-            _pendingAudioUnlockFn = null;
-            const banner = document.getElementById('audio-unlock-banner');
-            if (banner) banner.classList.remove('visible');
-            const poBanner = document.getElementById('play-only-unlock-banner');
-            if (poBanner) poBanner.classList.remove('visible');
+            loadedInEngine = true;
             if (workletReady && workletNode) {
                 useWorklet = true;
                 running = 1;
@@ -12801,28 +12817,20 @@ async function loadFromUrlSpec(spec, kindHint, opts) {
             }
             printToTerminal(`Loaded [${fileName}] (${bytes.length} bytes) -> ${runCmd}`, 'info');
             if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = `[${fileName}]`;
-            const triggerStart = () => {
+            setTimeout(() => {
                 if (typeof requestSeqSnapshot === 'function') requestSeqSnapshot();
-                if (options.autoPlay) {
-                    setTimeout(() => {
-                        if (playOnlyHasPlayMacro) {
-                            sendSkredCommand('play');
-                        } else if (typeof liveSeqState !== 'undefined' && liveSeqState.scenes.size > 0) {
-                            const ids = Array.from(liveSeqState.scenes.keys()).sort((a, b) => a - b);
-                            sendSkredCommand(`yc1 Z! scene/now ${ids[0]}`);
-                        } else {
-                            sendSkredCommand('yc1 Z0 Z! Z1');
-                        }
-                        if (typeof requestSeqSnapshot === 'function') setTimeout(requestSeqSnapshot, 180);
-                    }, isZip ? 550 : 280);
+                if (options.autoPlay && workletAudioContext && workletAudioContext.state === 'running') {
+                    setTimeout(startPlaybackNow, isZip ? 450 : 200);
                 }
-            };
-            setTimeout(triggerStart, 350);
+            }, 320);
         };
 
         if (!workletAudioContext || workletAudioContext.state !== 'running') {
-            showAudioUnlockBanner(`Ready: ${songTitle} — tap to start audio & play`, () => {
-                setTimeout(applyLoaded, 80);
+            showAudioUnlockBanner(`Ready: ${songTitle} — tap ▶ PLAY to listen`, () => {
+                if (!loadedInEngine) applyLoaded();
+                if (options.autoPlay) {
+                    setTimeout(startPlaybackNow, loadedInEngine ? 80 : 520);
+                }
             });
         }
         applyLoaded();
@@ -16951,6 +16959,15 @@ function renderSeqPanel() {
                 btn.dataset.sceneId = String(id);
                 btn.addEventListener('click', (e) => {
                     e.stopPropagation();
+                    if (workletAudioContext && (workletAudioContext.state === 'suspended' || workletAudioContext.state === 'interrupted')) {
+                        if ('audioSession' in navigator) { try { navigator.audioSession.type = 'playback'; } catch (_) {} }
+                        workletAudioContext.resume().catch(() => {});
+                        _pendingAudioUnlockFn = null;
+                        const banner = document.getElementById('audio-unlock-banner');
+                        if (banner) banner.classList.remove('visible');
+                        const poBanner = document.getElementById('play-only-unlock-banner');
+                        if (poBanner) poBanner.classList.remove('visible');
+                    }
                     sendSkredCommand(e.shiftKey ? `scene/now ${id}` : `scene/cue ${id}`);
                     setTimeout(requestSeqSnapshot, 80);
                 });
