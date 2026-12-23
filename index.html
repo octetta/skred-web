@@ -5713,6 +5713,54 @@ body.play-only-mode #play-only-unlock-banner.visible {
     display: flex;
 }
 
+#play-only-voices-wrap {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--tray-border);
+    background: var(--bar-bg);
+    flex-shrink: 0;
+}
+
+body.play-only-mode #play-only-voices-wrap.has-voices {
+    display: flex;
+}
+
+.play-only-voices-hdr {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+}
+
+#play-only-voices-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-height: 76px;
+    overflow-y: auto;
+}
+
+.play-only-voice-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--editor-btn-bg);
+    border: 1px solid var(--editor-btn-border);
+    color: var(--editor-btn-text);
+    font-size: 9.5px;
+    white-space: nowrap;
+}
+
+.play-only-voice-chip b {
+    color: var(--color-system);
+    font-weight: 700;
+}
+
 #play-only-unlock-btn {
     background: var(--color-system);
     color: #000;
@@ -6066,6 +6114,10 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                     <div class="seq-pos-track">
                         <div id="seq-pos-fill" class="seq-pos-fill"></div>
                     </div>
+                </div>
+                <div id="play-only-voices-wrap" aria-label="Instruments in this song">
+                    <div class="play-only-voices-hdr">Instruments</div>
+                    <div id="play-only-voices-list"></div>
                 </div>
                 <div class="seq-tabs">
                     <button type="button" class="editor-btn seq-tab-btn active" data-view="scenes"><span class="seq-tab-dot" aria-hidden="true"></span><span class="seq-tab-text">Scenes</span></button>
@@ -12586,6 +12638,45 @@ let playOnlyMode = false;
 let playOnlySongTitle = '';
 let playOnlyHasPlayMacro = false;
 
+function extractSkInstruments(text) {
+    const out = [];
+    const seen = new Set();
+    for (const raw of String(text || '').split(/\r?\n/)) {
+        const line = raw.trim();
+        if (!line || line.startsWith('#')) continue;
+        const m = line.match(/^v(\d+)\b.*\[([^\]]+)\]\s*vt\b/);
+        if (m) {
+            const v = parseInt(m[1], 10);
+            if (!seen.has(v)) {
+                seen.add(v);
+                out.push({ voice: v, name: m[2].trim() });
+            }
+        }
+    }
+    return out.sort((a, b) => a.voice - b.voice);
+}
+
+function renderPlayOnlyInstruments(items) {
+    const wrap = document.getElementById('play-only-voices-wrap');
+    const list = document.getElementById('play-only-voices-list');
+    if (!wrap || !list) return;
+    list.innerHTML = '';
+    if (!Array.isArray(items) || items.length === 0) {
+        wrap.classList.remove('has-voices');
+        return;
+    }
+    for (const it of items) {
+        const chip = document.createElement('span');
+        chip.className = 'play-only-voice-chip';
+        const b = document.createElement('b');
+        b.textContent = `v${it.voice}`;
+        const t = document.createTextNode(` ${it.name}`);
+        chip.append(b, t);
+        list.appendChild(chip);
+    }
+    wrap.classList.add('has-voices');
+}
+
 function setPlayOnlyMode(enabled, songTitle) {
     playOnlyMode = !!enabled;
     if (songTitle) playOnlySongTitle = songTitle;
@@ -12639,6 +12730,7 @@ async function loadFromUrlSpec(spec, kindHint, opts) {
             const text = new TextDecoder().decode(bytes);
             hasPlayMacro = /^\s*\[play\]\s*:/m.test(text);
             songTitle = extractSkSongTitle(text, fileName);
+            renderPlayOnlyInstruments(extractSkInstruments(text));
             const ed = document.getElementById('editor-textarea');
             if (ed) {
                 ed.value = text;
