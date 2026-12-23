@@ -5694,6 +5694,25 @@ body.play-only-mode #play-only-studio-btn {
     display: inline-flex;
 }
 
+#play-only-vol-wrap {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    font-size: 9.5px;
+    color: var(--color-dim);
+    padding: 0 4px;
+}
+
+body.play-only-mode #play-only-vol-wrap {
+    display: inline-flex;
+}
+
+#play-only-vol {
+    width: 68px;
+    accent-color: var(--color-system);
+    cursor: pointer;
+}
+
 #play-only-unlock-banner {
     display: none;
     align-items: center;
@@ -6089,6 +6108,10 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                             <button type="button" id="seq-pause-btn" class="seq-transport-btn" title="Pause / Resume playback in place" aria-label="Pause or Resume">&#9208;</button>
                             <button type="button" id="seq-stop-btn" class="seq-transport-btn is-stop" title="Stop all patterns, release voices, and clear queues (Z0 O DQ)" aria-label="Stop">&#9632;</button>
                         </div>
+                        <label id="play-only-vol-wrap" title="Master Volume (dB)">
+                            <span>Vol</span>
+                            <input type="range" id="play-only-vol" min="-30" max="0" step="0.5" value="-3" aria-label="Master Volume">
+                        </label>
                         <button id="play-only-share-btn" class="editor-btn" title="Copy shareable play-only URL">Share Link</button>
                         <button id="play-only-studio-btn" class="editor-btn" title="Exit play-only view and open full sk3 studio">Full Studio</button>
                         <button id="seq-rec-btn" class="editor-btn step-rec-arm-pill" title="Open MIDI/QWERTY Step &amp; /SS Stream Recorder"><span class="rec-dot" aria-hidden="true"></span>Rec</button>
@@ -17656,6 +17679,20 @@ function pollMainThreadControlEvents() {
     const seqExportBtn = document.getElementById('seq-export-btn');
     const playOnlyShareBtn = document.getElementById('play-only-share-btn');
     const playOnlyStudioBtn = document.getElementById('play-only-studio-btn');
+    const playOnlyVol = document.getElementById('play-only-vol');
+    if (playOnlyVol) {
+        let volTimer = null;
+        playOnlyVol.addEventListener('input', (e) => {
+            e.stopPropagation();
+            const v = Number(playOnlyVol.value);
+            if (!Number.isFinite(v)) return;
+            if (volTimer) return;
+            volTimer = setTimeout(() => {
+                volTimer = null;
+                if (workletReady || running) sendSkredCommand(`V ${Number(playOnlyVol.value).toFixed(1)}`);
+            }, 35);
+        });
+    }
     if (playOnlyShareBtn) playOnlyShareBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
         const url = window.location.href;
