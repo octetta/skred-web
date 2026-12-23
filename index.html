@@ -17886,7 +17886,7 @@ function pollMainThreadControlEvents() {
         const voiceSec = document.getElementById('play-only-voices-wrap');
         if (scSec) scSec.style.display = (view === 'scenes' || view === 'both') ? '' : 'none';
         if (patSec) patSec.style.display = (view === 'patterns' || view === 'both') ? '' : 'none';
-        if (voiceSec) voiceSec.style.display = (view === 'voices' || (view === 'both' && playOnlyMode)) ? '' : 'none';
+        if (voiceSec) voiceSec.style.display = (view === 'voices') ? '' : 'none';
         document.querySelectorAll('.seq-tab-btn').forEach(b => {
             b.classList.toggle('active', b.dataset.view === view);
         });
