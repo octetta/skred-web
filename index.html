@@ -5705,12 +5705,62 @@ body.play-only-mode #play-only-studio-btn {
 
 body.play-only-mode #play-only-vol-wrap {
     display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--editor-btn-text);
+    padding: 4px 8px;
+    min-height: 34px;
+    border-radius: 5px;
+    background: var(--bar-bg);
+    border: 1px solid var(--editor-btn-border);
 }
 
 #play-only-vol {
-    width: 68px;
+    width: 108px;
+    height: 22px;
     accent-color: var(--color-system);
     cursor: pointer;
+}
+
+body.play-only-mode .seq-transport {
+    gap: 4px;
+    padding: 2px 3px;
+    border-radius: 6px;
+}
+
+body.play-only-mode .seq-transport-btn {
+    min-width: 38px;
+    min-height: 34px;
+    font-size: 15px;
+    padding: 6px 11px;
+    border-radius: 4px;
+}
+
+@media (max-width: 680px), (pointer: coarse) {
+    body.play-only-mode .seq-transport-btn {
+        min-width: 44px;
+        min-height: 40px;
+        font-size: 17px;
+        padding: 7px 12px;
+    }
+
+    body.play-only-mode #play-only-vol-wrap {
+        min-height: 40px;
+        padding: 4px 10px;
+    }
+
+    body.play-only-mode #play-only-vol {
+        width: 120px;
+        height: 28px;
+    }
+}
+
+@media (max-height: 540px) {
+    body.play-only-mode #play-only-voices-list {
+        max-height: 48px;
+    }
 }
 
 #play-only-unlock-banner {
