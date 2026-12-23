@@ -5846,29 +5846,30 @@ body.play-only-mode #play-only-voices-wrap.has-voices {
 body.play-only-mode #seq-panel {
     display: flex !important;
     position: fixed !important;
-    top: 46px !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    width: min(760px, calc(100vw - 24px)) !important;
-    height: calc(var(--vvh, 100vh) - 62px) !important;
-    max-width: none !important;
-    max-height: none !important;
-    right: auto !important;
-    bottom: auto !important;
-    resize: none !important;
-    z-index: 1250 !important;
+    top: 46px;
+    left: max(12px, calc(50vw - 380px));
+    width: min(760px, calc(100vw - 24px));
+    height: calc(var(--vvh, 100vh) - 62px);
+    min-width: 300px;
+    min-height: 220px;
+    max-width: calc(100vw - 12px);
+    max-height: calc(var(--vvh, 100vh) - 12px);
+    right: auto;
+    bottom: auto;
+    resize: both;
+    overflow: hidden;
+    z-index: 1250;
 }
 
 @media (max-width: 680px) {
     body.play-only-mode #seq-panel {
-        top: 42px !important;
-        left: 0 !important;
-        transform: none !important;
-        width: 100vw !important;
-        height: calc(var(--vvh, 100dvh) - 42px - env(safe-area-inset-bottom)) !important;
-        border-radius: 0 !important;
-        border-left: none !important;
-        border-right: none !important;
+        top: 42px;
+        left: 0;
+        width: 100vw;
+        height: calc(var(--vvh, 100dvh) - 42px - env(safe-area-inset-bottom));
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
     }
 }
 
@@ -5888,7 +5889,7 @@ body.play-only-mode.play-only-repl-open #repl-pane {
     border: 1px solid var(--tray-border);
     border-radius: 8px;
     box-shadow: 0 18px 46px var(--bar-shadow);
-    z-index: 1400 !important;
+    z-index: 1260;
 }
 
 body.play-only-mode.play-only-repl-open #repl-toolbar {
@@ -12803,6 +12804,7 @@ function togglePlayOnlyRepl(forceOpen) {
         document.body.classList.toggle('play-only-repl-open', nextOpen);
         if (nextOpen) {
             rp.classList.remove('repl-hidden');
+            if (typeof bringPanelToFront === 'function') bringPanelToFront(rp);
             requestAnimationFrame(() => {
                 if (typeof output !== 'undefined' && output) output.scrollTop = output.scrollHeight;
                 if (typeof cmdInput !== 'undefined' && cmdInput) cmdInput.focus();
@@ -17974,7 +17976,7 @@ function pollMainThreadControlEvents() {
     if (panel && hdr) {
         let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
         hdr.addEventListener('pointerdown', (e) => {
-            if (e.target && e.target.closest('button')) return;
+            if (e.target && e.target.closest('button, input, label, select, a')) return;
             const r = panel.getBoundingClientRect();
             dragging = true; sx = e.clientX; sy = e.clientY; sl = r.left; st = r.top;
             panel.style.left = sl + 'px'; panel.style.top = st + 'px'; panel.style.right = 'auto';
@@ -18574,7 +18576,7 @@ async function loadLocalRackFile(file) {
     if (panel && hdr) {
         let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
         hdr.addEventListener('pointerdown', (e) => {
-            if (e.target && e.target.closest('button')) return;
+            if (e.target && e.target.closest('button, input, label, select, a')) return;
             const r = panel.getBoundingClientRect();
             dragging = true; sx = e.clientX; sy = e.clientY; sl = r.left; st = r.top;
             panel.style.left = sl + 'px'; panel.style.top = st + 'px'; panel.style.right = 'auto';
@@ -20660,7 +20662,7 @@ function openSeqExportPanel() {
     if (panel && hdr) {
         let dragging = false, sx = 0, sy = 0, sl = 0, stY = 0;
         hdr.addEventListener('pointerdown', (e) => {
-            if (e.target && e.target.closest('button')) return;
+            if (e.target && e.target.closest('button, input, label, select, a')) return;
             const r = panel.getBoundingClientRect();
             dragging = true; sx = e.clientX; sy = e.clientY; sl = r.left; stY = r.top;
             panel.style.left = sl + 'px'; panel.style.top = stY + 'px'; panel.style.right = 'auto';
@@ -20679,7 +20681,7 @@ function openSeqExportPanel() {
 
 // --- Global Click-to-Front Z-Order Manager for All Floating Panels ---
 let topPanelZ = 1230;
-const FLOATING_PANEL_SELECTOR = '#racks-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #seq-export-panel, #scope-panel, #waves-panel, #help-panel, #log-panel, #slider-bar.slider-floating, .ctrl-popout-win, #attached-files-tray.tray-floating, #editor-pane.editor-floating, #repl-pane.repl-floating, #ai-copilot-drawer';
+const FLOATING_PANEL_SELECTOR = '#racks-panel, #seq-panel, #step-editor-panel, #scene-editor-panel, #seq-export-panel, #scope-panel, #waves-panel, #help-panel, #log-panel, #slider-bar.slider-floating, .ctrl-popout-win, #attached-files-tray.tray-floating, #editor-pane.editor-floating, #repl-pane.repl-floating, body.play-only-repl-open #repl-pane, #ai-copilot-drawer';
 
 function bringPanelToFront(el) {
     if (!el || !el.style) return;
@@ -22056,7 +22058,7 @@ if (scopeFreezeBtn) scopeFreezeBtn.addEventListener('click', () => {
     if (panel && hdr) {
         let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
         hdr.addEventListener('pointerdown', (e) => {
-            if (e.target && e.target.closest('button')) return;
+            if (e.target && e.target.closest('button, input, label, select, a')) return;
             const r = panel.getBoundingClientRect();
             dragging = true; sx = e.clientX; sy = e.clientY; sl = r.left; st = r.top;
             panel.style.left = sl + 'px'; panel.style.top = st + 'px'; panel.style.right = 'auto';
