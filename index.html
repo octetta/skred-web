@@ -7545,7 +7545,135 @@ async function initAudioWorklet() {
         loadLegacySkredApi();
     }
 }
-initAudioWorklet();
+const skbPlayerState = {
+    active: false,
+    mod: null,
+    handle: 0,
+    audioCtx: null,
+    procNode: null,
+    outPtr: 0,
+    block: 1024,
+    playing: false,
+    initPromise: null,
+};
+
+function _isSkbBootUrl() {
+    try {
+        const sp = new URLSearchParams(location.search);
+        const specs = [sp.get('play'), sp.get('sk'), sp.get('demo'), sp.get('load'), location.hash];
+        return specs.some(s => typeof s === 'string' && /\.skb(\b|\?|#|$)/i.test(s));
+    } catch (e) { return false; }
+}
+
+async function ensureSkbPlayerModule() {
+    if (skbPlayerState.mod) return skbPlayerState.mod;
+    if (!skbPlayerState.initPromise) {
+        skbPlayerState.initPromise = import('./skred_player.js').then(m => m.default());
+    }
+    skbPlayerState.mod = await skbPlayerState.initPromise;
+    return skbPlayerState.mod;
+}
+
+function ensureSkbPlayerAudio() {
+    if (!skbPlayerState.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        skbPlayerState.audioCtx = new AudioCtx({ latencyHint: "interactive" });
+        workletAudioContext = skbPlayerState.audioCtx;
+    }
+    if (!skbPlayerState.handle && skbPlayerState.mod) {
+        const mod = skbPlayerState.mod;
+        skbPlayerState.handle = mod._skred_player_open(skbPlayerState.audioCtx.sampleRate);
+        skbPlayerState.outPtr = mod._malloc(skbPlayerState.block * 2 * 4);
+        skbPlayerState.procNode = skbPlayerState.audioCtx.createScriptProcessor(skbPlayerState.block, 0, 2);
+        skbPlayerState.procNode.onaudioprocess = (ev) => {
+            const L = ev.outputBuffer.getChannelData(0);
+            const R = ev.outputBuffer.getChannelData(1);
+            if (!skbPlayerState.handle) { L.fill(0); R.fill(0); return; }
+            mod._skred_player_render(skbPlayerState.handle, skbPlayerState.outPtr, skbPlayerState.block);
+            const base = skbPlayerState.outPtr >> 2;
+            const heap = mod.HEAPF32;
+            for (let i = 0; i < skbPlayerState.block; i++) {
+                L[i] = heap[base + i * 2];
+                R[i] = heap[base + i * 2 + 1];
+            }
+        };
+        skbPlayerState.procNode.connect(skbPlayerState.audioCtx.destination);
+    }
+    if (skbPlayerState.audioCtx.state === 'suspended') {
+        try { skbPlayerState.audioCtx.resume(); } catch (e) {}
+    }
+}
+
+function publishSkbSnapshot() {
+    if (!skbPlayerState.mod || !skbPlayerState.handle || typeof handleSeqSnapshot !== 'function') return;
+    const mod = skbPlayerState.mod;
+    const h = skbPlayerState.handle;
+    const active = mod._skred_player_active_scene(h);
+    const scenes = [];
+    for (let s = 0; s < 32; s++) {
+        const tp = mod._skred_player_scene_title(h, s);
+        const title = tp ? mod.UTF8ToString(tp) : '';
+        if (!title && s !== active) continue;
+        scenes.push({ id: s, name: title || `Scene ${s}`, loops: 0, next: -1 });
+    }
+    handleSeqSnapshot({
+        activeScene: active,
+        queuedScene: -1,
+        songActive: skbPlayerState.playing ? 1 : 0,
+        scenes,
+        patterns: [],
+        racks: [],
+    });
+}
+
+function handleSkbPlayerCommand(cmd) {
+    const mod = skbPlayerState.mod;
+    const h = skbPlayerState.handle;
+    if (!mod || !h) return false;
+    const c = (cmd || '').trim();
+    if (/^(play|Z!)$/i.test(c) || /\bZ!\b/.test(c)) {
+        ensureSkbPlayerAudio();
+        const mScene = c.match(/scene\/now\s+(\d+)/i);
+        if (mScene) mod._skred_player_scene_now(h, parseInt(mScene[1], 10));
+        mod._skred_player_set_playing(h, 1);
+        skbPlayerState.playing = true;
+        publishSkbSnapshot();
+        return true;
+    }
+    if (/^(stop|Z0)$/i.test(c)) {
+        mod._skred_player_stop(h);
+        skbPlayerState.playing = false;
+        publishSkbSnapshot();
+        return true;
+    }
+    if (/^(pause|Z2)$/i.test(c)) {
+        mod._skred_player_set_playing(h, 0);
+        skbPlayerState.playing = false;
+        publishSkbSnapshot();
+        return true;
+    }
+    const mSc = c.match(/scene\/now\s+(\d+)/i);
+    if (mSc) {
+        ensureSkbPlayerAudio();
+        mod._skred_player_scene_now(h, parseInt(mSc[1], 10));
+        mod._skred_player_set_playing(h, 1);
+        skbPlayerState.playing = true;
+        publishSkbSnapshot();
+        return true;
+    }
+    const mVol = c.match(/\bV\s+(-?\d+(?:\.\d+)?)/);
+    if (mVol) {
+        mod._skred_player_set_volume(h, parseFloat(mVol[1]));
+        return true;
+    }
+    return true;
+}
+
+if (!_isSkbBootUrl()) {
+    initAudioWorklet();
+} else {
+    ensureSkbPlayerModule().catch(err => console.error('[SKB Player] init failed:', err));
+}
 
 let audioEverStarted = false;
 let _audioResumeBannerTimer = null;
@@ -9305,6 +9433,7 @@ function processCommand(cmd) {
 }
 
 function sendSkredCommand(cmd) {
+    if (skbPlayerState.active) return handleSkbPlayerCommand(cmd);
     if (!ensureBooted()) return false;
     const rgMatch = cmd.match(/\[([^\]]+)\]\s*\/rg/);
     if (rgMatch) {
@@ -12945,20 +13074,49 @@ async function loadFromUrlSpec(spec, kindHint, opts) {
     if (!resolvedUrl) return;
     const cleanPath = resolvedUrl.split('?')[0].split('#')[0];
     const fileName = decodeURIComponent(cleanPath.substring(cleanPath.lastIndexOf('/') + 1) || 'remote.sk');
-    const isZip = kindHint === 'zip' || fileName.toLowerCase().endsWith('.zip');
+    const isSkb = kindHint === 'skb' || fileName.toLowerCase().endsWith('.skb');
+    const isZip = !isSkb && (kindHint === 'zip' || fileName.toLowerCase().endsWith('.zip'));
 
     if (options.playOnly) {
-        setPlayOnlyMode(true, fileName.replace(/\.(sk|zip)$/i, ''));
+        setPlayOnlyMode(true, fileName.replace(/\.(sk|zip|skb)$/i, ''));
     }
 
-    printToTerminal(`Fetching ${isZip ? 'archive' : 'script'} [${fileName}] from ${resolvedUrl}...`, 'system');
+    printToTerminal(`Fetching ${isSkb ? 'bundle' : (isZip ? 'archive' : 'script')} [${fileName}] from ${resolvedUrl}...`, 'system');
     try {
         const resp = await fetch(resolvedUrl);
         if (!resp.ok) throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
         const bytes = new Uint8Array(await resp.arrayBuffer());
 
+        if (isSkb) {
+            const mod = await ensureSkbPlayerModule();
+            skbPlayerState.active = true;
+            ensureSkbPlayerAudio();
+            const ptr = mod._malloc(bytes.length);
+            mod.HEAPU8.set(bytes, ptr);
+            const rc = mod._skred_player_load_skb(skbPlayerState.handle, ptr, bytes.length);
+            mod._free(ptr);
+            if (rc !== 0) throw new Error(`skred_player_load_skb failed (${rc})`);
+            const songTitle = fileName.replace(/\.skb$/i, '');
+            playOnlyHasPlayMacro = true;
+            if (options.playOnly) setPlayOnlyMode(true, songTitle);
+            if (typeof centerSpan !== 'undefined' && centerSpan) centerSpan.innerText = `[${fileName}]`;
+            setSkredVersion('7.0-skb');
+            running = 1;
+            updateAudioStatus();
+            publishSkbSnapshot();
+            if (options.autoPlay && skbPlayerState.audioCtx && skbPlayerState.audioCtx.state === 'running') {
+                handleSkbPlayerCommand('play');
+            } else {
+                showAudioUnlockBanner(`Ready: ${songTitle} — tap ▶ PLAY to listen`, () => {
+                    ensureSkbPlayerAudio();
+                    if (options.autoPlay) handleSkbPlayerCommand('play');
+                });
+            }
+            return;
+        }
+
         let hasPlayMacro = false;
-        let songTitle = fileName.replace(/\.(sk|zip)$/i, '');
+        let songTitle = fileName.replace(/\.(sk|zip|skb)$/i, '');
         if (!isZip) {
             const text = new TextDecoder().decode(bytes);
             hasPlayMacro = /^\s*\[play\]\s*:/m.test(text);
@@ -13321,8 +13479,8 @@ function checkAutoLoadSnippet() {
     }
     if (playSpec) {
         const target = playSpec.includes('/') || playSpec.startsWith('http') || playSpec.startsWith('gh:') ? playSpec : `demo:${playSpec}`;
-        const kind = target.toLowerCase().endsWith('.zip') ? 'zip' : 'sk';
-        setPlayOnlyMode(true, playSpec.replace(/\.(sk|zip)$/i, ''));
+        const kind = target.toLowerCase().endsWith('.skb') ? 'skb' : (target.toLowerCase().endsWith('.zip') ? 'zip' : 'sk');
+        setPlayOnlyMode(true, playSpec.replace(/\.(sk|zip|skb)$/i, ''));
         setTimeout(() => loadFromUrlSpec(target, kind, { playOnly: true, autoPlay: true }), 350);
         return;
     }
@@ -13384,7 +13542,135 @@ async function waitForEngineReady(timeoutMs = 6000) {
     unlockAudio();
     if (workletReady && workletNode) return true;
     if (!workletFailed && !workletInitAttempted && typeof initAudioWorklet === 'function') {
-        initAudioWorklet();
+        const skbPlayerState = {
+    active: false,
+    mod: null,
+    handle: 0,
+    audioCtx: null,
+    procNode: null,
+    outPtr: 0,
+    block: 1024,
+    playing: false,
+    initPromise: null,
+};
+
+function _isSkbBootUrl() {
+    try {
+        const sp = new URLSearchParams(location.search);
+        const specs = [sp.get('play'), sp.get('sk'), sp.get('demo'), sp.get('load'), location.hash];
+        return specs.some(s => typeof s === 'string' && /\.skb(\b|\?|#|$)/i.test(s));
+    } catch (e) { return false; }
+}
+
+async function ensureSkbPlayerModule() {
+    if (skbPlayerState.mod) return skbPlayerState.mod;
+    if (!skbPlayerState.initPromise) {
+        skbPlayerState.initPromise = import('./skred_player.js').then(m => m.default());
+    }
+    skbPlayerState.mod = await skbPlayerState.initPromise;
+    return skbPlayerState.mod;
+}
+
+function ensureSkbPlayerAudio() {
+    if (!skbPlayerState.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        skbPlayerState.audioCtx = new AudioCtx({ latencyHint: "interactive" });
+        workletAudioContext = skbPlayerState.audioCtx;
+    }
+    if (!skbPlayerState.handle && skbPlayerState.mod) {
+        const mod = skbPlayerState.mod;
+        skbPlayerState.handle = mod._skred_player_open(skbPlayerState.audioCtx.sampleRate);
+        skbPlayerState.outPtr = mod._malloc(skbPlayerState.block * 2 * 4);
+        skbPlayerState.procNode = skbPlayerState.audioCtx.createScriptProcessor(skbPlayerState.block, 0, 2);
+        skbPlayerState.procNode.onaudioprocess = (ev) => {
+            const L = ev.outputBuffer.getChannelData(0);
+            const R = ev.outputBuffer.getChannelData(1);
+            if (!skbPlayerState.handle) { L.fill(0); R.fill(0); return; }
+            mod._skred_player_render(skbPlayerState.handle, skbPlayerState.outPtr, skbPlayerState.block);
+            const base = skbPlayerState.outPtr >> 2;
+            const heap = mod.HEAPF32;
+            for (let i = 0; i < skbPlayerState.block; i++) {
+                L[i] = heap[base + i * 2];
+                R[i] = heap[base + i * 2 + 1];
+            }
+        };
+        skbPlayerState.procNode.connect(skbPlayerState.audioCtx.destination);
+    }
+    if (skbPlayerState.audioCtx.state === 'suspended') {
+        try { skbPlayerState.audioCtx.resume(); } catch (e) {}
+    }
+}
+
+function publishSkbSnapshot() {
+    if (!skbPlayerState.mod || !skbPlayerState.handle || typeof handleSeqSnapshot !== 'function') return;
+    const mod = skbPlayerState.mod;
+    const h = skbPlayerState.handle;
+    const active = mod._skred_player_active_scene(h);
+    const scenes = [];
+    for (let s = 0; s < 32; s++) {
+        const tp = mod._skred_player_scene_title(h, s);
+        const title = tp ? mod.UTF8ToString(tp) : '';
+        if (!title && s !== active) continue;
+        scenes.push({ id: s, name: title || `Scene ${s}`, loops: 0, next: -1 });
+    }
+    handleSeqSnapshot({
+        activeScene: active,
+        queuedScene: -1,
+        songActive: skbPlayerState.playing ? 1 : 0,
+        scenes,
+        patterns: [],
+        racks: [],
+    });
+}
+
+function handleSkbPlayerCommand(cmd) {
+    const mod = skbPlayerState.mod;
+    const h = skbPlayerState.handle;
+    if (!mod || !h) return false;
+    const c = (cmd || '').trim();
+    if (/^(play|Z!)$/i.test(c) || /\bZ!\b/.test(c)) {
+        ensureSkbPlayerAudio();
+        const mScene = c.match(/scene\/now\s+(\d+)/i);
+        if (mScene) mod._skred_player_scene_now(h, parseInt(mScene[1], 10));
+        mod._skred_player_set_playing(h, 1);
+        skbPlayerState.playing = true;
+        publishSkbSnapshot();
+        return true;
+    }
+    if (/^(stop|Z0)$/i.test(c)) {
+        mod._skred_player_stop(h);
+        skbPlayerState.playing = false;
+        publishSkbSnapshot();
+        return true;
+    }
+    if (/^(pause|Z2)$/i.test(c)) {
+        mod._skred_player_set_playing(h, 0);
+        skbPlayerState.playing = false;
+        publishSkbSnapshot();
+        return true;
+    }
+    const mSc = c.match(/scene\/now\s+(\d+)/i);
+    if (mSc) {
+        ensureSkbPlayerAudio();
+        mod._skred_player_scene_now(h, parseInt(mSc[1], 10));
+        mod._skred_player_set_playing(h, 1);
+        skbPlayerState.playing = true;
+        publishSkbSnapshot();
+        return true;
+    }
+    const mVol = c.match(/\bV\s+(-?\d+(?:\.\d+)?)/);
+    if (mVol) {
+        mod._skred_player_set_volume(h, parseFloat(mVol[1]));
+        return true;
+    }
+    return true;
+}
+
+if (!_isSkbBootUrl()) {
+    initAudioWorklet();
+} else {
+    ensureSkbPlayerModule().catch(err => console.error('[SKB Player] init failed:', err));
+}
     }
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
