@@ -7552,6 +7552,9 @@ const skbPlayerState = {
     audioCtx: null,
     procNode: null,
     outPtr: 0,
+    evtI6Ptr: 0,
+    evtD3Ptr: 0,
+    evtTimer: 0,
     block: 1024,
     playing: false,
     initPromise: null,
@@ -7584,6 +7587,21 @@ function ensureSkbPlayerAudio() {
         const mod = skbPlayerState.mod;
         skbPlayerState.handle = mod._skred_player_open(skbPlayerState.audioCtx.sampleRate);
         skbPlayerState.outPtr = mod._malloc(skbPlayerState.block * 2 * 4);
+        skbPlayerState.evtI6Ptr = mod._malloc(6 * 4);
+        skbPlayerState.evtD3Ptr = mod._malloc(3 * 8);
+        if (!skbPlayerState.evtTimer) {
+            skbPlayerState.evtTimer = setInterval(() => {
+                if (!skbPlayerState.active || !skbPlayerState.mod || !skbPlayerState.handle || !skbPlayerState.evtI6Ptr) return;
+                const m = skbPlayerState.mod;
+                const base = skbPlayerState.evtI6Ptr >> 2;
+                let refresh = false;
+                while (m._skred_player_poll_event(skbPlayerState.handle, skbPlayerState.evtI6Ptr, skbPlayerState.evtD3Ptr)) {
+                    const type = m.HEAP32[base];
+                    if (type === 17 || type === 18) refresh = true;
+                }
+                if (refresh) publishSkbSnapshot();
+            }, 80);
+        }
         skbPlayerState.procNode = skbPlayerState.audioCtx.createScriptProcessor(skbPlayerState.block, 0, 2);
         skbPlayerState.procNode.onaudioprocess = (ev) => {
             const L = ev.outputBuffer.getChannelData(0);
@@ -13549,6 +13567,9 @@ async function waitForEngineReady(timeoutMs = 6000) {
     audioCtx: null,
     procNode: null,
     outPtr: 0,
+    evtI6Ptr: 0,
+    evtD3Ptr: 0,
+    evtTimer: 0,
     block: 1024,
     playing: false,
     initPromise: null,
@@ -13581,6 +13602,21 @@ function ensureSkbPlayerAudio() {
         const mod = skbPlayerState.mod;
         skbPlayerState.handle = mod._skred_player_open(skbPlayerState.audioCtx.sampleRate);
         skbPlayerState.outPtr = mod._malloc(skbPlayerState.block * 2 * 4);
+        skbPlayerState.evtI6Ptr = mod._malloc(6 * 4);
+        skbPlayerState.evtD3Ptr = mod._malloc(3 * 8);
+        if (!skbPlayerState.evtTimer) {
+            skbPlayerState.evtTimer = setInterval(() => {
+                if (!skbPlayerState.active || !skbPlayerState.mod || !skbPlayerState.handle || !skbPlayerState.evtI6Ptr) return;
+                const m = skbPlayerState.mod;
+                const base = skbPlayerState.evtI6Ptr >> 2;
+                let refresh = false;
+                while (m._skred_player_poll_event(skbPlayerState.handle, skbPlayerState.evtI6Ptr, skbPlayerState.evtD3Ptr)) {
+                    const type = m.HEAP32[base];
+                    if (type === 17 || type === 18) refresh = true;
+                }
+                if (refresh) publishSkbSnapshot();
+            }, 80);
+        }
         skbPlayerState.procNode = skbPlayerState.audioCtx.createScriptProcessor(skbPlayerState.block, 0, 2);
         skbPlayerState.procNode.onaudioprocess = (ev) => {
             const L = ev.outputBuffer.getChannelData(0);
