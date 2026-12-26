@@ -6194,7 +6194,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
             </div>
 
             <div id="more-menu" role="menu" aria-label="Session and Display Options">
-                <div class="more-menu-header">sk3 <span class="app-hash">1f56cb6</span> (<span class="skred-version">6.1.9</span>)</div>
+                <div class="more-menu-header">sk3 <span class="app-hash">1f56cb6</span> (<span class="skred-version">7.0.0</span>)</div>
                 <button id="macros-toggle-btn" class="more-menu-item" role="menuitem" title="Show or hide mobile terminal cursor/history strip">Nav Strip: Off</button>
                 <button id="files-toggle" class="more-menu-item" role="menuitem" title="Attached files (click to toggle)">Files:0</button>
                 <button id="load-setup-btn" class="more-menu-item" role="menuitem" title="Load a saved session (.zip), script (.sk), or audio file (.wav/.mp3/.flac)">Load Session / File...</button>
@@ -6695,7 +6695,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
             </div>
 
             <div class="status-bar">
-                <span id="engine-left">sk3 <span class="app-hash">1f56cb6</span> (<span class="skred-version">6.1.9</span>)</span>
+                <span id="engine-left">sk3 <span class="app-hash">1f56cb6</span> (<span class="skred-version">7.0.0</span>)</span>
                 <span id="engine-center">log 0</span>
                 <button type="button" id="log-toggle" title="Open engine &amp; system log window" aria-label="Toggle Log window" aria-expanded="false"><span class="log-unread-dot" aria-hidden="true"></span><span id="log-toggle-label">Log</span></button>
                 <span id="engine-right">
@@ -6725,8 +6725,8 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
         if (typeof setSkredVersionFromWasm === "function") setSkredVersionFromWasm();
       };
     </script>
-    <script src="wave_data.js?v=6.1.19"></script>
-    <script src="skode_commands.js?v=6.1.19"></script>
+    <script src="wave_data.js?v=7.0.0"></script>
+    <script src="skode_commands.js?v=7.0.0"></script>
     <!-- skred_api.js (1.6 MB + 128 MB RAM) is lazy-loaded only if AudioWorklet fallback is needed -->
 
 <script>
@@ -7421,7 +7421,7 @@ function loadLegacySkredApi() {
     window.Module = window.Module || {};
     if (!window.Module.locateFile) {
         window.Module.locateFile = function(p) {
-            return (typeof p === "string" && p.endsWith(".wasm")) ? `${p}?v=6.1.21` : p;
+            return (typeof p === "string" && p.endsWith(".wasm")) ? `${p}?v=7.0.0` : p;
         };
     }
     const prevInit = window.Module.onRuntimeInitialized;
@@ -7432,7 +7432,7 @@ function loadLegacySkredApi() {
         if (workletFailed && !running) ensureBooted();
     };
     const s = document.createElement("script");
-    s.src = "skred_api.js?v=6.1.19";
+    s.src = "skred_api.js?v=7.0.0";
     s.async = true;
     document.head.appendChild(s);
 }
@@ -7455,8 +7455,8 @@ async function initAudioWorklet() {
             updateAudioStatus();
         });
 
-        await workletAudioContext.audioWorklet.addModule("skred_worklet_processor.js?v=6.1.8");
-        const resp = await fetch("skred_worklet_engine.wasm?v=6.1.8");
+        await workletAudioContext.audioWorklet.addModule("skred_worklet_processor.js?v=7.0.0");
+        const resp = await fetch("skred_worklet_engine.wasm?v=7.0.0");
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const wasmBinary = await resp.arrayBuffer();
 
@@ -7486,7 +7486,7 @@ async function initAudioWorklet() {
                 useWorklet = true;
                 running = 1;
                 updateAudioStatus();
-                setSkredVersion(data.version || "6.1.9");
+                setSkredVersion(data.version || "7.0.0");
                 workletNode.port.postMessage({ type: "cmd", text: "limit 1 -1" });
                 workletNode.port.postMessage({ type: "features" });
                 if (typeof scheduleSeqSnapshot === "function") scheduleSeqSnapshot(250);
