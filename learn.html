@@ -1006,7 +1006,8 @@ v4 w300 n57 a-4 on
 ~1.2 v4 off</textarea>
     </div>
 
-    <h3>Multi-Stage Automation Curves (<code>auto!</code>, <code>auto/attach</code>, <code>auto/start</code>)</h3>
+    <!-- CHAPTER 13 -->
+    <h2 id="sec-13">13. Multi-Stage Automation Curves (<code>auto!</code>, <code>auto/attach</code>, <code>auto/start</code>)</h2>
     <p>When you want custom multi-segment curves, exponential filter risers, or relative pitch dives beyond standard ADSR/LFOs, each voice has <strong>8 lock-free automation lanes</strong> (lanes <code>0–4</code> are used by <code>env</code> targets, so custom lanes use <code>5–7</code>). Declare live <code>param</code> knobs you can tweak mid-sweep with <code>auto/param</code> (shortcut <code>av</code>), or visually in Web Studio under <strong>Controls &rarr; Auto</strong>:</p>
 
     <div class="code-cell" data-label="Parameterized 1.2-second filter riser on v0 lane 5">
@@ -1030,8 +1031,8 @@ const?
 help 0</textarea>
     </div>
 
-    <!-- CHAPTER 13 -->
-    <h2 id="sec-13">13. 4-Head Eltro &amp; Granular Synthesis (<code>v7.1</code>)</h2>
+    <!-- CHAPTER 14 -->
+    <h2 id="sec-14">14. 4-Head Eltro &amp; Granular Synthesis (<code>v7.1</code>)</h2>
     <p>Any wavetable voice (including <code>tts!</code> speech or live audio input <code>w7</code>/<code>w8</code>) can run in zero-allocation 4-head Hann granular / Eltro rate-changer mode, decoupling <strong>pitch</strong> from <strong>speed</strong>:</p>
     <ul>
       <li><strong><code>grain 1</code> / <code>grain 0</code> (<code>gr</code>):</strong> Enable or disable 4-head granular mode on the active voice.</li>
