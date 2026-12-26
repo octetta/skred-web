@@ -1051,17 +1051,32 @@ v0 on
     <h2 id="sec-15">15. Procedural Drums &amp; Plucks (<code>gen!</code>)</h2>
     <p>Beyond built-in <code>w82..w99</code> waves, <strong><code>gen! slot [spec]</code></strong> synthesizes custom drums and physical-modeled Karplus-Strong plucks directly into wavetable slots at load time &mdash; zero external <code>.wav</code> files needed:</p>
 
-    <div class="code-cell" data-label="Synthesize a procedural kick, snare, hat, and pluck with gen!">
-      <textarea spellcheck="false" rows="10">v0 off w0 ; v1 off w0 ; v2 off w0 ; v3 off w0
-gen! 100 [drum:kick p:150 end:42 d:0.35 pdecay:0.03 c:0.35 drive:1.5]
-gen! 101 [drum:snare f1:185 f2:245 snap:0.75 d:0.07 tail:0.18 f:3400]
-gen! 102 [drum:hat open:0 d:0.045 tone:0.75]
-gen! 103 [pluck:220 d:1.2 damp:0.25 bright:0.7]
-v0 w100 a-2 e .001 .35 0 .04
-v1 w101 a-3 e .001 .25 0 .04
-v2 w102 a-6 e .001 .05 0 .02
-v3 w103 a-4 e .005 1.2 0 .10
-v0 on ~0.25 v2 on ~0.5 v1 on v3 on ~0.75 v2 on</textarea>
+    <div class="code-cell" data-label="Synthesize a procedural 909/808 kit + Karplus-Strong bassline with gen!">
+      <textarea spellcheck="false" rows="16">Z0 O ; reset 0 ; reset 1 ; reset 2 ; reset 3 ; reset 4
+reverb 1 0.25 0.45 0.72
+gen! 100 [drum:kick p:160 end:42 d:0.40 pdecay:0.032 c:0.45 drive:2.2]
+gen! 101 [drum:snare f1:190 f2:255 snap:0.9 d:0.08 tail:0.22 f:3800]
+gen! 102 [drum:hat open:0 d:0.045 tone:0.78]
+gen! 103 [drum:hat open:1 d:0.26 tone:0.70]
+gen! 104 [pluck:110 d:0.9 damp:0.22 bright:0.75]
+v0 w100 a0 e ; v1 w101 a-1 e rsend 0.22 ; v2 w102 a-4 p.22 e
+v3 w103 a-3 p-.22 e rsend 0.14 ; v4 w104 a-1 p0 e rsend 0.18
+tempo 126 ; pat 0 ; pat/len 16
+step 0 [v0 on v2 on v4 n45 on]
+step 2 [v3 on]
+step 3 [v4 n48 on]
+step 4 [v0 on v1 on v2 on]
+step 6 [v3 on v4 n52 on]
+step 8 [v0 on v2 on v4 n45 on]
+step 10 [v3 on]
+step 11 [v0 on]
+step 12 [v0 on v1 on v2 on]
+step 14 [v3 on v4 n55 on]
+pat/run 1</textarea>
+    </div>
+
+    <div class="code-cell" data-label="Stop pattern and silence">
+      <textarea spellcheck="false" rows="1">Z0 O</textarea>
     </div>
 
     <!-- CHAPTER 16 -->
