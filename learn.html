@@ -1003,19 +1003,19 @@ v4 w300 n57 a-4 on
 ~1.2 v4 off</textarea>
     </div>
 
-    <h3>Multi-Stage Automation Curves (<code>auto!</code>, <code>aa</code>, <code>as</code>)</h3>
-    <p>When you want custom multi-segment curves, exponential filter risers, or relative pitch dives beyond standard ADSR/LFOs, each voice has <strong>8 lock-free automation lanes</strong>. Declare live <code>param</code> knobs you can tweak mid-sweep with <code>av</code> (or visually in Web Studio under <strong>Controls &rarr; Auto</strong>):</p>
+    <h3>Multi-Stage Automation Curves (<code>auto!</code>, <code>auto/attach</code>, <code>auto/start</code>)</h3>
+    <p>When you want custom multi-segment curves, exponential filter risers, or relative pitch dives beyond standard ADSR/LFOs, each voice has <strong>8 lock-free automation lanes</strong> (lanes <code>0–4</code> are used by <code>env</code> targets, so custom lanes use <code>5–7</code>). Declare live <code>param</code> knobs you can tweak mid-sweep with <code>auto/param</code> (shortcut <code>av</code>), or visually in Web Studio under <strong>Controls &rarr; Auto</strong>:</p>
 
     <div class="code-cell" data-label="Parameterized 1.2-second filter riser on v0 lane 5">
       <textarea spellcheck="false" rows="6">v0 w2 n48 a-6 filt LP cut 300 res 3.8 env AMP .01 .10 0.85 .25 ;
 [param peak 4200 400 10000, set filter 300, ramp filter peak in 1.2] 10 auto!
-v0 ; 5 10 aa
+v0 ; 5 10 auto/attach
 v0 on
-5 as
+5 auto/start
 ~1.5 v0 off</textarea>
     </div>
 
-    <p><em>Tip:</em> You can also use <code>auto/run</code> with musical beat/bar units in a single line, e.g. <code>v0 [set filter 300, ramp filter 3600 in 4b exp] auto/run</code>, or inspect lanes anytime with <code>al</code> / <code>defs?</code>.</p>
+    <p><em>Tip:</em> You can also use <code>auto/run</code> with musical beat/bar units in a single line, e.g. <code>v0 [set filter 300, ramp filter 3600 in 4b exp] auto/run</code>, or inspect lanes anytime with <code>auto/lanes?</code> (<code>al</code>) and <code>defs?</code>. (Short live-coding aliases: <code>aa</code> = <code>auto/attach</code>, <code>as</code> = <code>auto/start</code>.)</p>
 
     <h3>Useful Inspection Commands</h3>
     <p>Run this block to inspect your current engine state, named constants, and the Starter 20 cheat sheet:</p>
