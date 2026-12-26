@@ -944,16 +944,16 @@ repeat/beat 16 0.25 7 [v0 n&amp;0 on]</textarea>
 
     <!-- CHAPTER 10 -->
     <h2 id="sec-10">10. Polyphony &amp; WebMIDI</h2>
-    <p>Turn any template voice (<code>v0</code>) into a polyphonic synth by defining a group (<code>poly/group</code>) and a voice pool (<code>poly/pool</code>), then triggering chords with <code>poly/note pool,key,note,vel</code> (shortcut <code>pn</code>) and releasing with <code>poly/release pool,key</code> (shortcut <code>pr</code>):</p>
+    <p>Turn any template voice (<code>v0</code>) into a polyphonic synth by defining a group (<code>poly/group</code>) and a voice pool (<code>poly/pool</code>), then triggering chords with <code>poly/note pool,key,note,vel</code> (shortcut <code>pn</code>) and releasing with <code>poly/rel pool,key</code> (shortcut <code>pr</code>):</p>
 
     <div class="code-cell" data-label="4-voice polyphonic chord progression">
       <textarea spellcheck="false" rows="7">voice 0 wave SAW amp -11 filt LP cut 1900 res 1.6 env AMP 0.03 0.25 0.65 0.8
 poly/group 0 0 1
 poly/pool 0 0 1 4
 poly/note 0,60,60,0.85 poly/note 0,64,64,0.85 poly/note 0,67,67,0.85 poly/note 0,71,71,0.85
-~1.1 poly/release 0,60 poly/release 0,64 poly/release 0,67 poly/release 0,71
+~1.1 poly/rel 0,60 poly/rel 0,64 poly/rel 0,67 poly/rel 0,71
 ~1.3 poly/note 0,57,57,0.85 poly/note 0,60,60,0.85 poly/note 0,64,64,0.85 poly/note 0,69,69,0.85
-~2.5 poly/release 0,57 poly/release 0,60 poly/release 0,64 poly/release 0,69</textarea>
+~2.5 poly/rel 0,57 poly/rel 0,60 poly/rel 0,64 poly/rel 0,69</textarea>
     </div>
 
     <p>In the <a href="./index.html" target="_blank" rel="noopener">Web Studio</a>, open <strong>Controls &rarr; Keys</strong> to play chords on a 2-octave touch/QWERTY keyboard (or plug in a USB MIDI controller, click <strong>Setup 6v Poly</strong>, and use one-click <strong>Learn</strong> to bind sliders and pads).</p>
