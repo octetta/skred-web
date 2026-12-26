@@ -986,12 +986,12 @@ rack/free 0</textarea>
 
     <!-- CHAPTER 12 -->
     <h2 id="sec-12">12. Live RAM Sampling, Inspection &amp; The Full Studio</h2>
-    <p><code>sk3</code> includes a lock-free RAM sampler (<code>record_rewind seconds,source[,voice]</code> / <code>&lt;r</code> where <code>0=dry</code>, <code>1=voice</code>, <code>2=master</code>, <code>3=input</code>), zero-crossing silence trim (<code>rec/trim</code> + <code>rec/save</code>), and wave-slot install (<code>rec/to/wave slot,mode</code>).</p>
+    <p><code>sk3</code> includes a lock-free RAM sampler (<code>rec/capture seconds,source[,voice]</code> / <code>&lt;r</code> where <code>0=dry</code>, <code>1=voice</code>, <code>2=master</code>, <code>3=input</code>), zero-crossing silence trim (<code>rec/trim</code> + <code>rec/save</code>), and wave-slot install (<code>rec/to/wave slot,mode</code>).</p>
     <p>Step 1 &mdash; trigger a synth note and capture 0.8s from <code>master</code> (<code>source=2</code>):</p>
 
     <div class="code-cell" data-label="Record 0.8s from master into RAM sampler">
       <textarea spellcheck="false" rows="2">v0 w16 a-4 n69 env AMP .005 .45 0 .05 ; on 1
-record_rewind 0.8,2</textarea>
+rec/capture 0.8,2</textarea>
     </div>
 
     <p>Step 2 &mdash; after ~1 second, detach <code>v4</code> from slot <code>300</code> first (<code>v4 off w0</code> &mdash; <code>sk3</code> refcounts in-use wavetables so overwriting never glitches audio), auto-trim silence, install into User slot <code>300</code>, inspect it, and play it back pitched down an octave (short aliases: <code>w&lt;&gt;</code> = <code>rec/trim</code>, <code>w!</code> = <code>rec/save</code>, <code>/r</code> = <code>rec/to/wave</code>):</p>
