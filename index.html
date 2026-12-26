@@ -12834,6 +12834,7 @@ function resolveSkredUrlSpec(spec) {
     // Demo shorthand: demo:v6_recipes_showcase.sk or bare demos/...
     if (raw.startsWith('demo:')) {
         const file = raw.slice(5).replace(/^\/+/, '');
+        if (/\.skb(\?|$)/i.test(file)) return `demos/${file}`;
         return `https://raw.githubusercontent.com/octetta/sk3/main/demos/${file}`;
     }
     if (raw.startsWith('demos/')) {
