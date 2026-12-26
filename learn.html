@@ -1302,7 +1302,7 @@ V=54272:POKE V+24,15:POKE V+5,8:POKE V+6,0:POKE V,214:POKE V+1,28:POKE V+4,17</c
                     const prev = activeOutputArea.textContent;
                     activeOutputArea.textContent = prev ? (prev + '\n' + clean) : clean;
                     activeOutputArea.classList.add('active');
-                    if ((item.cls | 0) === 3 || /ERR|NO_MATCHING|not schedulable/i.test(clean)) {
+                    if ((item.cls | 0) === 2 || /ERR|NO_MATCHING|not schedulable|error/i.test(clean)) {
                       activeOutputArea.classList.add('has-error');
                     }
                   }
