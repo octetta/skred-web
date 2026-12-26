@@ -1567,25 +1567,32 @@ body {
 
 #log-panel {
     display: none;
-    position: fixed;
-    left: 14px;
-    bottom: 52px;
-    width: 480px;
-    max-width: calc(100vw - 24px);
-    height: 300px;
-    min-width: 280px;
-    min-height: 170px;
-    max-height: calc(100vh - 76px);
+    flex: 0 0 auto;
+    width: 100%;
+    height: 220px;
+    min-height: 110px;
+    max-height: 65vh;
     background: var(--scope-bg);
-    border: 1px solid var(--scope-border);
-    border-radius: 8px;
-    box-shadow: var(--scope-shadow);
-    z-index: 1235;
-    padding: 8px;
+    border-top: 1px solid var(--scope-border);
+    padding: 6px 10px 8px;
     flex-direction: column;
     gap: 6px;
-    resize: both;
     overflow: hidden;
+    box-sizing: border-box;
+    position: relative;
+}
+.log-resize-handle {
+    height: 7px;
+    margin: -6px -10px 0;
+    cursor: ns-resize;
+    flex: 0 0 auto;
+    touch-action: none;
+    border-top: 2px solid transparent;
+    transition: border-color 0.12s ease;
+}
+.log-resize-handle:hover,
+.log-resize-handle.is-resizing {
+    border-top-color: var(--accent-color, #38bdf8);
 }
 
 #log-panel.log-open {
@@ -1600,9 +1607,7 @@ body {
     font-size: 11px;
     font-weight: 600;
     color: var(--scope-header-text);
-    cursor: grab;
     user-select: none;
-    touch-action: none;
 }
 
 .log-header:active {
@@ -1982,29 +1987,6 @@ body {
     background: var(--color-error);
     opacity: 1;
     box-shadow: 0 0 6px var(--color-error);
-}
-
-#log-panel {
-    display: none;
-    position: fixed;
-    left: 14px;
-    bottom: 52px;
-    width: 480px;
-    max-width: calc(100vw - 24px);
-    height: 300px;
-    min-width: 280px;
-    min-height: 170px;
-    max-height: calc(100vh - 76px);
-    background: var(--scope-bg);
-    border: 1px solid var(--scope-border);
-    border-radius: 8px;
-    box-shadow: var(--scope-shadow);
-    z-index: 1235;
-    padding: 8px;
-    flex-direction: column;
-    gap: 6px;
-    resize: both;
-    overflow: hidden;
 }
 
 #log-panel.log-open {
@@ -6156,6 +6138,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
             </div>
 
             <div id="log-panel" aria-label="Engine and System Log">
+                <div id="log-resize-handle" class="log-resize-handle" title="Drag to resize log drawer" aria-hidden="true"></div>
                 <div class="log-header">
                     <span id="log-panel-title">LOG (0)</span>
                     <div class="scope-actions">
@@ -6999,6 +6982,11 @@ function setLogPanelOpen(open) {
     logPanelState.open = !!open;
     const panel = document.getElementById('log-panel');
     if (panel) panel.classList.toggle('log-open', logPanelState.open);
+    const toggle = document.getElementById('log-toggle');
+    if (toggle) {
+        toggle.setAttribute('aria-expanded', String(logPanelState.open));
+        toggle.classList.toggle('active', logPanelState.open);
+    }
     if (logPanelState.open) {
         logPanelState.unread = 0;
         logPanelState.unreadError = false;
@@ -21574,35 +21562,31 @@ if (scopeZoutBtn) scopeZoutBtn.addEventListener('click', () => {
             setLogPanelOpen(false);
         }
     });
-    if (logPanel && logHdr) {
-        let dragging = false, sx = 0, sy = 0, ol = 0, ot = 0;
-        logHdr.addEventListener('pointerdown', (e) => {
-            if (e.target.closest('button')) return;
-            const r = logPanel.getBoundingClientRect();
-            dragging = true;
-            sx = e.clientX; sy = e.clientY;
-            ol = r.left; ot = r.top;
-            logPanel.style.left = ol + 'px';
-            logPanel.style.top = ot + 'px';
-            logPanel.style.right = 'auto';
-            logPanel.style.bottom = 'auto';
-            logHdr.setPointerCapture(e.pointerId);
+    const logResize = document.getElementById('log-resize-handle');
+    if (logPanel && logResize) {
+        let resizing = false, startY = 0, startH = 0;
+        logResize.addEventListener('pointerdown', (e) => {
+            resizing = true;
+            startY = e.clientY;
+            startH = logPanel.getBoundingClientRect().height;
+            logResize.classList.add('is-resizing');
+            logResize.setPointerCapture(e.pointerId);
             e.preventDefault();
         });
-        logHdr.addEventListener('pointermove', (e) => {
-            if (!dragging) return;
-            const maxL = Math.max(0, window.innerWidth - logPanel.offsetWidth);
-            const maxT = Math.max(0, window.innerHeight - logPanel.offsetHeight);
-            logPanel.style.left = Math.min(maxL, Math.max(0, ol + (e.clientX - sx))) + 'px';
-            logPanel.style.top = Math.min(maxT, Math.max(0, ot + (e.clientY - sy))) + 'px';
+        logResize.addEventListener('pointermove', (e) => {
+            if (!resizing) return;
+            const maxH = Math.max(160, Math.round(window.innerHeight * 0.65));
+            const nextH = Math.min(maxH, Math.max(110, Math.round(startH + (startY - e.clientY))));
+            logPanel.style.height = nextH + 'px';
         });
-        const endDrag = (e) => {
-            if (!dragging) return;
-            dragging = false;
-            try { logHdr.releasePointerCapture(e.pointerId); } catch (_) {}
+        const endResize = (e) => {
+            if (!resizing) return;
+            resizing = false;
+            logResize.classList.remove('is-resizing');
+            try { logResize.releasePointerCapture(e.pointerId); } catch (_) {}
         };
-        logHdr.addEventListener('pointerup', endDrag);
-        logHdr.addEventListener('pointercancel', endDrag);
+        logResize.addEventListener('pointerup', endResize);
+        logResize.addEventListener('pointercancel', endResize);
     }
 })();
 document.querySelectorAll('.scope-mode-pill').forEach(btn => {
