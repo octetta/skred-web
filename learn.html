@@ -845,7 +845,7 @@ delay 1 0 0 0 0 0 0</textarea>
 
     <!-- CHAPTER 7 -->
     <h2 id="sec-7">7. Patterns, Tempo &amp; Live Variables</h2>
-    <p><code>sk3</code> includes sample-accurate step patterns (<code>pat</code> / <code>y</code>, <code>pat/len</code> / <code>yl</code>, <code>step</code> / <code>x</code>, <code>pat/run</code> / <code>z</code>). Bracketed code <code>[...]</code> defines what runs on each step, and <code>$0..$N</code> variables (<code>=0 48</code>) can be edited live while the groove plays.</p>
+    <p><code>sk3</code> includes sample-accurate step patterns (<code>pat</code> / <code>y</code>, <code>pat/len</code> / <code>yl</code>, <code>step</code> / <code>x</code>, <code>pat/run</code> / <code>z</code>, <code>pat/clear</code> / <code>Y</code>). Bracketed code <code>[...]</code> defines what runs on each step, and <code>$0..$N</code> variables (<code>=0 48</code>) can be edited live while the groove plays.</p>
 
     <div class="code-cell" data-label="8-step acid bass + synth kick + noise hat">
       <textarea spellcheck="false" rows="19">tempo 124
@@ -881,8 +881,8 @@ tempo 132</textarea>
     </div>
 
     <div class="code-cell" data-label="Stop all patterns and silence voices">
-      <textarea spellcheck="false" rows="2"># Stop all patterns and silence voices:
-Z0 O</textarea>
+      <textarea spellcheck="false" rows="2"># Stop all patterns and silence voices (use pat/clear -1 ; reset -1 to wipe all patterns/voices):
+pat/run 0 ; panic</textarea>
     </div>
 
     <!-- CHAPTER 8 -->
@@ -918,7 +918,7 @@ stream?</textarea>
     </div>
 
     <div class="code-cell" data-label="Stop pattern and silence">
-      <textarea spellcheck="false" rows="1">Z0 O</textarea>
+      <textarea spellcheck="false" rows="1">pat/run 0 ; panic</textarea>
     </div>
 
     <h3>Instant REPL Bursts (<code>repeat/beat</code> &amp; <code>R!</code>)</h3>
@@ -1052,7 +1052,7 @@ v0 on
     <p>Beyond built-in <code>w82..w99</code> waves, <strong><code>gen! slot [spec]</code></strong> synthesizes custom drums and physical-modeled Karplus-Strong plucks directly into wavetable slots at load time &mdash; zero external <code>.wav</code> files needed:</p>
 
     <div class="code-cell" data-label="Synthesize a procedural 909/808 kit + Karplus-Strong bassline with gen!">
-      <textarea spellcheck="false" rows="16">Z0 O ; reset 0 ; reset 1 ; reset 2 ; reset 3 ; reset 4
+      <textarea spellcheck="false" rows="16">pat/run 0 ; panic ; pat/clear -1 ; reset -1
 reverb 1 0.25 0.45 0.72
 gen! 100 [drum:kick p:160 end:42 d:0.40 pdecay:0.032 c:0.45 drive:2.2]
 gen! 101 [drum:snare f1:190 f2:255 snap:0.9 d:0.08 tail:0.22 f:3800]
@@ -1076,7 +1076,7 @@ pat/run 1</textarea>
     </div>
 
     <div class="code-cell" data-label="Stop pattern and silence">
-      <textarea spellcheck="false" rows="1">Z0 O</textarea>
+      <textarea spellcheck="false" rows="1">pat/run 0 ; panic</textarea>
     </div>
 
     <!-- CHAPTER 16 -->
