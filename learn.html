@@ -1033,12 +1033,13 @@ auto/start 5
     </ul>
 
     <div class="code-cell" data-label="TTS + Eltro: pitch shift without speed change, then time-stretch without pitch change">
-      <textarea spellcheck="false" rows="6">[HH:70 EH1:120 L:70 OW1:150 _:80 EH1:110 L:70 T:60 R:70 OW1:160] 100 0 tts!
-v0 w100 a-1.0 e .005 2.4 0 .15 ; grain 1 grain/size 28 grain/semi 0 grain/tempo 1.0 grain/jitter 0
+      <textarea spellcheck="false" rows="7">v0 off w0
+[HH:90 EH1:160 L:90 OW1:200 _:80 EH1:150 L:90 T:80 R:90 OW1:220] 100 0 tts!
+v0 w100 a6.0 e ; grain 1 grain/size 28 grain/semi 0 grain/tempo 1.0 grain/jitter 0
 v0 on
-~1.4 v0 grain/semi 5 grain/tempo 1.0 on
-~2.8 v0 grain/semi 0 grain/tempo 0.5 on
-~4.8 v0 off</textarea>
+~2.0 v0 grain/semi 5 grain/tempo 1.0 on
+~4.0 v0 grain/semi 0 grain/tempo 0.5 on
+~6.8 v0 off</textarea>
     </div>
 
     <p><em>Live input &amp; stereo doubler:</em> Substitute <code>w7</code> for <code>w100</code> to pitch-shift live microphone/line-in audio at <code>grain/tempo 1.0</code>, or layer a dry voice (<code>v1 w7 p-.30</code>) with a micro-detuned granular voice (<code>v0 w7 p.30 grain/semi 0.15</code>).</p>
@@ -1048,7 +1049,8 @@ v0 on
     <p>Beyond built-in <code>w82..w99</code> waves, <strong><code>gen! slot [spec]</code></strong> synthesizes custom drums and physical-modeled Karplus-Strong plucks directly into wavetable slots at load time &mdash; zero external <code>.wav</code> files needed:</p>
 
     <div class="code-cell" data-label="Synthesize a procedural kick, snare, hat, and pluck with gen!">
-      <textarea spellcheck="false" rows="9">gen! 100 [drum:kick p:150 end:42 d:0.35 pdecay:0.03 c:0.35 drive:1.5]
+      <textarea spellcheck="false" rows="10">v0 off w0 ; v1 off w0 ; v2 off w0 ; v3 off w0
+gen! 100 [drum:kick p:150 end:42 d:0.35 pdecay:0.03 c:0.35 drive:1.5]
 gen! 101 [drum:snare f1:185 f2:245 snap:0.75 d:0.07 tail:0.18 f:3400]
 gen! 102 [drum:hat open:0 d:0.045 tone:0.75]
 gen! 103 [pluck:220 d:1.2 damp:0.25 bright:0.7]
