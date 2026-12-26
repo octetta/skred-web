@@ -1034,15 +1034,15 @@ auto/start 5
 
     <div class="code-cell" data-label="TTS + Eltro: pitch shift without speed change, then time-stretch without pitch change">
       <textarea spellcheck="false" rows="7">v0 off w0
-[HH:90 EH1:160 L:90 OW1:200 _:80 EH1:150 L:90 T:80 R:90 OW1:220] 100 0 tts!
-v0 w100 a6.0 e ; grain 1 grain/size 28 grain/semi 0 grain/tempo 1.0 grain/jitter 0
+[HH:90 EH1:160 L:90 OW1:200 _:80 EH1:150 L:90 T:80 R:90 OW1:220] 110 0 tts!
+v0 w110 a6.0 e ; grain 1 grain/size 28 grain/semi 0 grain/tempo 1.0 grain/jitter 0
 v0 on
 ~2.0 v0 grain/semi 5 grain/tempo 1.0 on
 ~4.0 v0 grain/semi 0 grain/tempo 0.5 on
 ~6.8 v0 off</textarea>
     </div>
 
-    <p><em>Live input &amp; stereo doubler:</em> Substitute <code>w7</code> for <code>w100</code> to pitch-shift live microphone/line-in audio at <code>grain/tempo 1.0</code>, or layer a dry voice (<code>v1 w7 p-.30</code>) with a micro-detuned granular voice (<code>v0 w7 p.30 grain/semi 0.15</code>).</p>
+    <p><em>Live input &amp; stereo doubler:</em> Substitute <code>w7</code> for <code>w110</code> to pitch-shift live microphone/line-in audio at <code>grain/tempo 1.0</code>, or layer a dry voice (<code>v1 w7 p-.30</code>) with a micro-detuned granular voice (<code>v0 w7 p.30 grain/semi 0.15</code>).</p>
 
     <!-- CHAPTER 15 -->
     <h2 id="sec-15">15. Procedural Drums &amp; Plucks (<code>gen!</code>)</h2>
