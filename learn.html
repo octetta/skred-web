@@ -1021,16 +1021,6 @@ auto/start 5
 
     <p><em>Tip:</em> You can also use <code>auto/run</code> with musical beat/bar units in a single line, e.g. <code>v0 ; auto/run [set filter 300, ramp filter 3600 in 4b exp]</code>, or inspect lanes anytime with <code>auto/lanes?</code> (<code>al</code>) and <code>defs?</code>. (Short live-coding aliases: <code>aa</code> = <code>auto/attach</code>, <code>as</code> = <code>auto/start</code>.)</p>
 
-    <h3>Useful Inspection Commands</h3>
-    <p>Run this block to inspect your current engine state, named constants, and the Starter 20 cheat sheet:</p>
-
-    <div class="code-cell" data-label="Inspect voice, constants, and Starter 20 help">
-      <textarea spellcheck="false" rows="4">voice?
-voices?
-const?
-help 0</textarea>
-    </div>
-
     <!-- CHAPTER 14 -->
     <h2 id="sec-14">14. 4-Head Eltro &amp; Granular Synthesis (<code>v7.1</code>)</h2>
     <p>Any wavetable voice (including <code>tts!</code> speech or live audio input <code>w7</code>/<code>w8</code>) can run in zero-allocation 4-head Hann granular / Eltro rate-changer mode, decoupling <strong>pitch</strong> from <strong>speed</strong>:</p>
@@ -1052,6 +1042,38 @@ v0 on
     </div>
 
     <p><em>Live input &amp; stereo doubler:</em> Substitute <code>w7</code> for <code>w100</code> to pitch-shift live microphone/line-in audio at <code>grain/tempo 1.0</code>, or layer a dry voice (<code>v1 w7 p-.30</code>) with a micro-detuned granular voice (<code>v0 w7 p.30 grain/semi 0.15</code>).</p>
+
+    <!-- CHAPTER 15 -->
+    <h2 id="sec-15">15. Procedural Drums &amp; Plucks (<code>gen!</code>)</h2>
+    <p>Beyond built-in <code>w82..w99</code> waves, <strong><code>gen! slot [spec]</code></strong> synthesizes custom drums and physical-modeled Karplus-Strong plucks directly into wavetable slots at load time &mdash; zero external <code>.wav</code> files needed:</p>
+
+    <div class="code-cell" data-label="Synthesize a procedural kick, snare, hat, and pluck with gen!">
+      <textarea spellcheck="false" rows="9">gen! 100 [drum:kick p:150 end:42 d:0.35 pdecay:0.03 c:0.35 drive:1.5]
+gen! 101 [drum:snare f1:185 f2:245 snap:0.75 d:0.07 tail:0.18 f:3400]
+gen! 102 [drum:hat open:0 d:0.045 tone:0.75]
+gen! 103 [pluck:220 d:1.2 damp:0.25 bright:0.7]
+v0 w100 a-2 e .001 .35 0 .04
+v1 w101 a-3 e .001 .25 0 .04
+v2 w102 a-6 e .001 .05 0 .02
+v3 w103 a-4 e .005 1.2 0 .10
+v0 on ~0.25 v2 on ~0.5 v1 on v3 on ~0.75 v2 on</textarea>
+    </div>
+
+    <!-- CHAPTER 16 -->
+    <h2 id="sec-16">16. Inspection, <code>.skb</code> Cartridges &amp; Web Studio</h2>
+
+    <h3>Useful Inspection Commands</h3>
+    <p>Run this block to inspect your current engine state, named constants, and the Starter 20 cheat sheet:</p>
+
+    <div class="code-cell" data-label="Inspect voice, constants, and Starter 20 help">
+      <textarea spellcheck="false" rows="4">voice?
+voices?
+const?
+help 0</textarea>
+    </div>
+
+    <h3>Precompiled <code>.skb</code> Cartridges (<code>v7.0</code>)</h3>
+    <p>Any <code>.sk</code> song, drum kit, or instrument can be compiled into a self-contained binary <code>.skb</code> cartridge (<code>sk3 --export-skb song.sk song.skb</code>) that loads without running the Skode parser. You can drop <code>.skb</code> kits into isolated racks (<code>ctr/load</code>) or play them directly in the standalone <a href="./player-card.html" target="_blank" rel="noopener">Cartridge Player</a> (<code>skred_player.wasm</code>).</p>
 
     <h3>Explore the Full <code>sk3</code> Web Studio</h3>
     <p>When you're ready to go beyond this notebook, open <a href="./index.html" target="_blank" rel="noopener">sk3 Web Studio</a> for the full browser environment:</p>
