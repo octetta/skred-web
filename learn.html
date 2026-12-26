@@ -230,6 +230,8 @@
     .toc {
       position: sticky;
       top: 64px;
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -543,6 +545,8 @@
       }
       .toc {
         position: static;
+        max-height: none;
+        overflow-y: visible;
         display: flex;
         flex-wrap: wrap;
         gap: 4px;
