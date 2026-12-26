@@ -1,205 +1,185 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Skred API Minimal Example</title>
-    <link rel="icon" type="image/png" sizes="64x64" href="osko.png?v=3.1.0">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.1.0">
-    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3.1.0">
-    <link rel="shortcut icon" href="favicon.ico?v=3.1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>sk3 Web Integration Example</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="osko.png?v=7.1.0">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7.1.0">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=7.1.0">
+    <link rel="shortcut icon" href="favicon.ico?v=7.1.0">
     <style>
-        body { font-family: monospace; max-width: 800px; margin: 40px auto; line-height: 1.6; }
-        .box { border: 1px solid #ccc; padding: 16px; border-radius: 8px; margin-bottom: 20px; }
-        pre { background: #f4f4f4; padding: 12px; border-radius: 4px; overflow-x: auto; color: #333; font-size: 0.9em; border-left: 4px solid #0042ff; }
-        input[type="text"] { width: 350px; padding: 4px; font-family: monospace; }
-        button { padding: 6px 12px; font-family: monospace; cursor: pointer; margin-right: 8px; }
-        #output { height: 250px; overflow-y: scroll; background: #222; color: #0f0; padding: 8px; font-family: monospace; white-space: pre-wrap; margin-top: 10px; }
-        .code-caption { font-size: 0.85em; color: #666; font-weight: bold; margin-bottom: -10px; text-transform: uppercase; }
+        body { font-family: monospace; max-width: 820px; margin: 40px auto; padding: 0 16px; line-height: 1.6; color: #1f2328; }
+        .box { border: 1px solid #d0d7de; padding: 16px; border-radius: 8px; margin-bottom: 20px; background: #fff; }
+        pre { background: #f6f8fa; padding: 12px; border-radius: 4px; overflow-x: auto; color: #24292f; font-size: 0.9em; border-left: 4px solid #0969da; }
+        input[type="text"] { width: min(380px, 100%); padding: 6px; font-family: monospace; }
+        button { padding: 6px 12px; font-family: monospace; cursor: pointer; margin-right: 8px; margin-top: 6px; }
+        #output { height: 220px; overflow-y: scroll; background: #161b22; color: #7ee787; padding: 10px; font-family: monospace; white-space: pre-wrap; margin-top: 10px; border-radius: 4px; }
+        .code-caption { font-size: 0.85em; color: #57606a; font-weight: bold; margin-bottom: -8px; text-transform: uppercase; }
+        .muted { color: #57606a; font-size: 0.92em; }
     </style>
 </head>
 <body>
-    <h1>Skred WASM Integration Example</h1>
-    <p>This is a minimal example demonstrating how to embed the Skred WebAssembly engine into a web application. The code blocks below show the exact JavaScript running on this page.</p>
-    
-    
+    <h1>sk3 Web Integration Example</h1>
+    <p>This page shows the simplest way to embed <strong>sk3</strong> in any website using a standard Web Audio <code>AudioWorklet</code>. No special server headers (<code>COOP</code>/<code>COEP</code>) are required.</p>
+
     <div class="box">
-        <h3>1. Required Files</h3>
-        <p>To run Skred in the browser, you need to grab the WebAssembly files from the <a href="https://github.com/octetta/sk3" target="_blank">github.com/octetta/sk3</a> repository releases and host them together:</p>
+        <h3>1. Choose Your Engine Files</h3>
+        <p class="muted">Grab the WASM bundle from <a href="https://github.com/octetta/sk3/releases" target="_blank">github.com/octetta/sk3/releases</a> and host the files alongside your page:</p>
         <ul>
-            <li><code>skred_api.js</code> - The high-level API wrapper</li>
-            <li><code>skred_core.js</code> - The Emscripten JS glue code</li>
-            <li><code>skred_core.wasm</code> - The compiled DSP engine binary</li>
+            <li><strong>Live-Coding / Full Synth (AudioWorklet):</strong> host <code>skred_worklet_processor.js</code> + <code>skred_worklet_engine.wasm</code> (used on this page).</li>
+            <li><strong>Precompiled <code>.skb</code> Song / Instrument Card:</strong> use <code>skred_player.js</code> + <code>skred_player.wasm</code> (no Skode parser, smallest footprint).</li>
         </ul>
-        <p style="margin-top: 15px;">For a complete list of audio commands you can send to the engine, see the <a href="https://github.com/octetta/sk3/blob/main/reference/REFERENCE.md" target="_blank" style="color: #38bdf8; text-decoration: none;">sk3 Command &amp; Opcode Reference</a> or open the built-in <code>?</code> Help panel in <a href="index.html" style="color: #38bdf8; text-decoration: none;">sk3 Web Studio</a>.</p>
+        <p class="muted">See the <a href="https://github.com/octetta/sk3/blob/main/reference/REFERENCE.md" target="_blank">Command &amp; Opcode Reference</a> or <a href="index.html">sk3 Web Studio</a> for available Skode words.</p>
     </div>
-    
+
     <div class="box">
-        <h3>2. Engine Lifecycle</h3>
-        <p>Load the script and initialize the audio engine with a buffer size and max voices.</p>
-        <p class="code-caption">HTML &amp; JavaScript</p>
-<pre><code>&lt;script src="skred_api.js"&gt;&lt;/script&gt;
+        <h3>2. Start the AudioWorklet &amp; Send Commands</h3>
+        <p class="code-caption">JavaScript</p>
+<pre><code>const ctx = new AudioContext();
+await ctx.audioWorklet.addModule("skred_worklet_processor.js?v=7.1.0");
+const wasm = await (await fetch("skred_worklet_engine.wasm?v=7.1.0")).arrayBuffer();
 
-// Start engine with 128 frames and 256 max voices
-Module._skred_start(128, 256, 0);
+const node = new AudioWorkletNode(ctx, "skred-worklet-processor", {
+  numberOfInputs: 0,
+  numberOfOutputs: 2,
+  outputChannelCount: [2, 2],
+  processorOptions: { wasmBinary: wasm, sampleRate: ctx.sampleRate }
+});
+node.connect(ctx.destination);
+node.port.postMessage({ type: "init", wasmBinary: wasm, sampleRate: ctx.sampleRate });
 
-// Stop engine and release audio device
-Module._skred_stop();</code></pre>
+// Play a synth note
+node.port.postMessage({ type: "cmd", text: "v0 w2 f220 a-6 j1 k1400 q2.5 on" });</code></pre>
         <button id="startBtn">Start Engine</button>
+        <button id="playBtn" disabled>Play Test Note</button>
         <button id="stopBtn" disabled>Stop Engine</button>
     </div>
-    
+
     <div class="box">
-        <h3>3. Send Commands &amp; Read Output</h3>
-        <p>Send a string to the engine using Emscripten's <code>ccall</code>, then poll for text output.</p>
-        <p class="code-caption">JavaScript</p>
-<pre><code>// Enable command logging
-Module.ccall('skred_command', null, ['string'], ["log 1"]);
-
-// Execute an arbitrary command
-Module.ccall('skred_command', null, ['string'], ["v0 f440 l1"]);
-
-// Read the text response
-const ptr = Module._skred_log();
-const response = ptr ? Module.UTF8ToString(ptr) : "";</code></pre>
-        <input type="text" id="cmdInput" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Enter Skode command (e.g. ?? or v0 f440 l1)" disabled>
+        <h3>3. Interactive Command Box</h3>
+        <p class="muted">Try <code>v0 w2 f220 a-6 on</code>, <code>v0 voice?</code>, or <code>help grain</code>.</p>
+        <input type="text" id="cmdInput" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Enter Skode command (e.g. v0 w2 f220 a-6 on)" disabled>
         <button id="sendBtn" disabled>Send</button>
-        
         <div id="output"></div>
     </div>
 
-    <!-- 1. Load Skode commands dictionary and Emscripten generated JS bindings -->
-    <script src="skode_commands.js?v=3.1.0"></script>
-    <script src="skred_api.js?v=3.1.0"></script>
-
-    <!-- 2. Wire up the API -->
     <script>
-        const startBtn = document.getElementById('startBtn');
-        const stopBtn = document.getElementById('stopBtn');
-        const sendBtn = document.getElementById('sendBtn');
-        const cmdInput = document.getElementById('cmdInput');
-        const outputDiv = document.getElementById('output');
+        const WORKLET_URL = "skred_worklet_processor.js?v=7.1.0";
+        const WASM_URL = "skred_worklet_engine.wasm?v=7.1.0";
 
-        function printLog(text) {
+        const startBtn = document.getElementById("startBtn");
+        const playBtn = document.getElementById("playBtn");
+        const stopBtn = document.getElementById("stopBtn");
+        const sendBtn = document.getElementById("sendBtn");
+        const cmdInput = document.getElementById("cmdInput");
+        const outputDiv = document.getElementById("output");
+
+        let audioCtx = null;
+        let workletNode = null;
+
+        function printLog(text, isErr = false) {
             if (!text) return;
-            const line = document.createElement('div');
+            const line = document.createElement("div");
             line.textContent = text;
+            if (isErr) line.style.color = "#ff7b72";
             outputDiv.appendChild(line);
             outputDiv.scrollTop = outputDiv.scrollHeight;
         }
 
-        // Initialize audio engine
-        startBtn.onclick = () => {
-            // skred_start(buffer_frames, max_voices, udp_port)
-            const result = Module._skred_start(128, 256, 0);
-            printLog("Engine Started. Return code: " + result);
-            
-            // Turn on API logging so we can read the response text
-            Module.ccall('skred_command', null, ['string'], ["log 1"]);
-            
+        function setRunningUI(running) {
+            startBtn.disabled = running;
+            playBtn.disabled = !running;
+            stopBtn.disabled = !running;
+            sendBtn.disabled = !running;
+            cmdInput.disabled = !running;
+        }
+
+        function sendCommand(text) {
+            if (!workletNode || !text) return;
+            workletNode.port.postMessage({ type: "cmd", text });
+        }
+
+        startBtn.addEventListener("click", async () => {
             startBtn.disabled = true;
-            stopBtn.disabled = false;
-            sendBtn.disabled = false;
-            cmdInput.disabled = false;
-            cmdInput.focus();
-        };
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioCtx({ latencyHint: "interactive" });
+                await audioCtx.audioWorklet.addModule(WORKLET_URL);
+                const resp = await fetch(WASM_URL);
+                if (!resp.ok) throw new Error("HTTP " + resp.status);
+                const wasmBinary = await resp.arrayBuffer();
 
-        let cmdHistory = [];
-        let historyIndex = -1;
-        let currentDraft = '';
-
-        // Send commands and read the response
-        sendBtn.onclick = () => {
-            const cmd = cmdInput.value.trim();
-            if (!cmd) return;
-            
-            cmdHistory.push(cmd);
-            historyIndex = cmdHistory.length;
-            
-            printLog("> " + cmd);
-            
-            // Execute the command string safely
-            Module.ccall('skred_command', null, ['string'], [cmd]);
-            
-            // Check if the command produced any text output
-            const ptr = Module._skred_log();
-            const response = ptr ? Module.UTF8ToString(ptr) : "";
-            if (response) {
-                printLog(response);
-            }
-            
-            cmdInput.value = '';
-        };
-
-        // Allow pressing Enter to send, and Up/Down for history
-        cmdInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                sendBtn.click();
-            } else if (e.key === 'ArrowUp') {
-                if (cmdHistory.length > 0) {
-                    if (historyIndex === cmdHistory.length) {
-                        currentDraft = e.target.value;
+                workletNode = new AudioWorkletNode(audioCtx, "skred-worklet-processor", {
+                    numberOfInputs: 0,
+                    numberOfOutputs: 2,
+                    outputChannelCount: [2, 2],
+                    processorOptions: {
+                        wasmBinary: wasmBinary.slice(0),
+                        sampleRate: audioCtx.sampleRate
                     }
-                    if (historyIndex > 0) {
-                        historyIndex--;
-                        e.target.value = cmdHistory[historyIndex];
+                });
+                workletNode.connect(audioCtx.destination);
+                workletNode.port.onmessage = (ev) => {
+                    const d = ev.data;
+                    if (!d) return;
+                    if (d.type === "ready") {
+                        printLog("Ready: sk3 v" + (d.version || "7.1.0") + " @ " + d.sampleRate + " Hz");
+                        setRunningUI(true);
+                    } else if (d.type === "log_lines" && Array.isArray(d.lines)) {
+                        for (const item of d.lines) {
+                            if (item && item.text) printLog(item.text, item.cls === 2);
+                        }
+                    } else if (d.type === "log") {
+                        printLog(d.text);
+                    } else if (d.type === "error") {
+                        printLog("Error: " + d.error, true);
                     }
-                    e.preventDefault();
-                }
-            } else if (e.key === 'ArrowDown') {
-                if (historyIndex < cmdHistory.length) {
-                    historyIndex++;
-                    if (historyIndex === cmdHistory.length) {
-                        e.target.value = currentDraft;
-                    } else {
-                        e.target.value = cmdHistory[historyIndex];
-                    }
-                    e.preventDefault();
-                }
-            } else if (e.key === 'Tab') {
-                e.preventDefault();
-                const cursor = cmdInput.selectionStart;
-                const text = cmdInput.value;
-                const textBefore = text.slice(0, cursor);
-                const textAfter = text.slice(cursor);
-
-                const match = textBefore.match(/([^\s]+)$/);
-                if (!match) return;
-
-                const prefix = match[1];
-                const tokenStart = match.index;
-
-                const matches = typeof skodeComplete === "function" ? skodeComplete(prefix) : [];
-                if (matches.length === 0) return;
-
-                if (matches.length === 1) {
-                    const completed = matches[0] + " ";
-                    cmdInput.value = textBefore.slice(0, tokenStart) + completed + textAfter;
-                    const newCursor = tokenStart + completed.length;
-                    cmdInput.setSelectionRange(newCursor, newCursor);
-                    return;
-                }
-
-                const common = typeof skodeCommonPrefix === "function" ? skodeCommonPrefix(matches) : prefix;
-                if (common.length > prefix.length) {
-                    cmdInput.value = textBefore.slice(0, tokenStart) + common + textAfter;
-                    const newCursor = tokenStart + common.length;
-                    cmdInput.setSelectionRange(newCursor, newCursor);
-                } else {
-                    const matchText = matches.slice(0, 16).join('  ') + (matches.length > 16 ? ` ... (${matches.length} total)` : '');
-                    printLog(`Matches (${matches.length}): ${matchText}`);
-                }
+                };
+                workletNode.port.postMessage({
+                    type: "init",
+                    wasmBinary: wasmBinary.slice(0),
+                    sampleRate: audioCtx.sampleRate
+                });
+                if (audioCtx.state === "suspended") await audioCtx.resume();
+            } catch (err) {
+                printLog("Init failed: " + err.message, true);
+                startBtn.disabled = false;
             }
         });
 
-        // Stop the engine and release the audio device
-        stopBtn.onclick = () => {
-            Module._skred_stop();
-            printLog("Engine Stopped.");
-            
-            startBtn.disabled = false;
-            stopBtn.disabled = true;
-            sendBtn.disabled = true;
-            cmdInput.disabled = true;
-        };
+        playBtn.addEventListener("click", () => {
+            const cmd = "v0 w2 f220 a-6 j1 k1400 q2.5 e .005 .35 0 .1 on";
+            printLog("> " + cmd);
+            sendCommand(cmd);
+        });
+
+        stopBtn.addEventListener("click", async () => {
+            if (workletNode) {
+                sendCommand("Z0 O");
+                workletNode.disconnect();
+                workletNode = null;
+            }
+            if (audioCtx) {
+                await audioCtx.close();
+                audioCtx = null;
+            }
+            setRunningUI(false);
+            printLog("Engine stopped.");
+        });
+
+        function handleSend() {
+            const cmd = cmdInput.value.trim();
+            if (!cmd) return;
+            printLog("> " + cmd);
+            sendCommand(cmd);
+            cmdInput.value = "";
+        }
+
+        sendBtn.addEventListener("click", handleSend);
+        cmdInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") handleSend();
+        });
     </script>
 </body>
 </html>
