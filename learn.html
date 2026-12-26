@@ -856,14 +856,14 @@ v2 w5 a-14 filt HP cut 5500 res 1.2 env AMP .001 .05 0 .02
 
 pat 0
 pat/len 8
-[v1 l1 v0 n36 l1] step 0
-[v2 l1] step 1
-[v0 n$0 l1] step 2
-[v2 l1] step 3
-[v1 l1 v0 n36 l1] step 4
-[v2 l1] step 5
-[v0 n$1 l1] step 6
-[v2 l1 v0 n46 l1] step 7
+step 0 [v1 l1 v0 n36 l1]
+step 1 [v2 l1]
+step 2 [v0 n$0 l1]
+step 3 [v2 l1]
+step 4 [v1 l1 v0 n36 l1]
+step 5 [v2 l1]
+step 6 [v0 n$1 l1]
+step 7 [v2 l1 v0 n46 l1]
 pat/run 1</textarea>
     </div>
 
@@ -882,32 +882,34 @@ Z0 O</textarea>
     </div>
 
     <!-- CHAPTER 8 -->
-    <h2 id="sec-8">8. Streams (<code>/SS</code>, <code>/SG</code> &amp; <code>&amp;0</code>)</h2>
+    <h2 id="sec-8">8. Streams (<code>stream/set</code>, <code>stream/gen</code> &amp; <code>&amp;0</code>)</h2>
     <p><strong>Streams</strong> turn any numeric parameter into a self-advancing sequence. Every time a command or pattern step reads <strong><code>&amp;0</code></strong> (or <code>&amp;1</code>, <code>&amp;2</code>, ...), the stream automatically yields its next value:</p>
     <ul>
-      <li><strong><code>/SS id</code> (<code>stream/set</code>):</strong> Load a stream from a number list <code>( 48 51 55 58 ) /SS 0</code> or musical note names via <code>n&gt;d</code>: <code>[ C3 Eb3 G3 Bb3 ] n&gt;d /SS 0</code>.</li>
-      <li><strong><code>/SG id min max [step] [mode]</code> (<code>stream/gen</code>):</strong> Create a virtual generator ramp with no array needed (e.g. sweeping filter cutoff from 400 Hz to 3200 Hz).</li>
-      <li><strong><code>/SM id mode</code> (<code>stream/mode</code>):</strong> Set playback direction &mdash; <code>0</code> wrap forward, <code>1</code> wrap reverse, <code>2</code> pingpong, <code>3</code> clamp. Inspect anytime with <code>stream?</code> (<code>?S</code>).</li>
+      <li><strong><code>stream/set id</code> (<code>/SS</code>):</strong> Load a stream from a number list <code>stream/set 0 ( 48 51 55 58 )</code> or musical note names via <code>notes/data</code>: <code>notes/data [ C3 Eb3 G3 Bb3 ] ; stream/set 0</code>.</li>
+      <li><strong><code>stream/gen id min max [step] [mode]</code> (<code>/SG</code>):</strong> Create a virtual generator ramp with no array needed (e.g. sweeping filter cutoff from 400 Hz to 3200 Hz).</li>
+      <li><strong><code>stream/mode id mode</code> (<code>/SM</code>):</strong> Set playback direction &mdash; <code>0</code> wrap forward, <code>1</code> wrap reverse, <code>2</code> pingpong, <code>3</code> clamp. Inspect anytime with <code>stream?</code> (<code>?S</code>).</li>
     </ul>
 
     <p>Watch a <strong>1-step pattern</strong> drive an 8-note melody from <code>&amp;0</code> while simultaneously pingpong-sweeping filter cutoff with <code>&amp;1</code>:</p>
 
-    <div class="code-cell" data-label="Streams: /SS melody + /SG pingpong filter sweep via &amp;0 / &amp;1">
-      <textarea spellcheck="false" rows="9">tempo 126
-[ C3 Eb3 G3 Bb3 C4 Bb3 G3 F3 ] n&gt;d /SS 0
-/SG 1 400 3200 350 2
+    <div class="code-cell" data-label="Streams: stream/set melody + stream/gen pingpong filter sweep via &amp;0 / &amp;1">
+      <textarea spellcheck="false" rows="10">tempo 126
+notes/data [ C3 Eb3 G3 Bb3 C4 Bb3 G3 F3 ]
+stream/set 0
+stream/gen 1 400 3200 350 2
 v0 w2 a-7 filt LP res 3.2 env AMP .005 .20 0 .05
 pat 0
 pat/len 1
-[v0 n&amp;0 cut &amp;1 l1] step 0
+step 0 [v0 n&amp;0 cut &amp;1 l1]
 pat/run 1</textarea>
     </div>
 
-    <p>While it plays, hot-swap stream <code>0</code> with a new melody, flip it to pingpong mode (<code>/SM 0 2</code>), and inspect both streams with <code>stream?</code>:</p>
+    <p>While it plays, hot-swap stream <code>0</code> with a new melody, flip it to pingpong mode (<code>stream/mode 0 2</code>), and inspect both streams with <code>stream?</code>:</p>
 
     <div class="code-cell" data-label="Hot-swap stream 0 live and inspect with stream?">
-      <textarea spellcheck="false" rows="3">[ C3 G3 Bb3 C4 D4 F4 ] n&gt;d /SS 0
-/SM 0 2
+      <textarea spellcheck="false" rows="4">notes/data [ C3 G3 Bb3 C4 D4 F4 ]
+stream/set 0
+stream/mode 0 2
 stream?</textarea>
     </div>
 
@@ -915,14 +917,15 @@ stream?</textarea>
       <textarea spellcheck="false" rows="1">Z0 O</textarea>
     </div>
 
-    <h3>Instant REPL Bursts (<code>RR</code> &amp; <code>R!</code>)</h3>
-    <p>Want a quick tempo-synced arpeggio burst or percussion roll straight from the REPL without setting up a pattern? <strong><code>RR</code></strong> (<code>repeat/beat</code>) schedules <code>count</code> repetitions spaced in musical beats (<code>0.25</code> = 16th notes) &mdash; and an optional numeric tag lets you cancel it mid-flight with <strong><code>R! tag</code></strong> (or <strong><code>R!!</code></strong> to clear all queued bursts):</p>
+    <h3>Instant REPL Bursts (<code>repeat/beat</code> &amp; <code>R!</code>)</h3>
+    <p>Want a quick tempo-synced arpeggio burst or percussion roll straight from the REPL without setting up a pattern? <strong><code>repeat/beat</code></strong> (<code>RR</code>) schedules <code>count</code> repetitions spaced in musical beats (<code>0.25</code> = 16th notes) &mdash; and an optional numeric tag lets you cancel it mid-flight with <strong><code>R! tag</code></strong> (or <strong><code>R!!</code></strong> to clear all queued bursts):</p>
 
-    <div class="code-cell" data-label="1-bar 16th stream burst via RR (no pattern needed)">
-      <textarea spellcheck="false" rows="4">tempo 126
-[ C4 Eb4 G4 Bb4 C5 Bb4 G4 Eb4 ] n&gt;d /SS 0
+    <div class="code-cell" data-label="1-bar 16th stream burst via repeat/beat (no pattern needed)">
+      <textarea spellcheck="false" rows="5">tempo 126
+notes/data [ C4 Eb4 G4 Bb4 C5 Bb4 G4 Eb4 ]
+stream/set 0
 v0 w1 pw .28 a-6 filt LP cut 2200 res 2.0 env AMP .002 .14 0 .04
-[v0 n&amp;0 on] 16 0.25 7 RR</textarea>
+repeat/beat 16 0.25 7 [v0 n&amp;0 on]</textarea>
     </div>
 
     <div class="code-cell" data-label="Cancel tagged burst #7 early (or R!! to clear queue)">
@@ -961,16 +964,16 @@ pn 0,60,60,0.85 pn 0,64,64,0.85 pn 0,67,67,0.85 pn 0,71,71,0.85
 
     <div class="code-cell" data-label="Create and run isolated Rack 0">
       <textarea spellcheck="false" rows="15"># Create Rack 0 with 4 private voices and 2 private patterns
-[arp] rack! 0 4 2
+rack! 0 4 2 [arp]
 rack 0
 v0 w16 a-9 filt LP cut 1400 res 2.0 env AMP .005 .18 0 .05
 pat 0
 pat/len 4
-[v0 n60 l1] step 0
-[v0 n64 l1] step 1
-[v0 n67 l1] step 2
-[v0 n72 l1] step 3
-(0) scene/def 0
+step 0 [v0 n60 l1]
+step 1 [v0 n64 l1]
+step 2 [v0 n67 l1]
+step 3 [v0 n72 l1]
+scene/def 0 (0)
 scene/now 0
 rack -1
 rack?</textarea>
@@ -1015,7 +1018,7 @@ auto/start 5
 ~1.5 v0 off</textarea>
     </div>
 
-    <p><em>Tip:</em> You can also use <code>auto/run</code> with musical beat/bar units in a single line, e.g. <code>v0 [set filter 300, ramp filter 3600 in 4b exp] auto/run</code>, or inspect lanes anytime with <code>auto/lanes?</code> (<code>al</code>) and <code>defs?</code>. (Short live-coding aliases: <code>aa</code> = <code>auto/attach</code>, <code>as</code> = <code>auto/start</code>.)</p>
+    <p><em>Tip:</em> You can also use <code>auto/run</code> with musical beat/bar units in a single line, e.g. <code>v0 ; auto/run [set filter 300, ramp filter 3600 in 4b exp]</code>, or inspect lanes anytime with <code>auto/lanes?</code> (<code>al</code>) and <code>defs?</code>. (Short live-coding aliases: <code>aa</code> = <code>auto/attach</code>, <code>as</code> = <code>auto/start</code>.)</p>
 
     <h3>Useful Inspection Commands</h3>
     <p>Run this block to inspect your current engine state, named constants, and the Starter 20 cheat sheet:</p>
