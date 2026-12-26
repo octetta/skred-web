@@ -6611,7 +6611,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                             <button type="button" id="wave-cloud-btn" class="editor-btn" title="Browse &amp; load free CC0 Dirt-Samples (breaks, drums, synths, SFX) over HTTP">+ Cloud</button>
                             <button type="button" id="wave-rec-toggle-btn" class="editor-btn" title="Open Live Sampler to record Audio In, Voice, Master, or Dry into next free wave slot (300+)">&#9679; Rec</button>
                             <input type="text" id="wave-target-voice" value="v0" title="Target voice (e.g. v0)" aria-label="Target voice" spellcheck="false">
-                            <button type="button" id="wave-live-apply" class="editor-btn active" title="Apply wave immediately to target voice on click">Live</button>
+                            <button type="button" id="wave-live-apply" class="editor-btn" title="Apply wave immediately to target voice on click (off = inspect/edit cues without changing voice)">Live</button>
                             <button type="button" id="wave-audition-btn" class="editor-btn" title="Play / Stop audition on target voice">&#9654;</button>
                             <button type="button" id="wave-insert-btn" class="editor-btn" title="Insert 'w <id>' into terminal input">Ins</button>
                         </div>
@@ -15471,7 +15471,7 @@ const waveBrowserState = {
     category: 'All',
     search: '',
     selectedId: 0,
-    liveApply: true,
+    liveApply: false,
     userWaves: [],
     auditioningVoice: null,
     auditionTimer: 0,
