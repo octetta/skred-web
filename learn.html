@@ -1007,7 +1007,7 @@ v4 w300 n57 a-4 on
     <p>When you want custom multi-segment curves, exponential filter risers, or relative pitch dives beyond standard ADSR/LFOs, each voice has <strong>8 lock-free automation lanes</strong>. Declare live <code>param</code> knobs you can tweak mid-sweep with <code>av</code> (or visually in Web Studio under <strong>Controls &rarr; Auto</strong>):</p>
 
     <div class="code-cell" data-label="Parameterized 1.2-second filter riser on v0 lane 5">
-      <textarea spellcheck="false" rows="6">v0 w2 n48 a-6 filt LP cut 300 res 3.8 env AMP .01 .10 0.85 .25
+      <textarea spellcheck="false" rows="6">v0 w2 n48 a-6 filt LP cut 300 res 3.8 env AMP .01 .10 0.85 .25 ;
 [param peak 4200 400 10000, set filter 300, ramp filter peak in 1.2] 10 auto!
 v0 ; 5 10 aa
 v0 on
