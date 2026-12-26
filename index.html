@@ -12903,13 +12903,13 @@ function resolvePendingWorkletRead(msg) {
 }
 
 function readVirtualFileAsync(filePath) {
-    if ((useWorklet || workletReady || (!workletFailed && workletNode)) && workletNode) {
+    if ((useWorklet || workletReady) && !workletFailed && workletNode && (!workletAudioContext || workletAudioContext.state !== "closed")) {
         return new Promise((resolve, reject) => {
             const reqId = nextWorkletReadId++;
             const timer = setTimeout(() => {
                 pendingWorkletReads.delete(reqId);
                 reject(new Error(`Timeout reading ${filePath} from audio worklet`));
-            }, 4000);
+            }, 12000);
             pendingWorkletReads.set(reqId, { resolve, reject, timer });
             workletNode.port.postMessage({ type: "read_file", reqId, path: filePath });
         });
@@ -12945,6 +12945,9 @@ async function saveSetupZipViaGS(customName) {
     }
     if (!name.toLowerCase().endsWith(".zip")) name += ".zip";
 
+    if (workletAudioContext && workletAudioContext.state === "suspended") {
+        try { await workletAudioContext.resume(); } catch (_) {}
+    }
     if (typeof syncBoundPadsToEngine === 'function') syncBoundPadsToEngine();
     sendSkredCommand(`[${name}] GS>`);
     // Wait briefly for worklet command queue to write the archive
