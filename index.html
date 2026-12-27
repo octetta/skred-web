@@ -7167,11 +7167,11 @@ function handleEngineLogLines(lines) {
         const text = item.text;
         const cls = item.cls | 0;
         if (typeof aiCaptureLog === "function") aiCaptureLog(text);
+        if (typeof handleVoiceStatusLogLine === 'function') handleVoiceStatusLogLine(text);
         if (cls === 0) {
             // SKRED_OUT_RESULT: explicit user-requested query/help/print -> straight to REPL
             printToTerminalDirect(text, 'info');
         } else if (cls === 1) {
-            if (typeof handleVoiceStatusLogLine === 'function') handleVoiceStatusLogLine(text);
             // SKRED_OUT_INFO: lifecycle/status -> Log window (and REPL if Echo is enabled)
             const echo = !!logPanelState.echoToRepl;
             recordLogEntry(text, 'info', echo);
@@ -7642,6 +7642,9 @@ async function initAudioWorklet() {
                 if (data.text) {
                     printToTerminal(data.text, 'info');
                     if (typeof aiCaptureLog === "function") aiCaptureLog(data.text);
+                    if (typeof handleVoiceStatusLogLine === 'function') {
+                        String(data.text).split(/\r?\n/).forEach(handleVoiceStatusLogLine);
+                    }
                 }
             } else if (data.type === "features") {
                 engineFeatures = (data.text || "").trim();
