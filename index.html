@@ -11342,7 +11342,7 @@ const voiceInspectorState = {
     pendingRender: false,
     _dragBound: false,
     voices: Array.from({ length: 256 }, () => ({
-        wave: 0, note: 60, amp: -6, pan: 0, pwm: 0.5, loop: 1, muted: 0,
+        name: '', wave: 0, note: 60, amp: -6, pan: 0, pwm: 0.5, loop: 1, muted: 0,
         links: [],
         filtMode: 0, filtChar: 0, cut: 8000, res: 0.707, drive: 0,
         envs: [
@@ -11394,9 +11394,13 @@ function scheduleVoiceInspectorSync() {
 function buildVoiceSkodeLine(v) {
     const st = getVoiceInsp(v);
     const parts = [
-        `v${v}`, `w${st.wave}`, `n${Math.round(st.note)}`,
-        `a${Number(st.amp).toFixed(1)}`, `p${Number(st.pan).toFixed(2)}`
+        `v${v}`,
     ];
+    if (st.name) parts.push(`[${st.name}]`, 'vt');
+    parts.push(
+        `w${st.wave}`, `n${Math.round(st.note)}`,
+        `a${Number(st.amp).toFixed(1)}`, `p${Number(st.pan).toFixed(2)}`
+    );
     if (st.wave === 1 || st.wave === 11) parts.push(`pw ${Number(st.pwm).toFixed(2)}`);
     parts.push(`l${st.loop ? 1 : 0}`);
     if (st.muted) parts.push('m1');
@@ -11422,14 +11426,25 @@ function handleVoiceStatusLogLine(line) {
     const v = parseInt(m[1], 10);
     if (isNaN(v) || v < 0 || v > 255) return;
     const st = getVoiceInsp(v);
-    st.muted = 0;
-    st.filtMode = 0;
-    st.filtChar = 0;
-    st.links = [];
-    st.autoLanes = [];
-    st.envs.forEach(e => { e.active = false; });
-    st.lfos.forEach(l => { l.active = false; });
-    const toks = m[2].trim().split(/\s+/);
+    let rest = m[2];
+    const vtMatch = rest.match(/\[([^\]]*)\]\s*vt\b/);
+    if (vtMatch) {
+        st.name = vtMatch[1].trim();
+        rest = rest.replace(vtMatch[0], ' ');
+    } else if (/\bw\d+\b/.test(rest)) {
+        st.name = '';
+    }
+    const hasParams = /\bw\d+\b/.test(rest);
+    if (hasParams) {
+        st.muted = 0;
+        st.filtMode = 0;
+        st.filtChar = 0;
+        st.links = [];
+        st.autoLanes = [];
+        st.envs.forEach(e => { e.active = false; });
+        st.lfos.forEach(l => { l.active = false; });
+    }
+    const toks = rest.trim().split(/\s+/);
     for (let i = 0; i < toks.length; i++) {
         const t = toks[i];
         if (/^w(\d+)$/.test(t)) st.wave = parseInt(t.slice(1), 10);
@@ -11635,16 +11650,29 @@ function renderCtrlVoiceTab(container) {
     );
     wrap.appendChild(top);
 
-    // Status badges: mute + links
+    // Status badges: name + mute + links
     const badges = document.createElement('div');
     badges.className = 'ctrl-voice-badges';
+    const nameInp = document.createElement('input');
+    nameInp.type = 'text';
+    nameInp.className = 'ctrl-voice-badge';
+    nameInp.style.minWidth = '110px';
+    nameInp.style.maxWidth = '180px';
+    nameInp.value = st.name || '';
+    nameInp.placeholder = `v${v} name (vt)...`;
+    nameInp.title = `Voice name (v${v} [name] vt)`;
+    nameInp.addEventListener('change', () => {
+        const clean = nameInp.value.replace(/[\[\]\r\n]/g, '').trim();
+        st.name = clean;
+        sendV(`[${clean}] vt`);
+    });
     const mBadge = document.createElement('span');
     mBadge.className = 'ctrl-voice-badge';
     mBadge.textContent = st.muted ? 'Output: Muted (m1)' : 'Output: Active';
     const lBadge = document.createElement('span');
     lBadge.className = 'ctrl-voice-badge' + (st.links.length ? ' is-linked' : '');
     lBadge.textContent = st.links.length ? `Links: ${st.links.join(', ')}` : 'Links: none';
-    badges.append(mBadge, lBadge);
+    badges.append(nameInp, mBadge, lBadge);
     if (st.autoLanes && st.autoLanes.length) {
         const aBadge = document.createElement('button');
         aBadge.type = 'button';
