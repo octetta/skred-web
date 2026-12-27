@@ -11326,6 +11326,9 @@ const voiceInspectorState = {
     envTarget: 0,
     lfoTarget: 1,
     syncTimer: 0,
+    dragging: false,
+    pendingRender: false,
+    _dragBound: false,
     voices: Array.from({ length: 256 }, () => ({
         wave: 0, note: 60, amp: -6, pan: 0, pwm: 0.5, loop: 1, muted: 0,
         links: [],
@@ -11366,6 +11369,7 @@ function getVoiceInsp(v) {
 }
 
 function scheduleVoiceInspectorSync() {
+    if (voiceInspectorState.dragging) return;
     if (typeof isCtrlTabActiveAnywhere !== 'function' || !isCtrlTabActiveAnywhere('voice')) return;
     if (voiceInspectorState.syncTimer) clearTimeout(voiceInspectorState.syncTimer);
     voiceInspectorState.syncTimer = setTimeout(() => {
@@ -11477,8 +11481,12 @@ function handleVoiceStatusLogLine(line) {
         }
     }
     if (v === voiceInspectorState.voice && isCtrlTabActiveAnywhere('voice')) {
-        const el = document.getElementById('ctrl-tab-voice');
-        if (el) renderCtrlVoiceTab(el);
+        if (voiceInspectorState.dragging) {
+            voiceInspectorState.pendingRender = true;
+        } else {
+            const el = document.getElementById('ctrl-tab-voice');
+            if (el) renderCtrlVoiceTab(el);
+        }
     }
 }
 
@@ -11498,6 +11506,21 @@ function renderCtrlVoiceTab(container) {
         if (typeof sendSkredCommand === 'function') sendSkredCommand(`v${clamped} ?`);
         renderCtrlVoiceTab(container);
     };
+    const endVoiceRangeDrag = () => {
+        if (!voiceInspectorState.dragging) return;
+        voiceInspectorState.dragging = false;
+        if (voiceInspectorState.pendingRender) {
+            voiceInspectorState.pendingRender = false;
+            const el = document.getElementById('ctrl-tab-voice');
+            if (el && isCtrlTabActiveAnywhere('voice')) renderCtrlVoiceTab(el);
+        }
+    };
+    if (!voiceInspectorState._dragBound) {
+        voiceInspectorState._dragBound = true;
+        window.addEventListener('pointerup', endVoiceRangeDrag);
+        window.addEventListener('pointercancel', endVoiceRangeDrag);
+        window.addEventListener('mouseup', endVoiceRangeDrag);
+    }
     const mkRange = (lbl, val, min, max, step, fmt, onChg) => {
         const row = document.createElement('div');
         row.className = 'ctrl-voice-row';
@@ -11512,6 +11535,17 @@ function renderCtrlVoiceTab(container) {
         const span = document.createElement('span');
         span.className = 'ctrl-voice-val';
         span.textContent = fmt(val);
+        const startDrag = () => {
+            voiceInspectorState.dragging = true;
+            if (voiceInspectorState.syncTimer) {
+                clearTimeout(voiceInspectorState.syncTimer);
+                voiceInspectorState.syncTimer = 0;
+            }
+        };
+        inp.addEventListener('pointerdown', startDrag);
+        inp.addEventListener('mousedown', startDrag);
+        inp.addEventListener('change', endVoiceRangeDrag);
+        inp.addEventListener('blur', endVoiceRangeDrag);
         inp.addEventListener('input', () => {
             const nv = parseFloat(inp.value);
             span.textContent = fmt(nv);
