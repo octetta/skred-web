@@ -6932,7 +6932,26 @@ const centerSpan = document.getElementById('engine-center');
 const sliderBar = document.getElementById('slider-bar');
 const sliderToggle = document.getElementById('slider-toggle');
 
-let commandHistory = [];
+
+let skredHasUnsavedState = false;
+window.addEventListener('beforeunload', (e) => {
+    if (skredHasUnsavedState || (typeof waveBrowserState !== 'undefined' && waveBrowserState.userWaves && waveBrowserState.userWaves.length > 0)) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+window.addEventListener('pagehide', () => {
+    try { if (workletAudioContext && workletAudioContext.state === 'running') workletAudioContext.suspend(); } catch (_) {}
+    try { if (typeof skbPlayerState !== 'undefined' && skbPlayerState.audioCtx && skbPlayerState.audioCtx.state === 'running') skbPlayerState.audioCtx.suspend(); } catch (_) {}
+});
+
+let commandHistory = (() => {
+    try {
+        const raw = localStorage.getItem('skred_cmd_history_v1');
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.slice(-80) : [];
+    } catch (_) { return []; }
+})();
 let historyIndex = -1;
 
 function applyTextSize(sizeKey) {
@@ -7032,7 +7051,7 @@ function ansi256ToRGB(code) {
 const logPanelState = {
     open: false,
     filter: 'all',
-    echoToRepl: false,
+    echoToRepl: (() => { try { return localStorage.getItem('skred_log_echo') === '1'; } catch (_) { return false; } })(),
     unread: 0,
     unreadError: false,
     entries: []
@@ -7950,7 +7969,11 @@ cmdInput.addEventListener('keydown', (e) => {
         const rawCmd = cmdInput.value.trim();
         if (!rawCmd) return;
         markUserReplAction();
-        if (commandHistory[commandHistory.length - 1] !== rawCmd) commandHistory.push(rawCmd);
+        if (commandHistory[commandHistory.length - 1] !== rawCmd) {
+            commandHistory.push(rawCmd);
+            if (commandHistory.length > 80) commandHistory = commandHistory.slice(-80);
+            try { localStorage.setItem('skred_cmd_history_v1', JSON.stringify(commandHistory)); } catch (_) {}
+        }
         historyIndex = -1;
         printToTerminal(rawCmd, 'dim');
         processCommand(rawCmd);
@@ -9599,6 +9622,9 @@ function sendSkredCommand(cmd) {
         cmd.includes('\n') ||
         /wave\/|\bwl\b|W<|W>|\btts\b|sample\/|data\/to-wave|rec\/|\breset\b|\/lw|\/rw|\/el|\/lp|\/r\b|<r\b|w!|w<>/i.test(cmd)
     );
+    if (/wave\/|cue\/|rec\/|\btts!|\bgen!|\bstep\b|\bpat\b|\bscene_|/(r|rg|rw|ws)\b|<r\b|w!/i.test(cmd)) {
+        skredHasUnsavedState = true;
+    }
     if ((useWorklet || workletReady || (!workletFailed && workletNode)) && workletNode) {
         workletNode.port.postMessage({ type: 'cmd', text: cmd });
         if (shouldRefreshSeq && typeof scheduleSeqSnapshot === 'function') {
@@ -13588,6 +13614,7 @@ async function saveSetupZipViaGS(customName) {
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
+        skredHasUnsavedState = false;
         printToTerminal(`Saved setup via GS> and downloaded [${name}] (${bytes.length} bytes).`, "system");
         if (typeof centerSpan !== "undefined" && centerSpan) centerSpan.innerText = `[${name}]`;
         return true;
@@ -22166,6 +22193,7 @@ if (scopeZoutBtn) scopeZoutBtn.addEventListener('click', () => {
     if (logEcho) logEcho.addEventListener('click', (e) => {
         e.stopPropagation();
         logPanelState.echoToRepl = !logPanelState.echoToRepl;
+        try { localStorage.setItem('skred_log_echo', logPanelState.echoToRepl ? '1' : '0'); } catch (_) {}
         renderLogPanel();
     });
     if (logCopy) logCopy.addEventListener('click', (e) => {
@@ -22199,6 +22227,12 @@ if (scopeZoutBtn) scopeZoutBtn.addEventListener('click', () => {
         }
     });
     const logResize = document.getElementById('log-resize-handle');
+    if (logPanel) {
+        try {
+            const lh = parseInt(localStorage.getItem('skred_log_height'), 10);
+            if (lh >= 110 && lh <= 900) logPanel.style.height = lh + 'px';
+        } catch (_) {}
+    }
     if (logPanel && logResize) {
         let resizing = false, startY = 0, startH = 0;
         logResize.addEventListener('pointerdown', (e) => {
@@ -22219,6 +22253,7 @@ if (scopeZoutBtn) scopeZoutBtn.addEventListener('click', () => {
             if (!resizing) return;
             resizing = false;
             logResize.classList.remove('is-resizing');
+            try { localStorage.setItem('skred_log_height', String(Math.round(logPanel.getBoundingClientRect().height))); } catch (_) {}
             try { logResize.releasePointerCapture(e.pointerId); } catch (_) {}
         };
         logResize.addEventListener('pointerup', endResize);
