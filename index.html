@@ -7681,6 +7681,14 @@ async function initAudioWorklet() {
                 engineFeatures = (data.text || "").trim();
             } else if (data.type === "graph") {
                 handleVoiceGraphText(data.text);
+            } else if (data.type === "voice_status") {
+                if (data.text && typeof handleVoiceStatusLogLine === 'function') {
+                    handleVoiceStatusLogLine(data.text);
+                }
+            } else if (data.type === "voice_status_unsupported") {
+                if (typeof sendSkredUiCommand === 'function') {
+                    sendSkredUiCommand(`v${data.voice | 0} ?`);
+                }
             } else if (data.type === "error") {
                 console.warn("[SkredWorklet] Runtime error, falling back to main-thread engine:", data.error);
                 useWorklet = false;
@@ -9619,7 +9627,7 @@ function processCommand(cmd) {
     }
 }
 
-function sendSkredCommand(cmd) {
+function _dispatchSkredCommand(cmd, isUi) {
     if (skbPlayerState.active) return handleSkbPlayerCommand(cmd);
     if (!ensureBooted()) return false;
     const rgMatch = cmd.match(/\[([^\]]+)\]\s*\/rg/);
@@ -9638,18 +9646,23 @@ function sendSkredCommand(cmd) {
         skredHasUnsavedState = true;
     }
     if ((useWorklet || workletReady || (!workletFailed && workletNode)) && workletNode) {
-        workletNode.port.postMessage({ type: 'cmd', text: cmd });
+        workletNode.port.postMessage({ type: isUi ? 'ui_cmd' : 'cmd', text: cmd });
         if (shouldRefreshSeq && typeof scheduleSeqSnapshot === 'function') {
             scheduleSeqSnapshot(200);
         }
         if (shouldRefreshWaves && typeof scheduleWaveBrowserRefresh === 'function') {
             scheduleWaveBrowserRefresh(220, /\breset\b/i.test(cmd));
         }
-        if (typeof scheduleVoiceInspectorSync === 'function' && !/\?$/.test(cmd.trim())) scheduleVoiceInspectorSync();
+        if (!isUi && typeof scheduleVoiceInspectorSync === 'function' && !/\?$/.test(cmd.trim())) {
+            scheduleVoiceInspectorSync();
+        }
         return true;
     }
-    Module.ccall('skred_command', null, ['string'], [cmd]);
-    if (typeof scheduleVoiceInspectorSync === 'function' && !/\?$/.test(cmd.trim())) scheduleVoiceInspectorSync();
+    const fn = (isUi && typeof Module._skred_ui_command === 'function') ? 'skred_ui_command' : 'skred_command';
+    Module.ccall(fn, null, ['string'], [cmd]);
+    if (!isUi && typeof scheduleVoiceInspectorSync === 'function' && !/\?$/.test(cmd.trim())) {
+        scheduleVoiceInspectorSync();
+    }
     const log = skredLogString();
     if (log !== "") {
         printToTerminal(log, 'info');
@@ -9662,6 +9675,14 @@ function sendSkredCommand(cmd) {
         scheduleWaveBrowserRefresh(140, /\breset\b/i.test(cmd));
     }
     return true;
+}
+
+function sendSkredCommand(cmd) {
+    return _dispatchSkredCommand(cmd, false);
+}
+
+function sendSkredUiCommand(cmd) {
+    return _dispatchSkredCommand(cmd, true);
 }
 
 const DEFAULT_SLIDER_ITEMS = [
@@ -11380,14 +11401,29 @@ function getVoiceInsp(v) {
     return voiceInspectorState.voices[Math.max(0, Math.min(255, v | 0))];
 }
 
+function requestVoiceStatusSilent(v) {
+    const vid = Math.max(0, Math.min(255, v | 0));
+    if (!ensureBooted()) return;
+    if ((useWorklet || workletReady || (!workletFailed && workletNode)) && workletNode) {
+        workletNode.port.postMessage({ type: 'voice_status', voice: vid });
+        return;
+    }
+    if (typeof Module !== 'undefined' && typeof Module._skred_voice_status === 'function') {
+        const ptr = Module._skred_voice_status(vid);
+        const text = ptr ? Module.UTF8ToString(ptr) : '';
+        if (text && typeof handleVoiceStatusLogLine === 'function') handleVoiceStatusLogLine(text);
+        return;
+    }
+    sendSkredUiCommand(`v${vid} ?`);
+}
+
 function scheduleVoiceInspectorSync() {
     if (voiceInspectorState.dragging) return;
     if (typeof isCtrlTabActiveAnywhere !== 'function' || !isCtrlTabActiveAnywhere('voice')) return;
     if (voiceInspectorState.syncTimer) clearTimeout(voiceInspectorState.syncTimer);
     voiceInspectorState.syncTimer = setTimeout(() => {
         voiceInspectorState.syncTimer = 0;
-        const v = voiceInspectorState.voice;
-        if (typeof sendSkredCommand === 'function') sendSkredCommand(`v${v} ?`);
+        requestVoiceStatusSilent(voiceInspectorState.voice);
     }, 150);
 }
 
@@ -11523,14 +11559,14 @@ function renderCtrlVoiceTab(container) {
     const st = getVoiceInsp(v);
     const catalog = (typeof getAllWaveCatalog === 'function') ? getAllWaveCatalog() : [];
     const sendV = (cmd) => {
-        if (typeof sendSkredCommand === 'function') sendSkredCommand(`v${v} ${cmd}`);
+        if (typeof sendSkredUiCommand === 'function') sendSkredUiCommand(`v${v} ${cmd}`);
         const codeEl = container.querySelector('.ctrl-voice-skode code');
         if (codeEl) codeEl.textContent = buildVoiceSkodeLine(v);
     };
     const selectVoice = (nv) => {
         const clamped = Math.max(0, Math.min(255, nv | 0));
         voiceInspectorState.voice = clamped;
-        if (typeof sendSkredCommand === 'function') sendSkredCommand(`v${clamped} ?`);
+        requestVoiceStatusSilent(clamped);
         renderCtrlVoiceTab(container);
     };
     const endVoiceRangeDrag = () => {
@@ -11639,12 +11675,12 @@ function renderCtrlVoiceTab(container) {
         mkAct('Off', `Gate off v${v} (v${v} off)`, () => sendV('off')),
         muteBtn,
         mkAct('Sync', `Query live engine state (v${v} ?)`, () => {
-            if (typeof sendSkredCommand === 'function') sendSkredCommand(`v${v} ?`);
+            requestVoiceStatusSilent(v);
         }),
         mkAct('Reset', `Reset v${v} (reset ${v})`, () => {
-            if (typeof sendSkredCommand === 'function') sendSkredCommand(`reset ${v}`);
+            if (typeof sendSkredUiCommand === 'function') sendSkredUiCommand(`reset ${v}`);
             setTimeout(() => {
-                if (typeof sendSkredCommand === 'function') sendSkredCommand(`v${v} ?`);
+                requestVoiceStatusSilent(v);
             }, 60);
         })
     );
