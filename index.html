@@ -11402,10 +11402,10 @@ function handleVoiceStatusLogLine(line) {
         else if (/^pd$/ === t && toks[i + 1] !== undefined) st.envs[2].depth = parseFloat(toks[++i]);
         else if (/^cd$/ === t && toks[i + 1] !== undefined) st.envs[3].depth = parseFloat(toks[++i]);
         else if (/^pwd$/ === t && toks[i + 1] !== undefined) st.envs[4].depth = parseFloat(toks[++i]);
-        else if (/^j(\d+)$/.test(t)) {
-            const fm = parseInt(t.slice(1), 10);
-            st.filtMode = fm;
-            if (toks[i + 1] === '0' || toks[i + 1] === '1') i++;
+        else if (/^j(\d+)(?:,(\d+))?$/.test(t)) {
+            const jm = t.match(/^j(\d+)(?:,(\d+))?$/);
+            st.filtMode = parseInt(jm[1], 10);
+            if (!jm[2] && (toks[i + 1] === '0' || toks[i + 1] === '1' || toks[i + 1] === '2')) i++;
         } else if (t === 'env' && toks[i + 1]) {
             const ep = toks[++i].split(',').map(Number);
             if (ep.length >= 5 && ep[0] >= 0 && ep[0] < 5) {
