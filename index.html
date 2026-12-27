@@ -11521,17 +11521,23 @@ function renderCtrlVoiceTab(container) {
         window.addEventListener('pointercancel', endVoiceRangeDrag);
         window.addEventListener('mouseup', endVoiceRangeDrag);
     }
-    const mkRange = (lbl, val, min, max, step, fmt, onChg) => {
+    const mkRange = (lbl, val, min, max, step, fmt, onChg, isLog = false) => {
         const row = document.createElement('div');
         row.className = 'ctrl-voice-row';
         const l = document.createElement('label');
         l.textContent = lbl;
         const inp = document.createElement('input');
         inp.type = 'range';
-        inp.min = String(min);
-        inp.max = String(max);
-        inp.step = String(step);
-        inp.value = String(val);
+        const toVal = isLog
+            ? (t => min * Math.pow(max / min, t))
+            : (t => t);
+        const toSlider = isLog
+            ? (v => Math.log(Math.max(min, Math.min(max, v)) / min) / Math.log(max / min))
+            : (v => v);
+        inp.min = isLog ? '0' : String(min);
+        inp.max = isLog ? '1' : String(max);
+        inp.step = isLog ? '0.001' : String(step);
+        inp.value = String(toSlider(val));
         const span = document.createElement('span');
         span.className = 'ctrl-voice-val';
         span.textContent = fmt(val);
@@ -11547,7 +11553,7 @@ function renderCtrlVoiceTab(container) {
         inp.addEventListener('change', endVoiceRangeDrag);
         inp.addEventListener('blur', endVoiceRangeDrag);
         inp.addEventListener('input', () => {
-            const nv = parseFloat(inp.value);
+            const nv = toVal(parseFloat(inp.value));
             span.textContent = fmt(nv);
             onChg(nv);
         });
@@ -11712,7 +11718,7 @@ function renderCtrlVoiceTab(container) {
     cSel.addEventListener('change', () => { st.filtChar = parseInt(cSel.value, 10) || 0; sendFiltMode(); });
     fRow.append(fLbl, fSel, cSel);
     filtCard.appendChild(fRow);
-    filtCard.appendChild(mkRange('Cutoff', st.cut, 10, 22050, 5, x => `${Math.round(x)}Hz`, x => { st.cut = x; sendV(`k${Math.round(x)}`); }));
+    filtCard.appendChild(mkRange('Cutoff', st.cut, 10, 22050, 5, x => `${Math.round(x)}Hz`, x => { st.cut = x; sendV(`k${Math.round(x)}`); }, true));
     filtCard.appendChild(mkRange('Res (Q)', st.res, 0.1, 20.0, 0.1, x => x.toFixed(1), x => { st.res = x; sendV(`q${x.toFixed(2)}`); }));
     filtCard.appendChild(mkRange('Delay', st.ds, 0, 1, 0.02, x => x.toFixed(2), x => { st.ds = x; sendV(`ds ${x.toFixed(2)}`); }));
     filtCard.appendChild(mkRange('Reverb', st.rsend, 0, 1, 0.02, x => x.toFixed(2), x => { st.rsend = x; sendV(`rsend ${x.toFixed(2)}`); }));
