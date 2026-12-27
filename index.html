@@ -4991,6 +4991,99 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
+/* --- Controls: Voice Inspector & Editor Tab --- */
+.ctrl-voice-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 11px;
+}
+.ctrl-voice-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.ctrl-voice-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+.ctrl-voice-pill {
+    background: var(--editor-btn-bg);
+    color: var(--text-color);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 3px;
+    padding: 2px 5px;
+    font-family: inherit;
+    font-size: 10px;
+    cursor: pointer;
+}
+.ctrl-voice-pill.active {
+    background: var(--accent-color, #38bdf8);
+    color: #0b1120;
+    border-color: var(--accent-color, #38bdf8);
+    font-weight: 700;
+}
+.ctrl-voice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 6px;
+}
+.ctrl-voice-card {
+    background: rgba(128, 128, 128, 0.06);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 5px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.ctrl-voice-card-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+}
+.ctrl-voice-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+.ctrl-voice-row label {
+    font-size: 10px;
+    color: var(--color-dim);
+    min-width: 58px;
+}
+.ctrl-voice-row input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 70px;
+}
+.ctrl-voice-val {
+    font-size: 10px;
+    min-width: 42px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.ctrl-voice-skode {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--input-bg);
+    border: 1px solid var(--editor-btn-border);
+    border-radius: 4px;
+    padding: 4px 7px;
+    font-size: 10px;
+}
+.ctrl-voice-skode code {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* --- Controls: Automation Lanes Tab --- */
 .ctrl-auto-wrap {
     display: flex;
@@ -6033,6 +6126,7 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         <button type="button" class="ctrl-tab-btn" data-ctrl-tab="fx" role="tab" aria-selected="false" title="FX &amp; Delays (Shift+click to combine)">FX</button>
                         <button type="button" class="ctrl-tab-btn" data-ctrl-tab="xy" role="tab" aria-selected="false" title="2D XY Expression Pad (Shift+click to combine)">XY</button>
                         <button type="button" class="ctrl-tab-btn" data-ctrl-tab="auto" role="tab" aria-selected="false" title="Automation Lanes &amp; Curves (Shift+click to combine)">Auto</button>
+                        <button type="button" class="ctrl-tab-btn" data-ctrl-tab="voice" role="tab" aria-selected="false" title="Voice Inspector &amp; Editor (Shift+click to combine)">Voice</button>
                     </div>
                     <div class="slider-rack-actions">
                         <button type="button" id="ctrl-multi-btn" class="editor-btn" title="Multi-pane mode: show multiple control surfaces at once (or Shift+click tabs)">Multi</button>
@@ -6121,6 +6215,16 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                             </div>
                         </div>
                         <div id="ctrl-tab-auto" class="ctrl-body" role="tabpanel"></div>
+                    </div>
+                    <div class="ctrl-pane" data-ctrl-pane="voice">
+                        <div class="ctrl-pane-bar">
+                            <span class="ctrl-pane-bar-title">VOICE INSPECTOR</span>
+                            <div class="ctrl-pane-bar-actions">
+                                <button type="button" class="ctrl-pane-mini-btn ctrl-pane-popout-btn" data-popout-tab="voice" title="Pop Voice Inspector into its own floating window">&#8599;</button>
+                                <button type="button" class="ctrl-pane-mini-btn ctrl-pane-hide-btn" data-hide-tab="voice" title="Hide Voice Inspector pane">&times;</button>
+                            </div>
+                        </div>
+                        <div id="ctrl-tab-voice" class="ctrl-body" role="tabpanel"></div>
                     </div>
                 </div>
             </div>
@@ -7033,6 +7137,7 @@ function handleEngineLogLines(lines) {
             // SKRED_OUT_RESULT: explicit user-requested query/help/print -> straight to REPL
             printToTerminalDirect(text, 'info');
         } else if (cls === 1) {
+            if (typeof handleVoiceStatusLogLine === 'function') handleVoiceStatusLogLine(text);
             // SKRED_OUT_INFO: lifecycle/status -> Log window (and REPL if Echo is enabled)
             const echo = !!logPanelState.echoToRepl;
             recordLogEntry(text, 'info', echo);
@@ -9491,14 +9596,15 @@ const DEFAULT_SLIDER_ITEMS = [
 
 const DEFAULT_PAD_ITEMS = Array.from({ length: 10 }, (_, i) => ({ slot: i, label: '', cmd: '' }));
 
-const CTRL_ALL_TABS = ['sliders', 'pads', 'keys', 'fx', 'xy', 'auto'];
+const CTRL_ALL_TABS = ['sliders', 'pads', 'keys', 'fx', 'xy', 'auto', 'voice'];
 const CTRL_TAB_LABELS = {
     sliders: 'Sliders',
     pads: 'Macro Pads',
     keys: 'Keys',
     fx: 'FX & Delays',
     xy: 'XY Expression Pad',
-    auto: 'Automation Lanes'
+    auto: 'Automation Lanes',
+    voice: 'Voice Inspector'
 };
 
 const CTRL_QUICK_SLIDER_PRESETS = [
@@ -11149,6 +11255,319 @@ function buildAutoCurveSvg(parsed) {
     };
 }
 
+
+const voiceInspectorState = {
+    voice: 0,
+    voices: Array.from({ length: 16 }, () => ({
+        wave: 0, note: 60, amp: -6, pan: 0, pwm: 0.5, loop: 1,
+        filtMode: 0, cut: 8000, res: 0.707, drive: 0,
+        envA: 0.01, envD: 0.2, envS: 0.7, envR: 0.2,
+        czMode: 0, czDist: 0, fmSrc: -1, fmDepth: 0, ringSrc: -1,
+        ds: 0, rsend: 0, csend: 0,
+        grain: 0, gms: 25, gsemi: 0, gt: 1.0, gfz: 0, gjms: 0
+    }))
+};
+
+function getVoiceInsp(v) {
+    return voiceInspectorState.voices[Math.max(0, Math.min(15, v | 0))];
+}
+
+function buildVoiceSkodeLine(v) {
+    const st = getVoiceInsp(v);
+    const parts = [
+        `v${v}`,
+        `w${st.wave}`,
+        `n${Math.round(st.note)}`,
+        `a${Number(st.amp).toFixed(1)}`,
+        `p${Number(st.pan).toFixed(2)}`
+    ];
+    if (st.wave === 1 || st.wave === 11) parts.push(`pw ${Number(st.pwm).toFixed(2)}`);
+    parts.push(`l${st.loop ? 1 : 0}`);
+    const fNames = ['OFF', 'LP', 'HP', 'BP', 'NOTCH'];
+    if (st.filtMode > 0) {
+        parts.push(`filt ${fNames[st.filtMode] || 'LP'} cut ${Math.round(st.cut)} res ${Number(st.res).toFixed(2)}`);
+        if (st.drive > 0) parts.push(`jd ${Number(st.drive).toFixed(2)}`);
+    } else {
+        parts.push('j0');
+    }
+    parts.push(`env AMP ${st.envA} ${st.envD} ${st.envS} ${st.envR}`);
+    if (st.czDist > 0) parts.push(`c${st.czMode} ${Number(st.czDist).toFixed(2)}`);
+    if (st.fmSrc >= 0 && st.fmDepth !== 0) parts.push(`F${st.fmSrc} ${Number(st.fmDepth).toFixed(2)}`);
+    if (st.ringSrc >= 0) parts.push(`R${st.ringSrc}`);
+    if (st.ds > 0) parts.push(`ds ${Number(st.ds).toFixed(2)}`);
+    if (st.rsend > 0) parts.push(`rsend ${Number(st.rsend).toFixed(2)}`);
+    if (st.csend > 0) parts.push(`csend ${Number(st.csend).toFixed(2)}`);
+    if (st.grain) {
+        parts.push(`grain 1 gms ${Math.round(st.gms)} gsemi ${Number(st.gsemi).toFixed(1)} gt ${st.gfz ? 0 : Number(st.gt).toFixed(2)} gjms ${Math.round(st.gjms)}`);
+    }
+    return parts.join(' ');
+}
+
+function handleVoiceStatusLogLine(line) {
+    const m = String(line || '').trim().match(/^v(\d+)\s+(.+)$/);
+    if (!m) return;
+    const v = parseInt(m[1], 10);
+    if (isNaN(v) || v < 0 || v > 15) return;
+    const st = getVoiceInsp(v);
+    const toks = m[2].trim().split(/\s+/);
+    for (let i = 0; i < toks.length; i++) {
+        const t = toks[i];
+        if (/^w(\d+)$/.test(t)) st.wave = parseInt(t.slice(1), 10);
+        else if (/^n(-?\d+(?:\.\d+)?)$/.test(t)) st.note = parseFloat(t.slice(1));
+        else if (/^a(-?\d+(?:\.\d+)?)$/.test(t)) st.amp = parseFloat(t.slice(1));
+        else if (/^p(-?\d+(?:\.\d+)?)$/.test(t)) st.pan = parseFloat(t.slice(1));
+        else if (/^pw(-?\d+(?:\.\d+)?)$/.test(t)) st.pwm = parseFloat(t.slice(2));
+        else if (/^B([01])$/.test(t)) st.loop = parseInt(t.slice(1), 10);
+        else if (/^k(\d+(?:\.\d+)?)$/.test(t)) st.cut = parseFloat(t.slice(1));
+        else if (/^q(\d+(?:\.\d+)?)$/.test(t)) st.res = parseFloat(t.slice(1));
+        else if (/^jd(\d+(?:\.\d+)?)$/.test(t)) st.drive = parseFloat(t.slice(2));
+        else if (/^ds(\d+(?:\.\d+)?)$/.test(t)) st.ds = parseFloat(t.slice(2));
+        else if (/^rsend(\d+(?:\.\d+)?)$/.test(t)) st.rsend = parseFloat(t.slice(5));
+        else if (/^csend(\d+(?:\.\d+)?)$/.test(t)) st.csend = parseFloat(t.slice(5));
+        else if (/^j(\d+)$/.test(t)) {
+            const fm = parseInt(t.slice(1), 10);
+            const next = toks[i + 1];
+            if (next === '0' || next === '1') {
+                st.filtMode = next === '1' ? Math.max(1, fm) : 0;
+                i++;
+            } else {
+                st.filtMode = fm;
+            }
+        } else if (t === 'env' && toks[i + 1]) {
+            const ep = toks[++i].split(',').map(Number);
+            if (ep[0] === 0 && ep.length >= 5) {
+                st.envA = ep[1]; st.envD = ep[2]; st.envS = ep[3]; st.envR = ep[4];
+            }
+        } else if (t === 'grain' && toks[i + 1] !== undefined) {
+            st.grain = parseInt(toks[++i], 10) ? 1 : 0;
+        } else if (t === 'gms' && toks[i + 1] !== undefined) {
+            st.gms = parseFloat(toks[++i]);
+        } else if (t === 'gp' && toks[i + 1] !== undefined) {
+            const gp = parseFloat(toks[++i]);
+            if (gp > 0) st.gsemi = Math.round(12 * Math.log2(gp) * 10) / 10;
+        } else if (t === 'gt' && toks[i + 1] !== undefined) {
+            st.gt = parseFloat(toks[++i]);
+            st.gfz = Math.abs(st.gt) < 1e-4 ? 1 : 0;
+        } else if (t === 'gjms' && toks[i + 1] !== undefined) {
+            st.gjms = parseFloat(toks[++i]);
+        }
+    }
+    if (v === voiceInspectorState.voice && isCtrlTabActiveAnywhere('voice')) {
+        const el = document.getElementById('ctrl-tab-voice');
+        if (el) renderCtrlVoiceTab(el);
+    }
+}
+
+function renderCtrlVoiceTab(container) {
+    if (!container) return;
+    const v = voiceInspectorState.voice;
+    const st = getVoiceInsp(v);
+    const catalog = (typeof getWaveCatalog === 'function') ? getWaveCatalog() : [];
+    const sendV = (cmd) => {
+        if (typeof sendSkredCommand === 'function') sendSkredCommand(`v${v} ${cmd}`);
+        const codeEl = container.querySelector('.ctrl-voice-skode code');
+        if (codeEl) codeEl.textContent = buildVoiceSkodeLine(v);
+    };
+    const mkRange = (lbl, val, min, max, step, fmt, onChg) => {
+        const row = document.createElement('div');
+        row.className = 'ctrl-voice-row';
+        const l = document.createElement('label');
+        l.textContent = lbl;
+        const inp = document.createElement('input');
+        inp.type = 'range';
+        inp.min = String(min);
+        inp.max = String(max);
+        inp.step = String(step);
+        inp.value = String(val);
+        const span = document.createElement('span');
+        span.className = 'ctrl-voice-val';
+        span.textContent = fmt(val);
+        inp.addEventListener('input', () => {
+            const nv = parseFloat(inp.value);
+            span.textContent = fmt(nv);
+            onChg(nv);
+        });
+        row.append(l, inp, span);
+        return row;
+    };
+
+    container.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'ctrl-voice-wrap';
+
+    const top = document.createElement('div');
+    top.className = 'ctrl-voice-top';
+    const pills = document.createElement('div');
+    pills.className = 'ctrl-voice-pills';
+    for (let i = 0; i < 16; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ctrl-voice-pill' + (i === v ? ' active' : '');
+        b.textContent = `v${i}`;
+        b.addEventListener('click', () => {
+            voiceInspectorState.voice = i;
+            if (typeof sendSkredCommand === 'function') sendSkredCommand(`v${i} ?`);
+            renderCtrlVoiceTab(container);
+        });
+        pills.appendChild(b);
+    }
+    const mkAct = (txt, title, fn) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'editor-btn';
+        b.textContent = txt;
+        b.title = title;
+        b.addEventListener('click', fn);
+        return b;
+    };
+    top.append(
+        pills,
+        mkAct('Trig', `Trigger v${v} (v${v} on)`, () => sendV('on')),
+        mkAct('Off', `Gate off v${v} (v${v} off)`, () => sendV('off')),
+        mkAct('Sync', `Query live engine state (v${v} ?)`, () => {
+            if (typeof sendSkredCommand === 'function') sendSkredCommand(`v${v} ?`);
+        }),
+        mkAct('Reset', `Reset v${v} (reset ${v})`, () => {
+            if (typeof sendSkredCommand === 'function') sendSkredCommand(`reset ${v}`);
+            voiceInspectorState.voices[v] = {
+                wave: 0, note: 60, amp: -6, pan: 0, pwm: 0.5, loop: 1,
+                filtMode: 0, cut: 8000, res: 0.707, drive: 0,
+                envA: 0.01, envD: 0.2, envS: 0.7, envR: 0.2,
+                czMode: 0, czDist: 0, fmSrc: -1, fmDepth: 0, ringSrc: -1,
+                ds: 0, rsend: 0, csend: 0,
+                grain: 0, gms: 25, gsemi: 0, gt: 1.0, gfz: 0, gjms: 0
+            };
+            renderCtrlVoiceTab(container);
+        })
+    );
+    wrap.appendChild(top);
+
+    const grid = document.createElement('div');
+    grid.className = 'ctrl-voice-grid';
+
+    // 1. Oscillator & Pitch
+    const oscCard = document.createElement('div');
+    oscCard.className = 'ctrl-voice-card';
+    oscCard.innerHTML = '<div class="ctrl-voice-card-title">Oscillator &amp; Pitch</div>';
+    const waveRow = document.createElement('div');
+    waveRow.className = 'ctrl-voice-row';
+    const waveLbl = document.createElement('label');
+    waveLbl.textContent = 'Wave';
+    const waveSel = document.createElement('select');
+    waveSel.className = 'ctrl-auto-select';
+    waveSel.style.flex = '1 1 auto';
+    const seenIds = new Set();
+    catalog.forEach(w => {
+        if (seenIds.has(w.id)) return;
+        seenIds.add(w.id);
+        const opt = document.createElement('option');
+        opt.value = String(w.id);
+        opt.textContent = `w${w.id} ${w.name}`;
+        waveSel.appendChild(opt);
+    });
+    if (!seenIds.has(st.wave)) {
+        const opt = document.createElement('option');
+        opt.value = String(st.wave);
+        opt.textContent = `w${st.wave}`;
+        waveSel.appendChild(opt);
+    }
+    waveSel.value = String(st.wave);
+    waveSel.addEventListener('change', () => {
+        st.wave = parseInt(waveSel.value, 10) || 0;
+        sendV(`w${st.wave}`);
+    });
+    waveRow.append(waveLbl, waveSel);
+    oscCard.appendChild(waveRow);
+    oscCard.appendChild(mkRange('Note', st.note, 12, 108, 1, x => `n${Math.round(x)}`, x => { st.note = x; sendV(`n${Math.round(x)}`); }));
+    oscCard.appendChild(mkRange('Amp dB', st.amp, -48, 6, 0.5, x => `${x.toFixed(1)}`, x => { st.amp = x; sendV(`a${x.toFixed(1)}`); }));
+    oscCard.appendChild(mkRange('Pan', st.pan, -1, 1, 0.02, x => x.toFixed(2), x => { st.pan = x; sendV(`p${x.toFixed(2)}`); }));
+    oscCard.appendChild(mkRange('PWM', st.pwm, 0.05, 0.95, 0.01, x => x.toFixed(2), x => { st.pwm = x; sendV(`pw ${x.toFixed(2)}`); }));
+    grid.appendChild(oscCard);
+
+    // 2. Filter & Sends
+    const filtCard = document.createElement('div');
+    filtCard.className = 'ctrl-voice-card';
+    filtCard.innerHTML = '<div class="ctrl-voice-card-title">Filter &amp; Sends</div>';
+    const fRow = document.createElement('div');
+    fRow.className = 'ctrl-voice-row';
+    const fLbl = document.createElement('label');
+    fLbl.textContent = 'Filter';
+    const fSel = document.createElement('select');
+    fSel.className = 'ctrl-auto-select';
+    [['0', 'Off'], ['1', 'LP'], ['2', 'HP'], ['3', 'BP'], ['4', 'Notch']].forEach(([val, txt]) => {
+        const o = document.createElement('option'); o.value = val; o.textContent = txt; fSel.appendChild(o);
+    });
+    fSel.value = String(st.filtMode);
+    fSel.addEventListener('change', () => {
+        st.filtMode = parseInt(fSel.value, 10) || 0;
+        const names = ['OFF', 'LP', 'HP', 'BP', 'NOTCH'];
+        sendV(st.filtMode === 0 ? 'j0' : `filt ${names[st.filtMode]} cut ${Math.round(st.cut)} res ${st.res.toFixed(2)}`);
+    });
+    fRow.append(fLbl, fSel);
+    filtCard.appendChild(fRow);
+    filtCard.appendChild(mkRange('Cutoff', st.cut, 40, 14000, 10, x => `${Math.round(x)}Hz`, x => { st.cut = x; sendV(`k${Math.round(x)}`); }));
+    filtCard.appendChild(mkRange('Res (Q)', st.res, 0.5, 10, 0.1, x => x.toFixed(1), x => { st.res = x; sendV(`q${x.toFixed(2)}`); }));
+    filtCard.appendChild(mkRange('Delay', st.ds, 0, 1, 0.02, x => x.toFixed(2), x => { st.ds = x; sendV(`ds ${x.toFixed(2)}`); }));
+    filtCard.appendChild(mkRange('Reverb', st.rsend, 0, 1, 0.02, x => x.toFixed(2), x => { st.rsend = x; sendV(`rsend ${x.toFixed(2)}`); }));
+    grid.appendChild(filtCard);
+
+    // 3. Amp Envelope
+    const envCard = document.createElement('div');
+    envCard.className = 'ctrl-voice-card';
+    envCard.innerHTML = '<div class="ctrl-voice-card-title">Amp Envelope (ADSR)</div>';
+    const sendEnv = () => sendV(`env AMP ${st.envA.toFixed(3)} ${st.envD.toFixed(3)} ${st.envS.toFixed(2)} ${st.envR.toFixed(3)}`);
+    envCard.appendChild(mkRange('Attack', st.envA, 0.001, 2, 0.005, x => `${x.toFixed(2)}s`, x => { st.envA = x; sendEnv(); }));
+    envCard.appendChild(mkRange('Decay', st.envD, 0.005, 3, 0.01, x => `${x.toFixed(2)}s`, x => { st.envD = x; sendEnv(); }));
+    envCard.appendChild(mkRange('Sustain', st.envS, 0, 1, 0.02, x => x.toFixed(2), x => { st.envS = x; sendEnv(); }));
+    envCard.appendChild(mkRange('Release', st.envR, 0.005, 4, 0.01, x => `${x.toFixed(2)}s`, x => { st.envR = x; sendEnv(); }));
+    grid.appendChild(envCard);
+
+    // 4. Granular / Eltro
+    const grCard = document.createElement('div');
+    grCard.className = 'ctrl-voice-card';
+    grCard.innerHTML = '<div class="ctrl-voice-card-title">Granular / Eltro</div>';
+    const gRow = document.createElement('div');
+    gRow.className = 'ctrl-voice-row';
+    const gBtn = mkAct(st.grain ? 'Grain: ON' : 'Grain: OFF', 'Toggle grain 1/0', () => {
+        st.grain = st.grain ? 0 : 1;
+        sendV(`grain ${st.grain}`);
+        renderCtrlVoiceTab(container);
+    });
+    if (st.grain) gBtn.classList.add('active');
+    const fzBtn = mkAct(st.gfz ? 'Freeze: ON' : 'Freeze: OFF', 'Toggle grain/freeze 1/0', () => {
+        st.gfz = st.gfz ? 0 : 1;
+        sendV(`grain/freeze ${st.gfz}`);
+        renderCtrlVoiceTab(container);
+    });
+    if (st.gfz) fzBtn.classList.add('active');
+    gRow.append(gBtn, fzBtn);
+    grCard.appendChild(gRow);
+    grCard.appendChild(mkRange('Size ms', st.gms, 5, 250, 1, x => `${Math.round(x)}ms`, x => { st.gms = x; sendV(`grain/size ${Math.round(x)}`); }));
+    grCard.appendChild(mkRange('Semi', st.gsemi, -24, 24, 0.5, x => `${x > 0 ? "+" : ""}${x.toFixed(1)}`, x => { st.gsemi = x; sendV(`grain/semi ${x.toFixed(1)}`); }));
+    grCard.appendChild(mkRange('Tempo', st.gt, -2, 2, 0.05, x => `${x.toFixed(2)}x`, x => { st.gt = x; st.gfz = 0; sendV(`grain/tempo ${x.toFixed(2)}`); }));
+    grCard.appendChild(mkRange('Jitter', st.gjms, 0, 150, 1, x => `${Math.round(x)}ms`, x => { st.gjms = x; sendV(`grain/jitter ${Math.round(x)}`); }));
+    grid.appendChild(grCard);
+
+    wrap.appendChild(grid);
+
+    const skBar = document.createElement('div');
+    skBar.className = 'ctrl-voice-skode';
+    const code = document.createElement('code');
+    code.textContent = buildVoiceSkodeLine(v);
+    const cpBtn = mkAct('Copy', 'Copy Skode line for this voice', () => {
+        const txt = buildVoiceSkodeLine(v);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).catch(() => {});
+        }
+        cpBtn.textContent = 'Copied';
+        setTimeout(() => { cpBtn.textContent = 'Copy'; }, 1000);
+    });
+    skBar.append(code, cpBtn);
+    wrap.appendChild(skBar);
+
+    container.appendChild(wrap);
+}
+
 function renderCtrlAutoTab(autoEl) {
     if (!autoEl) return;
     autoEl.innerHTML = '';
@@ -11550,6 +11969,10 @@ function renderCtrlPanel() {
     const autoEl = document.getElementById('ctrl-tab-auto');
     if (autoEl && isCtrlTabActiveAnywhere('auto')) {
         renderCtrlAutoTab(autoEl);
+    }
+    const voiceEl = document.getElementById('ctrl-tab-voice');
+    if (voiceEl && isCtrlTabActiveAnywhere('voice')) {
+        renderCtrlVoiceTab(voiceEl);
     }
 
     // Render Sliders tab
