@@ -11387,7 +11387,7 @@ function handleVoiceStatusLogLine(line) {
         else if (/^pw(-?\d+(?:\.\d+)?)$/.test(t)) st.pwm = parseFloat(t.slice(2));
         else if (/^B([01])$/.test(t)) st.loop = parseInt(t.slice(1), 10);
         else if (/^m([01])$/.test(t)) st.muted = parseInt(t.slice(1), 10);
-        else if (/^L(\d+)$/.test(t)) st.links.push(`trig→v${t.slice(1)}`);
+        else if (/^L(-?\d+(?:\.\d+)?)$/.test(t)) st.links.push(`Lag: ${t.slice(1)}s`);
         else if (/^F(\d+),/.test(t)) st.links.push(`FM←v${t.match(/^F(\d+)/)[1]}`);
         else if (/^A(\d+),/.test(t)) st.links.push(`AM←v${t.match(/^A(\d+)/)[1]}`);
         else if (/^C(\d+),/.test(t)) st.links.push(`CZ←v${t.match(/^C(\d+)/)[1]}`);
