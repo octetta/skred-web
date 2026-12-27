@@ -18121,6 +18121,7 @@ function renderSceneChainRibbon() {
     }
 
     // Update active/past/queued classes
+    let activeChainNode = null;
     strip.querySelectorAll('.seq-chain-node').forEach(el => {
         const idx = Number(el.dataset.chainIdx);
         const sid = Number(el.dataset.sceneId);
@@ -18130,11 +18131,22 @@ function renderSceneChainRibbon() {
         el.classList.toggle('is-active', isAct);
         el.classList.toggle('is-past', isPast);
         el.classList.toggle('is-queued', isQueued);
+        if (isAct) activeChainNode = el;
         const fill = el.querySelector('.seq-chain-fill');
         if (fill && !isAct) {
             fill.style.width = isPast ? '100%' : '0%';
         }
     });
+    if (activeChainNode && activeScId >= 0) {
+        if (strip.dataset.lastScrolledScId !== String(activeScId)) {
+            strip.dataset.lastScrolledScId = String(activeScId);
+            if (strip.offsetParent !== null) {
+                activeChainNode.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+            }
+        }
+    } else {
+        delete strip.dataset.lastScrolledScId;
+    }
 
     if (summaryEl) {
         summaryEl.textContent = `${nodes.length} scenes \u00B7 ${fmtBars(totalSongBars)} bars`;
@@ -18253,6 +18265,10 @@ function updateSeqPositionUi(pulseStep) {
             if (nodeEl) {
                 const nf = nodeEl.querySelector('.seq-chain-fill');
                 if (nf) nf.style.width = `${pct.toFixed(1)}%`;
+                if ((anyRunning || anyPaused) && strip.dataset.lastScrolledScId !== String(clk.scId) && strip.offsetParent !== null) {
+                    strip.dataset.lastScrolledScId = String(clk.scId);
+                    nodeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+                }
             }
         }
         const summaryEl = document.getElementById('seq-chain-summary');
@@ -18568,7 +18584,7 @@ function renderSeqPanel() {
                 ? (nextSc >= 0 ? ` \u2014 chain: after ${loops} loop${loops === 1 ? '' : 's'} \u2192 Sc ${nextSc}` : ` \u2014 chain: stop after ${loops} loop${loops === 1 ? '' : 's'}`)
                 : '';
             updatePadButton(btn, {
-                idText: `Sc ${id}`,
+                idText: String(id),
                 labelText: label,
                 metaText,
                 hasContent,
@@ -18704,7 +18720,7 @@ function renderSeqPanel() {
                 ? `${pat.activeSteps}/${pat.steps} active steps`
                 : `${pat.steps} steps`;
             updatePadButton(btn, {
-                idText: `y${id}`,
+                idText: String(id),
                 labelText: label,
                 metaText: meta.text,
                 hasContent: meta.hasContent,
