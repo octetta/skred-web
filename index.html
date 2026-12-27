@@ -682,6 +682,12 @@ body {
     flex-direction: column;
 }
 
+.ctrl-popout-body > #seq-scenes-section,
+.ctrl-popout-body > #seq-patterns-section {
+    display: block !important;
+    padding: 8px 10px;
+}
+
 .ctrl-popout-win[data-popout-pane="keys"] {
     width: 560px;
     min-height: 170px;
@@ -6428,14 +6434,20 @@ Type <span class="system">'help'</span> (or <span class="system">'help 0'</span>
                         </div>
                         <div class="seq-section-label">
                             <span>Scenes (click = cue &middot; Shift = now)</span>
-                            <button type="button" id="seq-new-scene-btn" class="editor-btn" title="Create or edit a scene">+ Scene</button>
+                            <div class="scope-actions">
+                                <button type="button" id="seq-new-scene-btn" class="editor-btn" title="Create or edit a scene">+ Scene</button>
+                                <button type="button" id="seq-popout-scenes-btn" class="ctrl-pane-mini-btn" title="Pop Scenes into its own floating window">&#8599;</button>
+                            </div>
                         </div>
                         <div id="seq-scenes-grid" class="seq-grid"></div>
                     </div>
                     <div id="seq-patterns-section">
                         <div class="seq-section-label">
                             <span>Patterns (click to toggle &middot; Edit for steps)</span>
-                            <button type="button" id="seq-new-pattern-btn" class="editor-btn" title="Create a new 16-step pattern and open Step Editor">+ Pattern</button>
+                            <div class="scope-actions">
+                                <button type="button" id="seq-new-pattern-btn" class="editor-btn" title="Create a new 16-step pattern and open Step Editor">+ Pattern</button>
+                                <button type="button" id="seq-popout-patterns-btn" class="ctrl-pane-mini-btn" title="Pop Patterns into its own floating window">&#8599;</button>
+                            </div>
                         </div>
                         <div id="seq-patterns-grid" class="seq-grid"></div>
                     </div>
@@ -12164,6 +12176,115 @@ function dockAllCtrlPopouts() {
     }
 }
 
+const seqPoppedSections = new Map();
+
+function popoutSeqSection(which) {
+    if (which !== 'scenes' && which !== 'patterns') return;
+    if (seqPoppedSections.has(which)) {
+        const existing = seqPoppedSections.get(which);
+        if (typeof bringPanelToFront === 'function') bringPanelToFront(existing);
+        return;
+    }
+    const secEl = document.getElementById(which === 'scenes' ? 'seq-scenes-section' : 'seq-patterns-section');
+    if (!secEl) return;
+
+    const win = document.createElement('div');
+    win.className = 'ctrl-popout-win';
+    win.id = `seq-popout-${which}`;
+    win.dataset.popoutSeq = which;
+    const offset = seqPoppedSections.size * 28;
+    win.style.left = Math.min(window.innerWidth - 380, 96 + offset) + 'px';
+    win.style.top = Math.min(window.innerHeight - 280, 96 + offset) + 'px';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'ctrl-popout-hdr';
+    const title = document.createElement('span');
+    title.textContent = which === 'scenes' ? 'SCENES & SONG CHAIN' : 'PATTERNS';
+    const acts = document.createElement('div');
+    acts.className = 'scope-actions';
+    const dockBtn = document.createElement('button');
+    dockBtn.type = 'button';
+    dockBtn.className = 'editor-btn';
+    dockBtn.textContent = 'Dock';
+    dockBtn.title = `Dock ${which} back into Scenes & Patterns`;
+    dockBtn.addEventListener('click', (e) => { e.stopPropagation(); dockSeqSection(which); });
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'editor-btn';
+    closeBtn.innerHTML = '&times;';
+    closeBtn.title = `Close & dock ${which}`;
+    closeBtn.addEventListener('click', (e) => { e.stopPropagation(); dockSeqSection(which); });
+    acts.appendChild(dockBtn);
+    acts.appendChild(closeBtn);
+    hdr.appendChild(title);
+    hdr.appendChild(acts);
+
+    const slot = document.createElement('div');
+    slot.className = 'ctrl-popout-body';
+    slot.appendChild(secEl);
+    win.appendChild(hdr);
+    win.appendChild(slot);
+    document.body.appendChild(win);
+
+    const popBtn = document.getElementById(which === 'scenes' ? 'seq-popout-scenes-btn' : 'seq-popout-patterns-btn');
+    if (popBtn) popBtn.style.display = 'none';
+
+    let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+    hdr.addEventListener('pointerdown', (e) => {
+        if (e.target && e.target.closest('button')) return;
+        const r = win.getBoundingClientRect();
+        dragging = true; sx = e.clientX; sy = e.clientY; sl = r.left; st = r.top;
+        win.style.left = sl + 'px'; win.style.top = st + 'px'; win.style.right = 'auto';
+        hdr.setPointerCapture(e.pointerId);
+    });
+    hdr.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        win.style.left = Math.min(Math.max(0, window.innerWidth - win.offsetWidth), Math.max(0, sl + e.clientX - sx)) + 'px';
+        win.style.top = Math.min(Math.max(0, window.innerHeight - win.offsetHeight), Math.max(0, st + e.clientY - sy)) + 'px';
+    });
+    const end = (e) => { if (!dragging) return; dragging = false; try { hdr.releasePointerCapture(e.pointerId); } catch (_) {} };
+    hdr.addEventListener('pointerup', end);
+    hdr.addEventListener('pointercancel', end);
+
+    seqPoppedSections.set(which, win);
+    if (typeof bringPanelToFront === 'function') bringPanelToFront(win);
+}
+
+function dockSeqSection(which) {
+    const win = seqPoppedSections.get(which);
+    if (!win) return;
+    const secEl = document.getElementById(which === 'scenes' ? 'seq-scenes-section' : 'seq-patterns-section');
+    const seqBody = document.querySelector('#seq-panel .seq-body');
+    if (secEl && seqBody) {
+        if (which === 'scenes') {
+            const patSec = document.getElementById('seq-patterns-section');
+            if (patSec && patSec.parentNode === seqBody) seqBody.insertBefore(secEl, patSec);
+            else seqBody.appendChild(secEl);
+        } else {
+            seqBody.appendChild(secEl);
+        }
+    }
+    const popBtn = document.getElementById(which === 'scenes' ? 'seq-popout-scenes-btn' : 'seq-popout-patterns-btn');
+    if (popBtn) popBtn.style.display = '';
+    win.remove();
+    seqPoppedSections.delete(which);
+}
+
+function dockAllSeqPopouts() {
+    for (const which of Array.from(seqPoppedSections.keys())) {
+        dockSeqSection(which);
+    }
+}
+
+document.getElementById('seq-popout-scenes-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    popoutSeqSection('scenes');
+});
+document.getElementById('seq-popout-patterns-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    popoutSeqSection('patterns');
+});
+
 function isCtrlTabActiveAnywhere(tabName) {
     return ctrlState.visibleTabs.includes(tabName) || ctrlState.poppedTabs.has(tabName);
 }
@@ -13196,6 +13317,7 @@ if (sliderDockBtn) sliderDockBtn.addEventListener('click', (e) => {
                 el.style.zIndex = '';
             }
             if (typeof dockAllCtrlPopouts === 'function') dockAllCtrlPopouts();
+            if (typeof dockAllSeqPopouts === 'function') dockAllSeqPopouts();
             if (edPane) edPane.style.zIndex = '';
             syncWorkspaceDockClasses();
             const mm = document.getElementById('more-menu');
@@ -13782,13 +13904,24 @@ function collectSkredWebUiState() {
             voice: voiceInspectorState.voice,
             envTarget: voiceInspectorState.envTarget,
             lfoTarget: voiceInspectorState.lfoTarget
-        } : null
+        } : null,
+        seqPopped: (typeof seqPoppedSections !== 'undefined' && seqPoppedSections instanceof Map)
+            ? Array.from(seqPoppedSections.entries()).map(([which, win]) => ({
+                which,
+                left: win.style.left || '',
+                top: win.style.top || '',
+                width: win.style.width || '',
+                height: win.style.height || '',
+                zIndex: win.style.zIndex || ''
+            }))
+            : []
     };
 }
 
 function applySkredWebUiState(ui) {
     if (!ui || typeof ui !== 'object') return;
     if (typeof dockAllCtrlPopouts === 'function') dockAllCtrlPopouts();
+    if (typeof dockAllSeqPopouts === 'function') dockAllSeqPopouts();
 
     const replPane = document.getElementById('repl-pane');
     const replFloatBtn = document.getElementById('repl-float-btn');
@@ -13863,6 +13996,19 @@ function applySkredWebUiState(ui) {
                     if (p.height) win.style.height = p.height;
                     if (p.zIndex) win.style.zIndex = p.zIndex;
                 }
+            }
+        }
+    }
+    if (Array.isArray(ui.seqPopped) && typeof popoutSeqSection === 'function') {
+        for (const sp of ui.seqPopped) {
+            popoutSeqSection(sp.which);
+            const win = seqPoppedSections.get(sp.which);
+            if (win) {
+                if (sp.left) win.style.left = sp.left;
+                if (sp.top) win.style.top = sp.top;
+                if (sp.width) win.style.width = sp.width;
+                if (sp.height) win.style.height = sp.height;
+                if (sp.zIndex) win.style.zIndex = sp.zIndex;
             }
         }
     }
