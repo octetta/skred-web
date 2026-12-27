@@ -11309,21 +11309,30 @@ const voiceInspectorState = {
             { active: false, a: 0.01, d: 0.2, s: 0.5, r: 0.2, depth: 1200 },
             { active: false, a: 0.01, d: 0.1, s: 0.0, r: 0.1, depth: 12 },
             { active: false, a: 0.01, d: 0.2, s: 0.5, r: 0.2, depth: 0.5 },
-            { active: false, a: 0.01, d: 0.2, s: 0.5, r: 0.2, depth: 0.2 }
+            { active: false, a: 0.01, d: 0.2, s: 0.5, r: 0.2, depth: 0.2 },
+            { active: false, a: 0.01, d: 0.2, s: 0.5, r: 0.2, depth: 0 },
+            { active: false, a: 0.01, d: 0.2, s: 0.5, r: 0.2, depth: 0 },
+            { active: false, a: 0.01, d: 0.2, s: 0.5, r: 0.2, depth: 0 },
+            { active: false, a: 0.01, d: 0.2, s: 0.5, r: 0.2, depth: 0 }
         ],
         lfos: [
             { active: false, shape: 0, rate: 2.0, depth: 0 },
             { active: false, shape: 0, rate: 1.0, depth: 0 },
             { active: false, shape: 0, rate: 5.0, depth: 0 },
             { active: false, shape: 0, rate: 1.5, depth: 0 },
-            { active: false, shape: 0, rate: 1.5, depth: 0 }
+            { active: false, shape: 0, rate: 1.5, depth: 0 },
+            { active: false, shape: 0, rate: 0.5, depth: 0 },
+            { active: false, shape: 0, rate: 1.0, depth: 0 },
+            { active: false, shape: 0, rate: 1.0, depth: 0 },
+            { active: false, shape: 0, rate: 1.0, depth: 0 }
         ],
-        ds: 0, rsend: 0, csend: 0,
+        autoLanes: [],
+        ds: 0, rsend: 0, csend: 0, nm: 0,
         grain: 0, gms: 25, gsemi: 0, gt: 1.0, gfz: 0, gjms: 0
     }))
 };
 
-const VOICE_ENV_NAMES = ['AMP', 'FILT', 'FREQ', 'CZ', 'PWM'];
+const VOICE_ENV_NAMES = ['AMP', 'FILT', 'FREQ', 'CZ', 'PWM', 'PAN', 'RES', 'NOISE', 'DELAY'];
 const VOICE_LFO_SHAPES = ['SIN', 'SQR', 'SAW', 'SAW_UP', 'TRI'];
 
 function getVoiceInsp(v) {
@@ -11375,6 +11384,7 @@ function handleVoiceStatusLogLine(line) {
     st.filtMode = 0;
     st.filtChar = 0;
     st.links = [];
+    st.autoLanes = [];
     st.envs.forEach(e => { e.active = false; });
     st.lfos.forEach(l => { l.active = false; });
     const toks = m[2].trim().split(/\s+/);
@@ -11398,6 +11408,8 @@ function handleVoiceStatusLogLine(line) {
         else if (/^ds(\d+(?:\.\d+)?)$/.test(t)) st.ds = parseFloat(t.slice(2));
         else if (/^rsend(\d+(?:\.\d+)?)$/.test(t)) st.rsend = parseFloat(t.slice(5));
         else if (/^csend(\d+(?:\.\d+)?)$/.test(t)) st.csend = parseFloat(t.slice(5));
+        else if (/^nm(\d+(?:\.\d+)?)$/.test(t)) st.nm = parseFloat(t.slice(2));
+        else if (/^aa(\d+),(\d+)$/.test(t)) { const am = t.match(/^aa(\d+),(\d+)$/); st.autoLanes.push({ lane: parseInt(am[1], 10), defId: parseInt(am[2], 10) }); }
         else if (/^kd$/ === t && toks[i + 1] !== undefined) st.envs[1].depth = parseFloat(toks[++i]);
         else if (/^pd$/ === t && toks[i + 1] !== undefined) st.envs[2].depth = parseFloat(toks[++i]);
         else if (/^cd$/ === t && toks[i + 1] !== undefined) st.envs[3].depth = parseFloat(toks[++i]);
@@ -11412,13 +11424,13 @@ function handleVoiceStatusLogLine(line) {
             }
         } else if (t === 'env' && toks[i + 1]) {
             const ep = toks[++i].split(',').map(Number);
-            if (ep.length >= 5 && ep[0] >= 0 && ep[0] < 5) {
+            if (ep.length >= 5 && ep[0] >= 0 && ep[0] < 9) {
                 st.envs[ep[0]].active = true;
                 st.envs[ep[0]].a = ep[1]; st.envs[ep[0]].d = ep[2]; st.envs[ep[0]].s = ep[3]; st.envs[ep[0]].r = ep[4];
             }
         } else if (t === 'lfo' && toks[i + 1]) {
             const lp = toks[++i].split(',').map(Number);
-            if (lp.length >= 3 && lp[0] >= 0 && lp[0] < 5) {
+            if (lp.length >= 3 && lp[0] >= 0 && lp[0] < 9) {
                 st.lfos[lp[0]].active = true;
                 st.lfos[lp[0]].rate = lp[1];
                 st.lfos[lp[0]].depth = lp[2];
@@ -11555,6 +11567,23 @@ function renderCtrlVoiceTab(container) {
     lBadge.className = 'ctrl-voice-badge' + (st.links.length ? ' is-linked' : '');
     lBadge.textContent = st.links.length ? `Links: ${st.links.join(', ')}` : 'Links: none';
     badges.append(mBadge, lBadge);
+    if (st.autoLanes && st.autoLanes.length) {
+        const aBadge = document.createElement('button');
+        aBadge.type = 'button';
+        aBadge.className = 'ctrl-voice-badge is-linked';
+        aBadge.style.cursor = 'pointer';
+        aBadge.title = 'Open Automation Lanes tab for this voice';
+        aBadge.textContent = `Auto: ${st.autoLanes.map(a => `L${a.lane}#${a.defId}`).join(', ')} →`;
+        aBadge.addEventListener('click', () => {
+            if (typeof ctrlAutoState !== 'undefined') {
+                ctrlAutoState.voice = v;
+                ctrlAutoState.lane = st.autoLanes[0].lane;
+            }
+            const autoBtn = document.querySelector('.ctrl-tab-btn[data-ctrl-tab="auto"]');
+            if (autoBtn) autoBtn.click();
+        });
+        badges.appendChild(aBadge);
+    }
     wrap.appendChild(badges);
 
     const grid = document.createElement('div');
@@ -11635,7 +11664,11 @@ function renderCtrlVoiceTab(container) {
         if (tIdx === 1) return `Base Cutoff: ${Math.round(st.cut)} Hz (${['Off','LP','HP','BP','Notch','Allpass','LP+BP'][st.filtMode] || 'LP'})`;
         if (tIdx === 2) return `Base Note: n${Math.round(st.note)}`;
         if (tIdx === 3) return `CZ Mode ${st.czMode || 0}, Dist ${(st.czDist || 0).toFixed(2)}`;
-        return `Base PWM: ${st.pwm.toFixed(2)}`;
+        if (tIdx === 4) return `Base PWM: ${st.pwm.toFixed(2)}`;
+        if (tIdx === 5) return `Base Pan: ${st.pan.toFixed(2)}`;
+        if (tIdx === 6) return `Base Res: ${st.res.toFixed(1)}`;
+        if (tIdx === 7) return `Base Noise: ${(st.nm || 0).toFixed(2)}`;
+        return `Base Delay: ${st.ds.toFixed(2)}`;
     };
     const mkTargetPills = (activeArr, curIdx, onPick, onOff) => {
         const row = document.createElement('div');
@@ -11672,7 +11705,7 @@ function renderCtrlVoiceTab(container) {
     envCard.appendChild(mkRange('Decay', ev.d, 0.005, 3, 0.01, x => `${x.toFixed(2)}s`, x => { ev.d = x; sendEnv(); }));
     envCard.appendChild(mkRange('Sustain', ev.s, 0, 1, 0.02, x => x.toFixed(2), x => { ev.s = x; sendEnv(); }));
     envCard.appendChild(mkRange('Release', ev.r, 0.005, 4, 0.01, x => `${x.toFixed(2)}s`, x => { ev.r = x; sendEnv(); }));
-    if (et > 0) {
+    if (et >= 1 && et <= 4) {
         const dCmds = ['', 'kd', 'pd', 'cd', 'pwd'];
         const dMax = et === 1 ? 6000 : (et === 2 ? 24 : 1);
         const dStep = et === 1 ? 25 : (et === 2 ? 0.5 : 0.02);
@@ -11706,8 +11739,8 @@ function renderCtrlVoiceTab(container) {
     sSel.addEventListener('change', () => { lf.shape = parseInt(sSel.value, 10) || 0; sendLfo(); });
     lRow.append(sLbl, sSel);
     lfoCard.appendChild(lRow);
-    const ldMax = lt === 1 ? 4000 : (lt === 2 ? 12 : 1);
-    const ldStep = lt === 1 ? 20 : (lt === 2 ? 0.1 : 0.02);
+    const ldMax = lt === 1 ? 4000 : (lt === 2 ? 12 : (lt === 6 ? 6 : 1));
+    const ldStep = lt === 1 ? 20 : ((lt === 2 || lt === 6) ? 0.1 : 0.02);
     lfoCard.appendChild(mkRange('Rate Hz', lf.rate, 0.05, 20, 0.05, x => `${x.toFixed(2)}Hz`, x => { lf.rate = x; sendLfo(); }));
     lfoCard.appendChild(mkRange('Depth', lf.depth, 0, ldMax, ldStep, x => lt === 1 ? `${Math.round(x)}` : x.toFixed(2), x => { lf.depth = x; sendLfo(); }));
     grid.appendChild(lfoCard);
