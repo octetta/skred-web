@@ -11373,6 +11373,7 @@ function handleVoiceStatusLogLine(line) {
     if (isNaN(v) || v < 0 || v > 255) return;
     const st = getVoiceInsp(v);
     st.muted = 0;
+    st.filtMode = 0;
     st.links = [];
     st.envs.forEach(e => { e.active = false; });
     st.lfos.forEach(l => { l.active = false; });
@@ -11393,6 +11394,7 @@ function handleVoiceStatusLogLine(line) {
         else if (/^PW(\d+),/.test(t)) st.links.push(`PW←v${t.match(/^PW(\d+)/)[1]}`);
         else if (/^k(\d+(?:\.\d+)?)$/.test(t)) st.cut = parseFloat(t.slice(1));
         else if (/^q(\d+(?:\.\d+)?)$/.test(t)) st.res = parseFloat(t.slice(1));
+        else if (/^c(\d+),(-?\d+(?:\.\d+)?)$/.test(t)) { const cm = t.match(/^c(\d+),(-?\d+(?:\.\d+)?)$/); st.czMode = parseInt(cm[1], 10); st.czDist = parseFloat(cm[2]); }
         else if (/^ds(\d+(?:\.\d+)?)$/.test(t)) st.ds = parseFloat(t.slice(2));
         else if (/^rsend(\d+(?:\.\d+)?)$/.test(t)) st.rsend = parseFloat(t.slice(5));
         else if (/^csend(\d+(?:\.\d+)?)$/.test(t)) st.csend = parseFloat(t.slice(5));
@@ -11402,13 +11404,8 @@ function handleVoiceStatusLogLine(line) {
         else if (/^pwd$/ === t && toks[i + 1] !== undefined) st.envs[4].depth = parseFloat(toks[++i]);
         else if (/^j(\d+)$/.test(t)) {
             const fm = parseInt(t.slice(1), 10);
-            const next = toks[i + 1];
-            if (next === '0' || next === '1') {
-                st.filtMode = next === '1' ? Math.max(1, fm) : 0;
-                i++;
-            } else {
-                st.filtMode = fm;
-            }
+            st.filtMode = fm;
+            if (toks[i + 1] === '0' || toks[i + 1] === '1') i++;
         } else if (t === 'env' && toks[i + 1]) {
             const ep = toks[++i].split(',').map(Number);
             if (ep.length >= 5 && ep[0] >= 0 && ep[0] < 5) {
@@ -11623,26 +11620,40 @@ function renderCtrlVoiceTab(container) {
     filtCard.appendChild(mkRange('Chorus', st.csend, 0, 1, 0.02, x => x.toFixed(2), x => { st.csend = x; sendV(`csend ${x.toFixed(2)}`); }));
     grid.appendChild(filtCard);
 
+    const targetBaseText = (tIdx) => {
+        if (tIdx === 0) return `Base Amp: ${st.amp.toFixed(1)} dB`;
+        if (tIdx === 1) return `Base Cutoff: ${Math.round(st.cut)} Hz (${['Off','LP','HP','BP','Notch'][st.filtMode] || 'LP'})`;
+        if (tIdx === 2) return `Base Note: n${Math.round(st.note)}`;
+        if (tIdx === 3) return `CZ Mode ${st.czMode || 0}, Dist ${(st.czDist || 0).toFixed(2)}`;
+        return `Base PWM: ${st.pwm.toFixed(2)}`;
+    };
+    const mkTargetPills = (activeArr, curIdx, onPick, onOff) => {
+        const row = document.createElement('div');
+        row.className = 'ctrl-voice-row';
+        const pBox = document.createElement('div');
+        pBox.className = 'ctrl-voice-pills';
+        VOICE_ENV_NAMES.forEach((nm, idx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'ctrl-voice-pill' + (idx === curIdx ? ' active' : '');
+            b.textContent = activeArr[idx].active ? `${nm}•` : nm;
+            b.addEventListener('click', () => onPick(idx));
+            pBox.appendChild(b);
+        });
+        row.append(pBox, mkAct('Off', `Disable ${VOICE_ENV_NAMES[curIdx]}`, onOff));
+        return row;
+    };
+
     // 3. Envelopes (AMP / FILT / FREQ / CZ / PWM)
     const envCard = document.createElement('div');
     envCard.className = 'ctrl-voice-card';
-    envCard.innerHTML = '<div class="ctrl-voice-card-title">Envelopes (env)</div>';
     const et = voiceInspectorState.envTarget;
     const ev = st.envs[et];
-    const eRow = document.createElement('div');
-    eRow.className = 'ctrl-voice-row';
-    const eLbl = document.createElement('label'); eLbl.textContent = 'Target';
-    const eSel = document.createElement('select'); eSel.className = 'ctrl-auto-select';
-    VOICE_ENV_NAMES.forEach((nm, idx) => { const o = document.createElement('option'); o.value = String(idx); o.textContent = st.envs[idx].active ? `${nm} ●` : nm; eSel.appendChild(o); });
-    eSel.value = String(et);
-    eSel.addEventListener('change', () => { voiceInspectorState.envTarget = parseInt(eSel.value, 10) || 0; renderCtrlVoiceTab(container); });
-    const eOffBtn = mkAct('Off', `Reset/bypass ${VOICE_ENV_NAMES[et]} envelope (v${v} env ${VOICE_ENV_NAMES[et]})`, () => {
-        ev.active = false;
-        sendV(`env ${VOICE_ENV_NAMES[et]}`);
-        renderCtrlVoiceTab(container);
-    });
-    eRow.append(eLbl, eSel, eOffBtn);
-    envCard.appendChild(eRow);
+    envCard.innerHTML = `<div class="ctrl-voice-card-title">Envelopes (env) &middot; ${targetBaseText(et)}</div>`;
+    envCard.appendChild(mkTargetPills(st.envs, et,
+        idx => { voiceInspectorState.envTarget = idx; renderCtrlVoiceTab(container); },
+        () => { ev.active = false; sendV(`env ${VOICE_ENV_NAMES[et]}`); renderCtrlVoiceTab(container); }
+    ));
     const sendEnv = () => {
         ev.active = true;
         sendV(`env ${VOICE_ENV_NAMES[et]} ${ev.a.toFixed(3)} ${ev.d.toFixed(3)} ${ev.s.toFixed(2)} ${ev.r.toFixed(3)}`);
@@ -11657,21 +11668,24 @@ function renderCtrlVoiceTab(container) {
         const dStep = et === 1 ? 25 : (et === 2 ? 0.5 : 0.02);
         envCard.appendChild(mkRange('Depth', ev.depth, -dMax, dMax, dStep, x => et === 1 ? `${Math.round(x)}` : x.toFixed(2), x => { ev.depth = x; sendV(`${dCmds[et]} ${x}`); }));
     }
+    if (et === 3) {
+        envCard.appendChild(mkRange('CZ Dist', st.czDist || 0, 0, 1, 0.02, x => x.toFixed(2), x => { st.czDist = x; sendV(`c${st.czMode || 0} ${x.toFixed(2)}`); }));
+    }
     grid.appendChild(envCard);
 
     // 4. LFOs (AMP / FILT / FREQ / CZ / PWM)
     const lfoCard = document.createElement('div');
     lfoCard.className = 'ctrl-voice-card';
-    lfoCard.innerHTML = '<div class="ctrl-voice-card-title">LFOs (lfo)</div>';
     const lt = voiceInspectorState.lfoTarget;
     const lf = st.lfos[lt];
+    lfoCard.innerHTML = `<div class="ctrl-voice-card-title">LFOs (lfo) &middot; ${targetBaseText(lt)}</div>`;
+    lfoCard.appendChild(mkTargetPills(st.lfos, lt,
+        idx => { voiceInspectorState.lfoTarget = idx; renderCtrlVoiceTab(container); },
+        () => { lf.active = false; lf.depth = 0; sendV(`lfo ${VOICE_ENV_NAMES[lt]}`); renderCtrlVoiceTab(container); }
+    ));
     const lRow = document.createElement('div');
     lRow.className = 'ctrl-voice-row';
-    const lLbl = document.createElement('label'); lLbl.textContent = 'Target';
-    const lSel = document.createElement('select'); lSel.className = 'ctrl-auto-select';
-    VOICE_ENV_NAMES.forEach((nm, idx) => { const o = document.createElement('option'); o.value = String(idx); o.textContent = st.lfos[idx].active ? `${nm} ●` : nm; lSel.appendChild(o); });
-    lSel.value = String(lt);
-    lSel.addEventListener('change', () => { voiceInspectorState.lfoTarget = parseInt(lSel.value, 10) || 0; renderCtrlVoiceTab(container); });
+    const sLbl = document.createElement('label'); sLbl.textContent = 'Shape';
     const sSel = document.createElement('select'); sSel.className = 'ctrl-auto-select';
     VOICE_LFO_SHAPES.forEach((nm, idx) => { const o = document.createElement('option'); o.value = String(idx); o.textContent = nm; sSel.appendChild(o); });
     sSel.value = String(lf.shape);
@@ -11680,13 +11694,7 @@ function renderCtrlVoiceTab(container) {
         sendV(`lfo ${VOICE_ENV_NAMES[lt]} ${lf.rate.toFixed(2)} ${lf.depth.toFixed(2)} ${VOICE_LFO_SHAPES[lf.shape] || 'SIN'}`);
     };
     sSel.addEventListener('change', () => { lf.shape = parseInt(sSel.value, 10) || 0; sendLfo(); });
-    const lOffBtn = mkAct('Off', `Stop and clear ${VOICE_ENV_NAMES[lt]} LFO (v${v} lfo ${VOICE_ENV_NAMES[lt]})`, () => {
-        lf.active = false;
-        lf.depth = 0;
-        sendV(`lfo ${VOICE_ENV_NAMES[lt]}`);
-        renderCtrlVoiceTab(container);
-    });
-    lRow.append(lLbl, lSel, sSel, lOffBtn);
+    lRow.append(sLbl, sSel);
     lfoCard.appendChild(lRow);
     const ldMax = lt === 1 ? 4000 : (lt === 2 ? 12 : 1);
     const ldStep = lt === 1 ? 20 : (lt === 2 ? 0.1 : 0.02);
