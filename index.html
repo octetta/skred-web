@@ -9622,7 +9622,7 @@ function sendSkredCommand(cmd) {
         cmd.includes('\n') ||
         /wave\/|\bwl\b|W<|W>|\btts\b|sample\/|data\/to-wave|rec\/|\breset\b|\/lw|\/rw|\/el|\/lp|\/r\b|<r\b|w!|w<>/i.test(cmd)
     );
-    if (/wave\/|cue\/|rec\/|\btts!|\bgen!|\bstep\b|\bpat\b|\bscene_|/(r|rg|rw|ws)\b|<r\b|w!/i.test(cmd)) {
+    if (/wave\/|cue\/|rec\/|\btts!|\bgen!|\bstep\b|\bpat\b|\bscene_|\/(r|rg|rw|ws)\b|<r\b|w!/i.test(cmd)) {
         skredHasUnsavedState = true;
     }
     if ((useWorklet || workletReady || (!workletFailed && workletNode)) && workletNode) {
