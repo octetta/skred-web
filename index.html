@@ -11302,18 +11302,18 @@ const voiceInspectorState = {
         links: [],
         filtMode: 0, cut: 8000, res: 0.707, drive: 0,
         envs: [
-            { a: 0.01, d: 0.2, s: 0.7, r: 0.2, depth: 0 },
-            { a: 0.01, d: 0.2, s: 0.5, r: 0.2, depth: 1200 },
-            { a: 0.01, d: 0.1, s: 0.0, r: 0.1, depth: 12 },
-            { a: 0.01, d: 0.2, s: 0.5, r: 0.2, depth: 0.5 },
-            { a: 0.01, d: 0.2, s: 0.5, r: 0.2, depth: 0.2 }
+            { active: false, a: 0.01, d: 0.2, s: 0.7, r: 0.2, depth: 0 },
+            { active: false, a: 0.01, d: 0.2, s: 0.5, r: 0.2, depth: 1200 },
+            { active: false, a: 0.01, d: 0.1, s: 0.0, r: 0.1, depth: 12 },
+            { active: false, a: 0.01, d: 0.2, s: 0.5, r: 0.2, depth: 0.5 },
+            { active: false, a: 0.01, d: 0.2, s: 0.5, r: 0.2, depth: 0.2 }
         ],
         lfos: [
-            { shape: 0, rate: 2.0, depth: 0 },
-            { shape: 0, rate: 1.0, depth: 0 },
-            { shape: 0, rate: 5.0, depth: 0 },
-            { shape: 0, rate: 1.5, depth: 0 },
-            { shape: 0, rate: 1.5, depth: 0 }
+            { active: false, shape: 0, rate: 2.0, depth: 0 },
+            { active: false, shape: 0, rate: 1.0, depth: 0 },
+            { active: false, shape: 0, rate: 5.0, depth: 0 },
+            { active: false, shape: 0, rate: 1.5, depth: 0 },
+            { active: false, shape: 0, rate: 1.5, depth: 0 }
         ],
         ds: 0, rsend: 0, csend: 0,
         grain: 0, gms: 25, gsemi: 0, gt: 1.0, gfz: 0, gjms: 0
@@ -11371,6 +11371,8 @@ function handleVoiceStatusLogLine(line) {
     const st = getVoiceInsp(v);
     st.muted = 0;
     st.links = [];
+    st.envs.forEach(e => { e.active = false; });
+    st.lfos.forEach(l => { l.active = false; });
     const toks = m[2].trim().split(/\s+/);
     for (let i = 0; i < toks.length; i++) {
         const t = toks[i];
@@ -11407,11 +11409,13 @@ function handleVoiceStatusLogLine(line) {
         } else if (t === 'env' && toks[i + 1]) {
             const ep = toks[++i].split(',').map(Number);
             if (ep.length >= 5 && ep[0] >= 0 && ep[0] < 5) {
+                st.envs[ep[0]].active = true;
                 st.envs[ep[0]].a = ep[1]; st.envs[ep[0]].d = ep[2]; st.envs[ep[0]].s = ep[3]; st.envs[ep[0]].r = ep[4];
             }
         } else if (t === 'lfo' && toks[i + 1]) {
             const lp = toks[++i].split(',').map(Number);
             if (lp.length >= 3 && lp[0] >= 0 && lp[0] < 5) {
+                st.lfos[lp[0]].active = true;
                 st.lfos[lp[0]].rate = lp[1];
                 st.lfos[lp[0]].depth = lp[2];
                 st.lfos[lp[0]].shape = lp.length >= 4 ? (lp[3] | 0) : 0;
@@ -11626,12 +11630,20 @@ function renderCtrlVoiceTab(container) {
     eRow.className = 'ctrl-voice-row';
     const eLbl = document.createElement('label'); eLbl.textContent = 'Target';
     const eSel = document.createElement('select'); eSel.className = 'ctrl-auto-select';
-    VOICE_ENV_NAMES.forEach((nm, idx) => { const o = document.createElement('option'); o.value = String(idx); o.textContent = nm; eSel.appendChild(o); });
+    VOICE_ENV_NAMES.forEach((nm, idx) => { const o = document.createElement('option'); o.value = String(idx); o.textContent = st.envs[idx].active ? `${nm} ●` : nm; eSel.appendChild(o); });
     eSel.value = String(et);
     eSel.addEventListener('change', () => { voiceInspectorState.envTarget = parseInt(eSel.value, 10) || 0; renderCtrlVoiceTab(container); });
-    eRow.append(eLbl, eSel);
+    const eOffBtn = mkAct('Off', `Reset/bypass ${VOICE_ENV_NAMES[et]} envelope (v${v} env ${VOICE_ENV_NAMES[et]})`, () => {
+        ev.active = false;
+        sendV(`env ${VOICE_ENV_NAMES[et]}`);
+        renderCtrlVoiceTab(container);
+    });
+    eRow.append(eLbl, eSel, eOffBtn);
     envCard.appendChild(eRow);
-    const sendEnv = () => sendV(`env ${VOICE_ENV_NAMES[et]} ${ev.a.toFixed(3)} ${ev.d.toFixed(3)} ${ev.s.toFixed(2)} ${ev.r.toFixed(3)}`);
+    const sendEnv = () => {
+        ev.active = true;
+        sendV(`env ${VOICE_ENV_NAMES[et]} ${ev.a.toFixed(3)} ${ev.d.toFixed(3)} ${ev.s.toFixed(2)} ${ev.r.toFixed(3)}`);
+    };
     envCard.appendChild(mkRange('Attack', ev.a, 0.001, 2, 0.005, x => `${x.toFixed(2)}s`, x => { ev.a = x; sendEnv(); }));
     envCard.appendChild(mkRange('Decay', ev.d, 0.005, 3, 0.01, x => `${x.toFixed(2)}s`, x => { ev.d = x; sendEnv(); }));
     envCard.appendChild(mkRange('Sustain', ev.s, 0, 1, 0.02, x => x.toFixed(2), x => { ev.s = x; sendEnv(); }));
@@ -11654,15 +11666,24 @@ function renderCtrlVoiceTab(container) {
     lRow.className = 'ctrl-voice-row';
     const lLbl = document.createElement('label'); lLbl.textContent = 'Target';
     const lSel = document.createElement('select'); lSel.className = 'ctrl-auto-select';
-    VOICE_ENV_NAMES.forEach((nm, idx) => { const o = document.createElement('option'); o.value = String(idx); o.textContent = nm; lSel.appendChild(o); });
+    VOICE_ENV_NAMES.forEach((nm, idx) => { const o = document.createElement('option'); o.value = String(idx); o.textContent = st.lfos[idx].active ? `${nm} ●` : nm; lSel.appendChild(o); });
     lSel.value = String(lt);
     lSel.addEventListener('change', () => { voiceInspectorState.lfoTarget = parseInt(lSel.value, 10) || 0; renderCtrlVoiceTab(container); });
     const sSel = document.createElement('select'); sSel.className = 'ctrl-auto-select';
     VOICE_LFO_SHAPES.forEach((nm, idx) => { const o = document.createElement('option'); o.value = String(idx); o.textContent = nm; sSel.appendChild(o); });
     sSel.value = String(lf.shape);
-    const sendLfo = () => sendV(`lfo ${VOICE_ENV_NAMES[lt]} ${VOICE_LFO_SHAPES[lf.shape] || 'SIN'} ${lf.rate.toFixed(2)} ${lf.depth.toFixed(2)}`);
+    const sendLfo = () => {
+        lf.active = lf.depth > 0;
+        sendV(`lfo ${VOICE_ENV_NAMES[lt]} ${lf.rate.toFixed(2)} ${lf.depth.toFixed(2)} ${VOICE_LFO_SHAPES[lf.shape] || 'SIN'}`);
+    };
     sSel.addEventListener('change', () => { lf.shape = parseInt(sSel.value, 10) || 0; sendLfo(); });
-    lRow.append(lLbl, lSel, sSel);
+    const lOffBtn = mkAct('Off', `Stop and clear ${VOICE_ENV_NAMES[lt]} LFO (v${v} lfo ${VOICE_ENV_NAMES[lt]})`, () => {
+        lf.active = false;
+        lf.depth = 0;
+        sendV(`lfo ${VOICE_ENV_NAMES[lt]}`);
+        renderCtrlVoiceTab(container);
+    });
+    lRow.append(lLbl, lSel, sSel, lOffBtn);
     lfoCard.appendChild(lRow);
     const ldMax = lt === 1 ? 4000 : (lt === 2 ? 12 : 1);
     const ldStep = lt === 1 ? 20 : (lt === 2 ? 0.1 : 0.02);
