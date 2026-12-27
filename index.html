@@ -11494,7 +11494,7 @@ function renderCtrlVoiceTab(container) {
     if (!container) return;
     const v = voiceInspectorState.voice;
     const st = getVoiceInsp(v);
-    const catalog = (typeof getWaveCatalog === 'function') ? getWaveCatalog() : [];
+    const catalog = (typeof getAllWaveCatalog === 'function') ? getAllWaveCatalog() : [];
     const sendV = (cmd) => {
         if (typeof sendSkredCommand === 'function') sendSkredCommand(`v${v} ${cmd}`);
         const codeEl = container.querySelector('.ctrl-voice-skode code');
@@ -13610,6 +13610,277 @@ function readVirtualFileAsync(filePath) {
     return Promise.resolve(new Uint8Array(fs.readFile(cleanPath, { encoding: "binary" })));
 }
 
+function calcZipCrc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i];
+        for (let j = 0; j < 8; j++) {
+            crc = (crc >>> 1) ^ (crc & 1 ? 0xEDB88320 : 0);
+        }
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function findZipEocd(bytes) {
+    if (!bytes || bytes.length < 22) return -1;
+    const minOff = Math.max(0, bytes.length - 65557);
+    for (let i = bytes.length - 22; i >= minOff; i--) {
+        if (bytes[i] === 0x50 && bytes[i + 1] === 0x4B && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+function appendStoredFileToZip(zipBytes, entryName, content) {
+    const eocd = findZipEocd(zipBytes);
+    if (eocd < 0) return zipBytes;
+    const view = new DataView(zipBytes.buffer, zipBytes.byteOffset, zipBytes.byteLength);
+    const totalEntries = view.getUint16(eocd + 10, true);
+    const cdSize = view.getUint32(eocd + 12, true);
+    const cdOffset = view.getUint32(eocd + 16, true);
+    const commentLen = view.getUint16(eocd + 20, true);
+    if (cdOffset + cdSize > eocd) return zipBytes;
+
+    const enc = new TextEncoder();
+    const nameBytes = enc.encode(entryName);
+    const dataBytes = (content instanceof Uint8Array) ? content : enc.encode(String(content));
+    const crc = calcZipCrc32(dataBytes);
+    const size = dataBytes.length;
+
+    const localHdr = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(localHdr.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nameBytes.length, true);
+    localHdr.set(nameBytes, 30);
+
+    const cdEntry = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(cdEntry.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, cdOffset, true);
+    cdEntry.set(nameBytes, 46);
+
+    const localBlockLen = localHdr.length + dataBytes.length;
+    const newEocd = new Uint8Array(22 + commentLen);
+    newEocd.set(zipBytes.subarray(eocd, eocd + 22 + commentLen), 0);
+    const ev = new DataView(newEocd.buffer);
+    ev.setUint16(8, totalEntries + 1, true);
+    ev.setUint16(10, totalEntries + 1, true);
+    ev.setUint32(12, cdSize + cdEntry.length, true);
+    ev.setUint32(16, cdOffset + localBlockLen, true);
+
+    const out = new Uint8Array(cdOffset + localBlockLen + cdSize + cdEntry.length + newEocd.length);
+    let pos = 0;
+    out.set(zipBytes.subarray(0, cdOffset), pos); pos += cdOffset;
+    out.set(localHdr, pos); pos += localHdr.length;
+    out.set(dataBytes, pos); pos += dataBytes.length;
+    out.set(zipBytes.subarray(cdOffset, cdOffset + cdSize), pos); pos += cdSize;
+    out.set(cdEntry, pos); pos += cdEntry.length;
+    out.set(newEocd, pos);
+    return out;
+}
+
+async function readZipEntryText(zipBytes, targetName) {
+    const eocd = findZipEocd(zipBytes);
+    if (eocd < 0) return null;
+    const view = new DataView(zipBytes.buffer, zipBytes.byteOffset, zipBytes.byteLength);
+    const totalEntries = view.getUint16(eocd + 10, true);
+    const cdSize = view.getUint32(eocd + 12, true);
+    const cdOffset = view.getUint32(eocd + 16, true);
+    if (cdOffset + cdSize > eocd) return null;
+    const dec = new TextDecoder();
+    let p = cdOffset;
+    for (let i = 0; i < totalEntries && p + 46 <= cdOffset + cdSize; i++) {
+        if (view.getUint32(p, true) !== 0x02014b50) break;
+        const method = view.getUint16(p + 10, true);
+        const compSize = view.getUint32(p + 20, true);
+        const nameLen = view.getUint16(p + 28, true);
+        const extraLen = view.getUint16(p + 30, true);
+        const cmtLen = view.getUint16(p + 32, true);
+        const localOff = view.getUint32(p + 42, true);
+        const name = dec.decode(zipBytes.subarray(p + 46, p + 46 + nameLen));
+        p += 46 + nameLen + extraLen + cmtLen;
+        if (name !== targetName) continue;
+        if (localOff + 30 > zipBytes.length || view.getUint32(localOff, true) !== 0x04034b50) return null;
+        const lNameLen = view.getUint16(localOff + 26, true);
+        const lExtraLen = view.getUint16(localOff + 28, true);
+        const dataStart = localOff + 30 + lNameLen + lExtraLen;
+        const payload = zipBytes.subarray(dataStart, dataStart + compSize);
+        if (method === 0) return dec.decode(payload);
+        if (method === 8 && typeof DecompressionStream !== 'undefined') {
+            const ds = new DecompressionStream('deflate-raw');
+            const writer = ds.writable.getWriter();
+            writer.write(payload);
+            writer.close();
+            const buf = await new Response(ds.readable).arrayBuffer();
+            return dec.decode(new Uint8Array(buf));
+        }
+        return null;
+    }
+    return null;
+}
+
+const SKRED_UI_LAYOUT_PANEL_IDS = [
+    'racks-panel', 'seq-panel', 'step-editor-panel', 'scene-editor-panel',
+    'seq-export-panel', 'scope-panel', 'waves-panel', 'help-panel', 'log-panel',
+    'slider-bar', 'attached-files-tray', 'repl-pane', 'editor-pane'
+];
+
+function collectSkredWebUiState() {
+    const panels = {};
+    for (const id of SKRED_UI_LAYOUT_PANEL_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const hidden = id === 'repl-pane'
+            ? el.classList.contains('repl-hidden')
+            : (id === 'editor-pane' ? !el.classList.contains('editor-open') : el.classList.contains('hidden'));
+        const rec = { hidden };
+        for (const prop of ['left', 'top', 'right', 'bottom', 'width', 'height', 'zIndex']) {
+            if (el.style[prop]) rec[prop] = el.style[prop];
+        }
+        panels[id] = rec;
+    }
+    const replPane = document.getElementById('repl-pane');
+    const edPane = document.getElementById('editor-pane');
+    const trayEl = document.getElementById('attached-files-tray');
+    const logPanel = document.getElementById('log-panel');
+    const ctrl = (typeof ctrlState !== 'undefined') ? {
+        tab: ctrlState.tab,
+        multiMode: !!ctrlState.multiMode,
+        visibleTabs: Array.isArray(ctrlState.visibleTabs) ? [...ctrlState.visibleTabs] : [],
+        popped: ctrlState.poppedTabs instanceof Map
+            ? Array.from(ctrlState.poppedTabs.entries()).map(([tab, win]) => ({
+                tab,
+                left: win.style.left || '',
+                top: win.style.top || '',
+                width: win.style.width || '',
+                height: win.style.height || '',
+                zIndex: win.style.zIndex || ''
+            }))
+            : []
+    } : null;
+    return {
+        version: 1,
+        panels,
+        replFloating: !!(replPane && replPane.classList.contains('repl-floating')),
+        editorFloating: !!(edPane && edPane.classList.contains('editor-floating')),
+        trayFloating: !!(trayEl && trayEl.classList.contains('tray-floating')),
+        logHeight: logPanel ? Math.round(logPanel.getBoundingClientRect().height) : null,
+        logEcho: (typeof logPanelState !== 'undefined') ? !!logPanelState.echoToRepl : false,
+        ctrl,
+        voiceInspector: (typeof voiceInspectorState !== 'undefined') ? {
+            voice: voiceInspectorState.voice,
+            envTarget: voiceInspectorState.envTarget,
+            lfoTarget: voiceInspectorState.lfoTarget
+        } : null
+    };
+}
+
+function applySkredWebUiState(ui) {
+    if (!ui || typeof ui !== 'object') return;
+    if (typeof dockAllCtrlPopouts === 'function') dockAllCtrlPopouts();
+
+    const replPane = document.getElementById('repl-pane');
+    const replFloatBtn = document.getElementById('repl-float-btn');
+    if (replPane && typeof ui.replFloating === 'boolean') {
+        replPane.classList.toggle('repl-floating', ui.replFloating);
+        if (replFloatBtn) replFloatBtn.textContent = ui.replFloating ? 'DOCK' : 'FLOAT';
+        try { localStorage.setItem('skred_repl_floating', ui.replFloating ? '1' : '0'); } catch (_) {}
+    }
+    const edPane = document.getElementById('editor-pane');
+    const edFloatBtn = document.getElementById('editor-float-btn');
+    if (edPane && typeof ui.editorFloating === 'boolean') {
+        edPane.classList.toggle('editor-floating', ui.editorFloating);
+        if (edFloatBtn) edFloatBtn.textContent = ui.editorFloating ? 'DOCK' : 'FLOAT';
+    }
+    const trayEl = document.getElementById('attached-files-tray');
+    const trayFloatBtn = document.getElementById('tray-float-btn');
+    if (trayEl && typeof ui.trayFloating === 'boolean') {
+        trayEl.classList.toggle('tray-floating', ui.trayFloating);
+        if (trayFloatBtn) trayFloatBtn.textContent = ui.trayFloating ? 'DOCK' : 'FLOAT';
+    }
+
+    if (ui.panels && typeof ui.panels === 'object') {
+        for (const id of SKRED_UI_LAYOUT_PANEL_IDS) {
+            const el = document.getElementById(id);
+            const rec = ui.panels[id];
+            if (!el || !rec) continue;
+            if (id === 'repl-pane') {
+                el.classList.toggle('repl-hidden', !!rec.hidden);
+            } else if (id === 'editor-pane') {
+                el.classList.toggle('editor-open', !rec.hidden);
+                try { localStorage.setItem('skred_editor_open', rec.hidden ? '0' : '1'); } catch (_) {}
+            } else {
+                el.classList.toggle('hidden', !!rec.hidden);
+            }
+            for (const prop of ['left', 'top', 'right', 'bottom', 'width', 'height', 'zIndex']) {
+                el.style[prop] = rec[prop] || '';
+            }
+        }
+    }
+
+    if (typeof ui.logHeight === 'number' && ui.logHeight > 40) {
+        const logPanel = document.getElementById('log-panel');
+        if (logPanel) logPanel.style.height = `${ui.logHeight}px`;
+        try { localStorage.setItem('skred_log_height', String(Math.round(ui.logHeight))); } catch (_) {}
+    }
+    if (typeof ui.logEcho === 'boolean' && typeof logPanelState !== 'undefined') {
+        logPanelState.echoToRepl = ui.logEcho;
+        const echoChk = document.getElementById('log-echo-repl-chk');
+        if (echoChk) echoChk.checked = ui.logEcho;
+        try { localStorage.setItem('skred_log_echo', ui.logEcho ? '1' : '0'); } catch (_) {}
+    }
+    if (ui.voiceInspector && typeof voiceInspectorState !== 'undefined') {
+        if (typeof ui.voiceInspector.voice === 'number') voiceInspectorState.voice = ui.voiceInspector.voice;
+        if (typeof ui.voiceInspector.envTarget === 'number') voiceInspectorState.envTarget = ui.voiceInspector.envTarget;
+        if (typeof ui.voiceInspector.lfoTarget === 'number') voiceInspectorState.lfoTarget = ui.voiceInspector.lfoTarget;
+    }
+    if (ui.ctrl && typeof ctrlState !== 'undefined') {
+        if (typeof ui.ctrl.multiMode === 'boolean') ctrlState.multiMode = ui.ctrl.multiMode;
+        if (Array.isArray(ui.ctrl.visibleTabs) && ui.ctrl.visibleTabs.length) {
+            ctrlState.visibleTabs = ui.ctrl.visibleTabs.slice();
+        }
+        if (ui.ctrl.tab) ctrlState.tab = ui.ctrl.tab;
+        if (typeof renderCtrlPanel === 'function') renderCtrlPanel();
+        if (Array.isArray(ui.ctrl.popped) && typeof popoutCtrlTab === 'function') {
+            for (const p of ui.ctrl.popped) {
+                popoutCtrlTab(p.tab);
+                const win = ctrlState.poppedTabs.get(p.tab);
+                if (win) {
+                    if (p.left) win.style.left = p.left;
+                    if (p.top) win.style.top = p.top;
+                    if (p.width) win.style.width = p.width;
+                    if (p.height) win.style.height = p.height;
+                    if (p.zIndex) win.style.zIndex = p.zIndex;
+                }
+            }
+        }
+    }
+    if (typeof syncWorkspaceDockClasses === 'function') syncWorkspaceDockClasses();
+}
+
+async function tryRestoreUiLayoutFromZip(bytes) {
+    try {
+        const raw = await readZipEntryText(bytes, 'skred-web-ui.json');
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        applySkredWebUiState(parsed);
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
+
 function zipContainsMainSk(bytes) {
     // Check for ASCII 'main.sk' in ZIP local headers / central directory
     const needle = [109, 97, 105, 110, 46, 115, 107]; // "main.sk"
@@ -13643,8 +13914,12 @@ async function saveSetupZipViaGS(customName) {
     // Wait briefly for worklet command queue to write the archive
     await new Promise(r => setTimeout(r, 260));
     try {
-        const bytes = await readVirtualFileAsync(name);
+        let bytes = await readVirtualFileAsync(name);
         if (!bytes || bytes.length === 0) throw new Error("Empty session archive");
+        try {
+            const uiJson = JSON.stringify(collectSkredWebUiState(), null, 2);
+            bytes = appendStoredFileToZip(bytes, 'skred-web-ui.json', uiJson);
+        } catch (_) {}
         const blob = new Blob([bytes], { type: "application/zip" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -13893,6 +14168,7 @@ async function loadFromUrlSpec(spec, kindHint, opts) {
                 running = 1;
                 updateAudioStatus();
             }
+            if (isZip) tryRestoreUiLayoutFromZip(bytes);
             const runCmd = isZip
                 ? `[${fileName}] ${zipContainsMainSk(bytes) ? 'GS<' : '%z'}`
                 : `[${fileName}] /ls`;
@@ -14450,6 +14726,7 @@ async function loadLocalFilesSmart(fileList, opts) {
                 if (workletAudioContext && workletAudioContext.state === 'suspended') {
                     try { await workletAudioContext.resume(); } catch (_) {}
                 }
+                tryRestoreUiLayoutFromZip(bytes);
                 const zipCmd = zipContainsMainSk(bytes) ? 'GS<' : '%z';
                 const runCmd = `[${safeName}] ${zipCmd}`;
                 const posted = writeVirtualFile(safeName, bytes, runCmd);
@@ -14551,7 +14828,10 @@ async function runAttachedFileAction(file) {
         let zipCmd = 'GS<';
         try {
             const bytes = await readVirtualFileAsync(name);
-            if (bytes && bytes.length) zipCmd = zipContainsMainSk(bytes) ? 'GS<' : '%z';
+            if (bytes && bytes.length) {
+                tryRestoreUiLayoutFromZip(bytes);
+                zipCmd = zipContainsMainSk(bytes) ? 'GS<' : '%z';
+            }
         } catch (_) {}
         const cmd = `[${name}] ${zipCmd}`;
         sendSkredCommand(cmd);
