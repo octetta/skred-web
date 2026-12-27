@@ -1046,11 +1046,12 @@ v0 on
     </div>
 
     <div class="code-cell" data-label="Automate grain/tempo into a freeze and sweep grain/pitch with auto/run">
-      <textarea spellcheck="false" rows="5">reset 0
+      <textarea spellcheck="false" rows="6">reset 0
 tts! 110 0 [HH:90@115 EH1:160@115>130 L:90@130 OW1:200@130>165 _:80 EH1:150@155>135 L:90@135 T:80 R:90@130 OW1:220@130>95]
 v0 w110 a6.0 grain 1 grain/size 32 grain/jitter 15
 v0 ; auto/run [set grain/tempo 1.0, ramp grain/tempo 0.0 in 1.2, ramp grain/pitch 1.5 in 1.5]
-v0 on</textarea>
+v0 on
+~3.0 v0 grain/tempo 1.0</textarea>
     </div>
 
     <p><em>Tips:</em> If shifting <code>grain/semi</code> or <code>grain/tempo</code> on pitched audio causes comb-filtered volume swings, add <code>grain/jitter 15</code> to decorrelate the 4 heads. Slices/cues added in the <strong>Waves</strong> editor (<code>vc 0</code>, <code>vc 1</code>) also work with <code>grain 1</code>. For live mic/line-in pitch shifting, substitute <code>w7</code> for <code>w110</code> at <code>grain/tempo 1.0</code>, or layer a dry voice (<code>v1 w7 p-.30</code>) with a micro-detuned granular voice (<code>v0 w7 p.30 grain/semi 0.15</code>).</p>
