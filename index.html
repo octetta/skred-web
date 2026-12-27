@@ -11759,7 +11759,7 @@ function renderCtrlVoiceTab(container) {
     fRow.append(fLbl, fSel, cSel);
     filtCard.appendChild(fRow);
     filtCard.appendChild(mkRange('Cutoff', st.cut, 10, 22050, 5, x => `${Math.round(x)}Hz`, x => { st.cut = x; sendV(`k${Math.round(x)}`); }, true));
-    filtCard.appendChild(mkRange('Res (Q)', st.res, 0.1, 20.0, 0.1, x => x.toFixed(1), x => { st.res = x; sendV(`q${x.toFixed(2)}`); }));
+    filtCard.appendChild(mkRange('Res (Q)', st.res, 0.1, 20.0, 0.1, x => x.toFixed(2), x => { st.res = x; sendV(`q${x.toFixed(2)}`); }, true));
     filtCard.appendChild(mkRange('Delay', st.ds, 0, 1, 0.02, x => x.toFixed(2), x => { st.ds = x; sendV(`ds ${x.toFixed(2)}`); }));
     filtCard.appendChild(mkRange('Reverb', st.rsend, 0, 1, 0.02, x => x.toFixed(2), x => { st.rsend = x; sendV(`rsend ${x.toFixed(2)}`); }));
     filtCard.appendChild(mkRange('Chorus', st.csend, 0, 1, 0.02, x => x.toFixed(2), x => { st.csend = x; sendV(`csend ${x.toFixed(2)}`); }));
@@ -11807,10 +11807,11 @@ function renderCtrlVoiceTab(container) {
         ev.active = true;
         sendV(`env ${VOICE_ENV_NAMES[et]} ${ev.a.toFixed(3)} ${ev.d.toFixed(3)} ${ev.s.toFixed(2)} ${ev.r.toFixed(3)}`);
     };
-    envCard.appendChild(mkRange('Attack', ev.a, 0.001, 2, 0.005, x => `${x.toFixed(2)}s`, x => { ev.a = x; sendEnv(); }));
-    envCard.appendChild(mkRange('Decay', ev.d, 0.005, 3, 0.01, x => `${x.toFixed(2)}s`, x => { ev.d = x; sendEnv(); }));
+    const fmtEnvSec = x => x < 0.1 ? `${Math.round(x * 1000)}ms` : `${x.toFixed(2)}s`;
+    envCard.appendChild(mkRange('Attack', ev.a, 0.001, 2, 0.005, fmtEnvSec, x => { ev.a = x; sendEnv(); }, true));
+    envCard.appendChild(mkRange('Decay', ev.d, 0.005, 3, 0.01, fmtEnvSec, x => { ev.d = x; sendEnv(); }, true));
     envCard.appendChild(mkRange('Sustain', ev.s, 0, 1, 0.02, x => x.toFixed(2), x => { ev.s = x; sendEnv(); }));
-    envCard.appendChild(mkRange('Release', ev.r, 0.005, 4, 0.01, x => `${x.toFixed(2)}s`, x => { ev.r = x; sendEnv(); }));
+    envCard.appendChild(mkRange('Release', ev.r, 0.005, 4, 0.01, fmtEnvSec, x => { ev.r = x; sendEnv(); }, true));
     if (et >= 1 && et <= 4) {
         const dCmds = ['', 'kd', 'pd', 'cd', 'pwd'];
         const dMax = et === 1 ? 6000 : (et === 2 ? 24 : 1);
@@ -11847,7 +11848,7 @@ function renderCtrlVoiceTab(container) {
     lfoCard.appendChild(lRow);
     const ldMax = lt === 1 ? 4000 : (lt === 2 ? 12 : (lt === 6 ? 6 : 1));
     const ldStep = lt === 1 ? 20 : ((lt === 2 || lt === 6) ? 0.1 : 0.02);
-    lfoCard.appendChild(mkRange('Rate Hz', lf.rate, 0.05, 20, 0.05, x => `${x.toFixed(2)}Hz`, x => { lf.rate = x; sendLfo(); }));
+    lfoCard.appendChild(mkRange('Rate Hz', lf.rate, 0.05, 20, 0.05, x => `${x.toFixed(2)}Hz`, x => { lf.rate = x; sendLfo(); }, true));
     lfoCard.appendChild(mkRange('Depth', lf.depth, 0, ldMax, ldStep, x => lt === 1 ? `${Math.round(x)}` : x.toFixed(2), x => { lf.depth = x; sendLfo(); }));
     grid.appendChild(lfoCard);
 
@@ -11863,7 +11864,7 @@ function renderCtrlVoiceTab(container) {
     if (st.gfz) fzBtn.classList.add('active');
     gRow.append(gBtn, fzBtn);
     grCard.appendChild(gRow);
-    grCard.appendChild(mkRange('Size ms', st.gms, 5, 250, 1, x => `${Math.round(x)}ms`, x => { st.gms = x; sendV(`grain/size ${Math.round(x)}`); }));
+    grCard.appendChild(mkRange('Size ms', st.gms, 5, 250, 1, x => `${Math.round(x)}ms`, x => { st.gms = x; sendV(`grain/size ${Math.round(x)}`); }, true));
     grCard.appendChild(mkRange('Semi', st.gsemi, -24, 24, 0.5, x => `${x > 0 ? "+" : ""}${x.toFixed(1)}`, x => { st.gsemi = x; sendV(`grain/semi ${x.toFixed(1)}`); }));
     grCard.appendChild(mkRange('Tempo', st.gt, -2, 2, 0.05, x => `${x.toFixed(2)}x`, x => { st.gt = x; st.gfz = 0; sendV(`grain/tempo ${x.toFixed(2)}`); }));
     grCard.appendChild(mkRange('Jitter', st.gjms, 0, 150, 1, x => `${Math.round(x)}ms`, x => { st.gjms = x; sendV(`grain/jitter ${Math.round(x)}`); }));
