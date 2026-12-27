@@ -1027,7 +1027,7 @@ auto/start 5
 
     <!-- CHAPTER 14 -->
     <h2 id="sec-14">14. 4-Head Eltro &amp; Granular Synthesis (<code>v7.1</code>)</h2>
-    <p>Any wavetable voice (including <code>tts!</code> speech or live audio input <code>w7</code>/<code>w8</code>) can run in zero-allocation 4-head Hann granular / Eltro rate-changer mode, decoupling <strong>pitch</strong> from <strong>speed</strong>:</p>
+    <p>Any sample voice (<code>tts!</code> speech, <code>gen!</code>, loaded <code>.wav</code> files, or live audio input <code>w7</code>/<code>w8</code>) can run in zero-allocation 4-head Hann granular / Eltro rate-changer mode, decoupling <strong>pitch</strong> from <strong>speed</strong> (synth oscillators <code>w0..w81</code> pass through unaffected):</p>
     <ul>
       <li><strong><code>grain 1</code> / <code>grain 0</code> (<code>gr</code>):</strong> Enable or disable 4-head granular mode on the active voice.</li>
       <li><strong><code>grain/size ms</code> (<code>gms</code>):</strong> Hann window size in milliseconds (<code>1..500</code>, default <code>25</code> ms).</li>
@@ -1045,7 +1045,15 @@ v0 on
 ~4.0 v0 grain/semi 0 grain/tempo 0.5 on</textarea>
     </div>
 
-    <p><em>Live input &amp; stereo doubler:</em> Substitute <code>w7</code> for <code>w110</code> to pitch-shift live microphone/line-in audio at <code>grain/tempo 1.0</code>, or layer a dry voice (<code>v1 w7 p-.30</code>) with a micro-detuned granular voice (<code>v0 w7 p.30 grain/semi 0.15</code>).</p>
+    <div class="code-cell" data-label="Automate grain/tempo into a freeze and sweep grain/pitch with auto/run">
+      <textarea spellcheck="false" rows="5">reset 0
+tts! 110 0 [HH:90@115 EH1:160@115>130 L:90@130 OW1:200@130>165 _:80 EH1:150@155>135 L:90@135 T:80 R:90@130 OW1:220@130>95]
+v0 w110 a6.0 grain 1 grain/size 32 grain/jitter 15
+v0 ; auto/run [set grain/tempo 1.0, ramp grain/tempo 0.0 in 1.2, ramp grain/pitch 1.5 in 1.5]
+v0 on</textarea>
+    </div>
+
+    <p><em>Tips:</em> If shifting <code>grain/semi</code> or <code>grain/tempo</code> on pitched audio causes comb-filtered volume swings, add <code>grain/jitter 15</code> to decorrelate the 4 heads. Slices/cues added in the <strong>Waves</strong> editor (<code>vc 0</code>, <code>vc 1</code>) also work with <code>grain 1</code>. For live mic/line-in pitch shifting, substitute <code>w7</code> for <code>w110</code> at <code>grain/tempo 1.0</code>, or layer a dry voice (<code>v1 w7 p-.30</code>) with a micro-detuned granular voice (<code>v0 w7 p.30 grain/semi 0.15</code>).</p>
 
     <!-- CHAPTER 15 -->
     <h2 id="sec-15">15. Procedural Drums &amp; Plucks (<code>gen!</code>)</h2>
