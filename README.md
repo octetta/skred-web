@@ -16,7 +16,7 @@ Browser-based studio, interactive REPL, and learning playground for **[sk3](http
 
 ## 1-Click Demos (No Install)
 
-- 🎧 **[Hear `i_feel_love` Now](https://octetta.github.io/skred-web/player-card.html?skb=demos/i_feel_love.skb)** · **[`kontrol_808`](https://octetta.github.io/skred-web/player-card.html?skb=demos/kontrol_808.skb)** · **[`run_to_the_sun`](https://octetta.github.io/skred-web/player-card.html?skb=demos/run_to_the_sun.skb)**
+- 🎧 **[Hear `Midnight Signal` Now](https://octetta.github.io/skred-web/player-card.html?skb=demos/midnight_signal.skb)** *(Original sk3 v7.3 flagship)* · **[`kontrol_808`](https://octetta.github.io/skred-web/player-card.html?skb=demos/kontrol_808.skb)** · **[`holiday_club`](https://octetta.github.io/skred-web/player-card.html?skb=demos/holiday_club.skb)**
 
 ## Live App
 
