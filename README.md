@@ -10,6 +10,14 @@
 
 Browser-based studio, interactive REPL, and learning playground for **[sk3](https://github.com/octetta/sk3)** — powered by the single-threaded WebAssembly **AudioWorklet** engine.
 
+<p align="center">
+  <img src="assets/social-preview.png" alt="sk3 — Deterministic C99 Synth · Skode Livecoding · WebAssembly AudioWorklet" width="760" />
+</p>
+
+## 1-Click Demos (No Install)
+
+- 🎧 **[Hear `i_feel_love` Now](https://octetta.github.io/skred-web/player-card.html?skb=demos/i_feel_love.skb)** · **[`kontrol_808`](https://octetta.github.io/skred-web/player-card.html?skb=demos/kontrol_808.skb)** · **[`run_to_the_sun`](https://octetta.github.io/skred-web/player-card.html?skb=demos/run_to_the_sun.skb)**
+
 ## Live App
 
 - 👉 **[sk3 Web Studio](https://octetta.github.io/skred-web/)**: Full interactive REPL, live racks, sequencer, oscilloscope, waveform/cue slicer, live sampler, and WebMIDI studio.
