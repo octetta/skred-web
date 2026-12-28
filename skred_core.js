@@ -425,7 +425,7 @@ function printLogoToTerminal() {
     const container = document.createElement('div');
     container.className = 'logo-banner';
     const img = document.createElement('img');
-    img.src = 'osko.png';
+    img.src = 'assets/osko.png';
     img.alt = 'Osko Mascot';
     img.className = 'osko-mascot';
     container.appendChild(img);

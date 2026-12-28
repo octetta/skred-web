@@ -1,11 +1,20 @@
 # sk3 Web Studio (`skred-web`)
 
+<p align="center">
+  <img src="assets/osko.png" alt="Osko the mascot" width="64" height="64" />
+</p>
+
+[![Engine Release](https://img.shields.io/github/v/release/octetta/sk3?label=sk3%20WASM&color=blue)](https://github.com/octetta/sk3/releases)
+[![Live Studio](https://img.shields.io/badge/demo-live%20studio-brightgreen)](https://octetta.github.io/skred-web/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Browser-based studio, interactive REPL, and learning playground for **[sk3](https://github.com/octetta/sk3)** — powered by the single-threaded WebAssembly **AudioWorklet** engine.
 
 ## Live App
 
 - 👉 **[sk3 Web Studio](https://octetta.github.io/skred-web/)**: Full interactive REPL, live racks, sequencer, oscilloscope, waveform/cue slicer, live sampler, and WebMIDI studio.
 - 👉 **[Interactive Tutorial Notebook](https://octetta.github.io/skred-web/learn.html)**: Hands-on runnable notebook to learn `sk3` and Skode step-by-step.
+- 👉 **[SKB1 Cartridge Player](https://octetta.github.io/skred-web/player-card.html)**: Lightweight standalone player for precompiled `.skb` binary cartridges (`skred_player.wasm`).
 - **[Minimal WASM Example](https://octetta.github.io/skred-web/help.html)**: Lightweight embedding boilerplate for web developers.
 - **[Conference Talks &amp; Slides Archive](https://octetta.github.io/sk3-talks/)**: Moved to [`octetta/sk3-talks`](https://github.com/octetta/sk3-talks) with its own pinned WASM runtime.
 
