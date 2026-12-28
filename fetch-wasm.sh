@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-VERSION=$(cat WASM_VERSION.txt)
+VERSION="${1:-$(cat WASM_VERSION.txt)}"
 echo "Fetching version v${VERSION}..."
 curl -L -o wasm.zip "https://github.com/octetta/sk3/releases/download/v${VERSION}/skred-${VERSION}-maxed-wasm.zip"
 unzip -o wasm.zip "skred-${VERSION}-maxed/*"

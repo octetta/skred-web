@@ -5,6 +5,10 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Optional sk3 WASM version (defaults to WASM_VERSION.txt)'
+        required: false
   repository_dispatch:
     types:
       - sk3_release
@@ -30,6 +34,10 @@ jobs:
 
       - name: Fetch WASM release
         run: |
+          REQ_VER="${{ github.event.inputs.version || github.event.client_payload.version }}"
+          if [ -n "$REQ_VER" ]; then
+            echo "$REQ_VER" > WASM_VERSION.txt
+          fi
           ./fetch-wasm.sh
           if [ ! -f skred_api.wasm ]; then
              echo "Failed to extract wasm file"
@@ -43,9 +51,51 @@ jobs:
           sed -i -E "s/(\.js|\.css|\.wasm|\.png|\.ico)\?v=[0-9a-zA-Z\.\-]+/\\1?v=${ASSET_V}/g" index.html help.html learn.html skred_worklet_processor.js || true
           sed -i -E "s|from \"\.\/skred_worklet_engine\.js\"|from \"./skred_worklet_engine.js?v=${ASSET_V}\"|g" skred_worklet_processor.js || true
 
+      - name: Setup Node.js for browser smoke test
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Browser smoke test (index, learn, player-card)
+        run: |
+          npm install --no-save --prefix /tmp/pw playwright
+          /tmp/pw/node_modules/.bin/playwright install chromium
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          SRV_PID=$!
+          trap "kill $SRV_PID 2>/dev/null || true" EXIT
+          sleep 1
+          EXPECTED_VER=$(cat WASM_VERSION.txt | tr -d '[:space:]')
+          NODE_PATH=/tmp/pw/node_modules node -e '
+            const { chromium } = require("playwright");
+            (async () => {
+              const browser = await chromium.launch();
+              const expected = process.env.EXPECTED_VER;
+              for (const path of ["/index.html", "/learn.html", "/player-card.html"]) {
+                const page = await browser.newPage();
+                const errors = [];
+                page.on("pageerror", e => errors.push("pageerror: " + e.message));
+                page.on("console", m => {
+                  if (m.type() === "error") errors.push("console.error: " + m.text());
+                });
+                const resp = await page.goto("http://127.0.0.1:4173" + path, { waitUntil: "networkidle" });
+                if (!resp || !resp.ok()) throw new Error(path + " HTTP " + (resp && resp.status()));
+                if (path === "/index.html") {
+                  const ver = await page.locator(".skred-version").first().textContent();
+                  if (!ver || ver.trim() !== expected) {
+                    throw new Error("Expected .skred-version " + expected + ", got " + ver);
+                  }
+                }
+                if (errors.length) throw new Error(path + " errors:\n" + errors.join("\n"));
+                console.log("OK:", path);
+                await page.close();
+              }
+              await browser.close();
+            })().catch(e => { console.error(e); process.exit(1); });
+          ' EXPECTED_VER="$EXPECTED_VER"
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
-      
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
